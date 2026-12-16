@@ -16,7 +16,7 @@ A [stock market analysis app](https://signalist.seancurrlin.com/) for tracking m
 ## Local Development
 
 ```bash
-nvm use 20
+nvm use 22
 npm install
 npm run dev
 ```
@@ -33,7 +33,7 @@ Required runtime variables:
 
 ## Tech Stack
 
-- Next.js 15
+- Next.js 16
 - React 19
 - TypeScript
 - Tailwind CSS

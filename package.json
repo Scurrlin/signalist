@@ -21,9 +21,9 @@
     "cmdk": "^1.1.1",
     "dotenv": "^16.4.5",
     "lucide-react": "^0.542.0",
-    "mongodb": "^6.19.0",
-    "mongoose": "^8.18.0",
-    "next": "^15.5.7",
+    "mongodb": "~7.9.1",
+    "mongoose": "^9.13.6",
+    "next": "^16.5.2",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.62.0",
@@ -31,13 +31,12 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^15.5.7",
+    "eslint-config-next": "^16.5.2",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.7",
     "typescript": "^5"

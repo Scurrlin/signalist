@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown, RefreshCw, Trash2 } from 'lucide-react';
 import { removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { getNews } from '@/lib/actions/finnhub.actions';
@@ -62,9 +62,11 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
   const [isRefreshingNews, setIsRefreshingNews] = useState(false);
   const [sortState, setSortState] = useState<{ key: SortKey; direction: SortDirection } | null>(null);
 
-  useEffect(() => {
+  const [prevInitialStocks, setPrevInitialStocks] = useState(initialStocks);
+  if (initialStocks !== prevInitialStocks) {
+    setPrevInitialStocks(initialStocks);
     setStocks(initialStocks);
-  }, [initialStocks]);
+  }
 
   const sortedStocks = sortState
     ? [...stocks].sort((a, b) => {

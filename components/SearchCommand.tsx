@@ -49,9 +49,11 @@ export default function SearchCommand({
   // The watchlist page passes its live symbols; everywhere else they come from getSearchDefaults.
   const hasExternalSymbols = watchlistSymbols !== undefined;
 
-  useEffect(() => {
+  const [prevWatchlistSymbols, setPrevWatchlistSymbols] = useState(watchlistSymbols);
+  if (watchlistSymbols !== prevWatchlistSymbols) {
+    setPrevWatchlistSymbols(watchlistSymbols);
     if (watchlistSymbols) setTrackedSymbols(toSymbolSet(watchlistSymbols));
-  }, [watchlistSymbols]);
+  }
 
   // Load popular stocks and the user's watchlist each time the dialog opens, so no page render waits on them.
   useEffect(() => {
