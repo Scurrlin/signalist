@@ -32,8 +32,7 @@ const SignUp = () => {
             const result = await signUpWithEmail(data);
             
             if(result.success) {
-                toast.success('Account created successfully!');
-                pushWithAuthSuccessTransition(router);
+                pushWithAuthSuccessTransition(router, 'Account created successfully!');
             } else {
                 toast.error(result.error || 'Failed to create an account');
             }
@@ -49,8 +48,10 @@ const SignUp = () => {
             const result = await setGuestMode();
             
             if (result.success) {
-                toast.success(<>Welcome! Feel free to <br className="toast-break" />take a look around</>);
-                pushWithAuthSuccessTransition(router);
+                pushWithAuthSuccessTransition(
+                    router,
+                    <>Welcome! Feel free to <br className="toast-break" />take a look around</>,
+                );
             } else {
                 toast.error('Failed to enter guest mode');
             }

@@ -2,10 +2,12 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import {
     AUTH_SUCCESS_TRANSITION_EVENT,
     AUTH_SUCCESS_TRANSITION_MEDIA_QUERY,
     AUTH_SUCCESS_TRANSITION_REVEAL_MS,
+    takePendingSuccessToast,
 } from '@/lib/auth-transition';
 
 const AuthSuccessTransition = () => {
@@ -72,6 +74,15 @@ const AuthSuccessTransition = () => {
         });
 
         return () => window.cancelAnimationFrame(frame);
+    }, [isActive, pathname]);
+
+    // Show the sign-in success toast once the new page has rendered and, on smaller
+    // screens, once the black cover has lifted.
+    useEffect(() => {
+        if (isActive) return;
+
+        const message = takePendingSuccessToast();
+        if (message) toast.success(message);
     }, [isActive, pathname]);
 
     return (
