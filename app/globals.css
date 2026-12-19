@@ -723,6 +723,13 @@
   }
 }
 
+/* Toasts slide out to the right as they fade. Sonner's default slides them down,
+   which on iPhone reaches the screen edge, and Safari briefly paints its toolbar
+   area in the toast's color. */
+[data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
+  --y: translateX(100%);
+}
+
 /* Hand-placed line breaks in toast text, used only on screens narrower than 375px */
 @media (min-width: 375px) {
   .toast-break {
