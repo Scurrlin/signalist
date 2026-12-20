@@ -88,8 +88,9 @@ const AuthSuccessTransition = () => {
     return (
         <div
             aria-hidden="true"
-            className={`fixed inset-0 z-[999999] bg-black transition-opacity duration-150 ${
-                isActive ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+            // display: none once faded out, so iOS Safari stops sampling it for the toolbar tint.
+            className={`fixed inset-0 z-[999999] bg-black transition-[opacity,display] transition-discrete duration-150 ${
+                isActive ? 'block pointer-events-auto opacity-100 starting:opacity-0' : 'hidden pointer-events-none opacity-0'
             }`}
         />
     );

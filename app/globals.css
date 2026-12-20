@@ -134,14 +134,39 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Safari fills the area past the page end, and unpainted areas during fast
+     scrolls, with the html background. Without one it uses white. */
+  html {
+    @apply bg-gray-900;
+  }
   body {
     @apply bg-gray-900 text-foreground;
+  }
+  /* iOS 26 Safari tints its bottom toolbar from fixed elements at the bottom edge.
+     This empty, transparent strip sits on top so Safari reads it instead.
+     Rollback: delete this block. */
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: transparent;
+    z-index: 2147483647;
+    pointer-events: none;
   }
 }
 
 @layer utilities {
+  /* Side padding never smaller than the notch inset in landscape (viewport-fit=cover). */
   .container {
-    @apply mx-auto max-w-screen-2xl px-4 md:px-6 lg:px-8;
+    @apply mx-auto max-w-screen-2xl;
+    --pad-x: 1rem;
+    padding-left: max(var(--pad-x), env(safe-area-inset-left));
+    padding-right: max(var(--pad-x), env(safe-area-inset-right));
+    @variant md { --pad-x: 1.5rem; }
+    @variant lg { --pad-x: 2rem; }
   }
   .accent-btn {
     @apply h-12 cursor-pointer bg-blue-600 hover:bg-blue-600 text-gray-100 font-medium text-base rounded-lg shadow-lg shadow-blue-600/20 disabled:opacity-50;
@@ -181,7 +206,9 @@
     @apply z-50 w-full h-[70px] bg-gray-800;
   }
   .header-wrapper {
-    @apply relative grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-3 text-gray-500 sm:px-6;
+    @apply relative grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center text-gray-500;
+    --pad-x: 0.75rem;
+    @variant sm { --pad-x: 1.5rem; }
   }
   .header-tv-logo {
     @apply relative z-20 flex h-full w-fit items-center justify-self-start;
