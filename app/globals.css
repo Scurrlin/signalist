@@ -142,19 +142,24 @@
   body {
     @apply bg-gray-900 text-foreground;
   }
-  /* iOS 26 Safari tints its bottom toolbar from fixed elements at the bottom edge.
-     This empty, transparent strip sits on top so Safari reads it instead.
+  /* iOS 26 Safari fills its bottom toolbar with the background of the fixed
+     element at the bottom edge. This bar gives it the header's color, so the
+     toolbar is always solid and the widgets never show through its glass.
+     WebKit ignores the color of boxes 10px or thinner, hence 12px. Safari reads
+     it whatever its pointer-events, so taps pass through. iOS only.
      Rollback: delete this block. */
-  body::after {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 5px;
-    background: transparent;
-    z-index: 2147483647;
-    pointer-events: none;
+  @supports (-webkit-touch-callout: none) {
+    html::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 12px;
+      @apply bg-gray-800;
+      z-index: 2147483647;
+      pointer-events: none;
+    }
   }
 }
 
