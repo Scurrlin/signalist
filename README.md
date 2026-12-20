@@ -16,7 +16,7 @@ A [stock market analysis app](https://signalist.seancurrlin.com/) for tracking m
 ## Local Development
 
 ```bash
-nvm use 22
+nvm use
 npm install
 npm run dev
 ```
