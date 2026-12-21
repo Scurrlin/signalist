@@ -85,6 +85,7 @@ export default function RootLayout({
         {children}
         <AuthSuccessTransition />
         <Toaster />
+        <div className="toolbar-backing" aria-hidden="true" />
       </body>
     </html>
   );

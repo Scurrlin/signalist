@@ -142,22 +142,22 @@
   body {
     @apply bg-gray-900 text-foreground;
   }
-  /* With its toolbar out, iOS Safari puts bottom: 0 just above the toolbar, and
-     the strip of screen behind the toolbar shows whatever the page has there (the
-     widgets' loading boxes). This layer, in the sign-in page's dark, starts where
-     the viewport ends, so it sits only behind the toolbar and its glass reads dark.
-     With the toolbar tucked away it is off screen. iOS only.
-     Rollback: delete this block. */
+  /* iOS 26 Safari: the sign-in page's dark behind the bottom toolbar, all the time.
+     The box (last in layout.tsx's body) shows in the last 6px of the page and runs
+     on down behind the toolbar. It must be a real element: Safari takes the
+     toolbar's color from the fixed element 4px above the bottom edge, and credits a
+     pseudo-element's box to its host. It must overlap the page: WebKit gives a fixed
+     box wholly outside the viewport no layer of its own. It must stay over 10px and
+     well under the screen's height, or Safari won't use its color. */
   @supports (-webkit-touch-callout: none) {
-    html::before {
-      content: "";
+    .toolbar-backing {
       position: fixed;
       left: 0;
       right: 0;
-      top: 100%;
-      height: 100vmax;
-      @apply bg-gray-900;
+      bottom: -200px;
+      height: 206px;
       z-index: 2147483647;
+      @apply bg-gray-900;
       pointer-events: none;
     }
   }
