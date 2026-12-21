@@ -676,6 +676,13 @@
   height: 920px;
 }
 
+/* The compact version, below the 640px switch in the stock page */
+@media (max-width: 639.98px) {
+  .financials-widget.tradingview-widget-container {
+    height: 480px;
+  }
+}
+
 .financials-widget .tradingview-widget-container__widget,
 .financials-widget iframe {
   height: 100% !important;

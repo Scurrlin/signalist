@@ -6,6 +6,7 @@ import {
   CANDLE_CHART_DETAILS_WIDGET_CONFIG,
   MINI_CHART_WIDGET_CONFIG,
   TECHNICAL_ANALYSIS_WIDGET_CONFIG,
+  COMPANY_FINANCIALS_COMPACT_WIDGET_CONFIG,
   COMPANY_FINANCIALS_WIDGET_CONFIG,
 } from "@/lib/constants";
 import { cookies } from "next/headers";
@@ -107,9 +108,11 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
           </div>
 
           <div className="min-w-0 min-[1025px]:order-1">
-            <TradingViewWidget
+            <ResponsiveStockChart
               scriptUrl={`${scriptUrl}financials.js`}
-              config={COMPANY_FINANCIALS_WIDGET_CONFIG(symbol)}
+              defaultConfig={COMPANY_FINANCIALS_COMPACT_WIDGET_CONFIG(symbol)}
+              detailsConfig={COMPANY_FINANCIALS_WIDGET_CONFIG(symbol)}
+              minWidth={640}
               className="financials-widget widget-overlay-frame"
               height={920}
             />

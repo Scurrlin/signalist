@@ -220,6 +220,14 @@ export const COMPANY_FINANCIALS_WIDGET_CONFIG = (symbol: string) => ({
     largeChartUrl: '',
 });
 
+// Phones: one section at a time, swiped sideways. In two columns the labels are cut short.
+// Keep the height the same as .financials-widget in globals.css, which holds the space while it loads.
+export const COMPANY_FINANCIALS_COMPACT_WIDGET_CONFIG = (symbol: string) => ({
+    ...COMPANY_FINANCIALS_WIDGET_CONFIG(symbol),
+    height: 480,
+    displayMode: 'compact',
+});
+
 export const POPULAR_STOCK_SYMBOLS = [
     // Tech Giants (the big technology companies)
     'AAPL',

@@ -9,6 +9,8 @@ interface ResponsiveStockChartProps {
     detailsConfig: Record<string, unknown>;
     height?: number | string;
     className?: string;
+    /** Screen width, in px, where detailsConfig takes over from defaultConfig. */
+    minWidth?: number;
 }
 
 export default function ResponsiveStockChart({
@@ -17,11 +19,12 @@ export default function ResponsiveStockChart({
     detailsConfig,
     height = 600,
     className,
+    minWidth = 1024,
 }: ResponsiveStockChartProps) {
     const [isLargeScreen, setIsLargeScreen] = useState(false);
 
     useEffect(() => {
-        const mediaQuery = window.matchMedia('(min-width: 1024px)');
+        const mediaQuery = window.matchMedia(`(min-width: ${minWidth}px)`);
         const syncScreenSize = () => setIsLargeScreen(mediaQuery.matches);
 
         syncScreenSize();
@@ -30,7 +33,7 @@ export default function ResponsiveStockChart({
         return () => {
             mediaQuery.removeEventListener('change', syncScreenSize);
         };
-    }, []);
+    }, [minWidth]);
 
     const config = isLargeScreen ? detailsConfig : defaultConfig;
 
