@@ -160,6 +160,10 @@
       @apply bg-gray-900;
       pointer-events: none;
     }
+    /* Not on sign-in and sign-up. */
+    body:has(.auth-layout) .toolbar-backing {
+      display: none;
+    }
   }
 }
 
