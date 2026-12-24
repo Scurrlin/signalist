@@ -10,6 +10,7 @@ import {toast} from "sonner";
 import {useRouter} from "next/navigation";
 import { useState } from 'react';
 import { pushWithAuthSuccessTransition } from "@/lib/auth-transition";
+import { EMAIL_VALIDATION } from "@/lib/constants";
 
 const SignIn = () => {
     const router = useRouter()
@@ -73,7 +74,7 @@ const SignIn = () => {
                     placeholder="Enter your email"
                     register={register}
                     error={errors.email}
-                    validation={{ required: 'Email is required', pattern: /^\w+@\w+\.\w+$/ }}
+                    validation={EMAIL_VALIDATION}
                 />
 
                 <InputField

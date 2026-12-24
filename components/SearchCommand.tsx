@@ -182,9 +182,9 @@ export default function SearchCommand({
   return (
     <>
       {renderAs === 'text' ? (
-          <span onClick={() => { setOpen(true); onSearchOpen?.(); }} className="search-text w-full block">
-            {label}
-          </span>
+          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="search-text w-full block">
+            <span>{label}</span>
+          </button>
       ) : renderAs === 'hidden' ? null : (
           <Button onClick={() => { setOpen(true); onSearchOpen?.(); }} className="search-btn">
             {label}

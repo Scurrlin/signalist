@@ -5,6 +5,11 @@ export const NAV_ITEMS = [
     { href: '/watchlist', label: 'Watchlist', authOnly: true },
 ];
 
+export const EMAIL_VALIDATION = {
+    required: 'Email is required',
+    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' },
+};
+
 // TradingView Charts
 export const MARKET_OVERVIEW_WIDGET_CONFIG = {
     colorTheme: 'dark', // dark mode
