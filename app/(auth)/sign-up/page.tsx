@@ -106,7 +106,7 @@ const SignUp = () => {
                         <span className="w-full border-t border-gray-700" />
                     </div>
                     <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-[#0A0E27] px-2 text-gray-500">Or</span>
+                        <span className="bg-gray-900 px-2 text-gray-500">Or</span>
                     </div>
                 </div>
 

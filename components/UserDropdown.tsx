@@ -137,18 +137,19 @@ const UserDropdown = ({
                 <Button
                     ref={triggerRef}
                     variant="ghost"
-                    className="group flex cursor-pointer items-center gap-3 text-gray-400 hover:bg-transparent! dark:hover:bg-transparent! focus:!ring-0 focus-visible:!border-transparent focus-visible:!ring-0 data-[state=open]:bg-transparent!"
+                    className="group flex cursor-pointer items-center gap-3 text-gray-400 hover:bg-transparent! dark:hover:bg-transparent! focus-visible:outline-none data-[state=open]:bg-transparent!"
                 >
-                    <Avatar className="h-8 w-8 ring-1 ring-white/10">
-                        <AvatarFallback className="bg-blue-600 text-gray-100 text-sm font-bold">
-                            {user.name[0]}
-                        </AvatarFallback>
-                    </Avatar>
-                    <div className="hidden md:flex flex-col items-start">
-                        <span className="text-base font-medium text-gray-400 transition-colors group-hover:text-blue-600">
+                    {/* The button is padded for the pointer, so the focus box goes on what's inside */}
+                    <span className="flex items-center gap-3 rounded-[3px] outline-offset-2 outline-gray-100 group-focus-visible:outline-2">
+                        <Avatar className="h-8 w-8 ring-1 ring-white/10">
+                            <AvatarFallback className="bg-blue-600 text-gray-100 text-sm font-bold">
+                                {user.name[0]}
+                            </AvatarFallback>
+                        </Avatar>
+                        <span className="hidden md:inline text-base font-medium text-gray-400 transition-colors group-hover:text-blue-600">
                             {user.name}
                         </span>
-                    </div>
+                    </span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
