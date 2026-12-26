@@ -67,6 +67,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Focus boxes are for the Tab key: a click or tap hides them, Tab brings them back (see data-pointer in globals.css).
+const focusModeScript = `(function(d){addEventListener("pointerdown",function(){d.pointer=""},true);addEventListener("keydown",function(e){if(e.key==="Tab"&&!e.ctrlKey&&!e.metaKey)delete d.pointer},true)})(document.documentElement.dataset)`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -75,6 +78,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
         {/* Warm the TradingView loader and widget-frame hosts (from the sign-in page onward). */}
         <link rel="preconnect" href="https://s3.tradingview.com" />
         <link rel="preconnect" href="https://www.tradingview-widget.com" />
