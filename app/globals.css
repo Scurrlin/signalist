@@ -548,7 +548,7 @@
     @apply flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none];
   }
   .watchlist-news-pill {
-    @apply h-9 shrink-0 cursor-pointer rounded-full border border-gray-600 px-3.5 text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
+    @apply h-9 shrink-0 cursor-pointer rounded-full border border-gray-600 px-3.5 text-sm text-gray-500 transition-colors not-aria-pressed:hover:text-gray-100 disabled:cursor-wait aria-pressed:border-gray-100 aria-pressed:bg-gray-100 aria-pressed:text-gray-900;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news {

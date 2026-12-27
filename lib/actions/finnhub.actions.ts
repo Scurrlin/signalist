@@ -77,83 +77,84 @@ const getUniqueNewsArticles = (articles: RawNewsArticle[]) =>
     .sort((a, b) => (b.datetime || 0) - (a.datetime || 0))
     .filter(createNewsDeduper());
 
-export async function getNews(symbols?: string[], limit = 8): Promise<MarketNewsArticle[]> {
+const RECENT_NEWS_DAYS = 5;
+const OLDER_NEWS_DAYS = 30;
+// News about the S&P 500 fund. Finnhub's own general feed is mostly world news.
+const MARKET_NEWS_SYMBOL = 'SPY';
+
+/** News for the given stocks. A short list is filled with their older stories, then with general market news. */
+export async function getNews(symbols: string[] = [], limit = 8): Promise<MarketNewsArticle[]> {
   try {
     const ip = await getClientIp();
     if (!checkRateLimit(`getNews:${ip}`, 30, 60_000)) {
       throw new Error('News rate limit reached');
     }
 
-    const range = getDateRange(5);
     const token = process.env.FINNHUB_API_KEY;
     if (!token) {
       throw new Error('FINNHUB API key is not configured');
     }
-    const cleanSymbols = (symbols || [])
-      .map((s) => s?.trim().toUpperCase())
-      .filter((s): s is string => Boolean(s));
+    const cleanSymbols = symbols.map((s) => s?.trim().toUpperCase()).filter(Boolean);
 
-    const maxArticles = limit;
+    const isUnique = createNewsDeduper();
+    const collected: MarketNewsArticle[] = [];
 
-    // If we have symbols, try to fetch company news per symbol and round-robin select
-    if (cleanSymbols.length > 0) {
-      const perSymbolArticles: Record<string, RawNewsArticle[]> = {};
+    const fetchCompanyNews = async (symbol: string, days: number) => {
+      const { from, to } = getDateRange(days);
+      const url = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}&token=${token}`;
+      return getUniqueNewsArticles((await fetchJSON<RawNewsArticle[]>(url, 300)) || []);
+    };
+
+    /** Adds one story per stock at a time, so a busy stock doesn't crowd out the others. Returns how many stocks failed to load. */
+    const collectCompanyNews = async (days: number) => {
       let failedCount = 0;
 
-      await Promise.all(
-        cleanSymbols.map(async (sym) => {
+      const lists = await Promise.all(
+        cleanSymbols.map(async (symbol) => {
           try {
-            const url = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(sym)}&from=${range.from}&to=${range.to}&token=${token}`;
-            const articles = await fetchJSON<RawNewsArticle[]>(url, 300);
-            perSymbolArticles[sym] = getUniqueNewsArticles(articles || []);
+            return await fetchCompanyNews(symbol, days);
           } catch (e) {
-            console.error('Error fetching company news for', sym, e);
-            perSymbolArticles[sym] = [];
+            console.error('Error fetching company news for', symbol, e);
             failedCount++;
+            return [];
           }
         })
       );
 
-      if (failedCount === cleanSymbols.length) throw new Error('No company news could be loaded');
-
-      const collected: MarketNewsArticle[] = [];
-      const isUnique = createNewsDeduper();
-      // Round-robin up to the requested article limit
-      for (let round = 0; round < maxArticles; round++) {
-        for (let i = 0; i < cleanSymbols.length; i++) {
-          const sym = cleanSymbols[i];
-          const list = perSymbolArticles[sym] || [];
+      while (collected.length < limit && lists.some((list) => list.length > 0)) {
+        for (const [i, list] of lists.entries()) {
           let article = list.shift();
           while (article && !isUnique(article)) article = list.shift();
-          if (!article) continue;
-          collected.push(formatArticle(article, true, sym, round));
-          if (collected.length >= maxArticles) break;
+          if (article && collected.length < limit) collected.push(formatArticle(article, true, cleanSymbols[i]));
         }
-        if (collected.length >= maxArticles) break;
       }
 
-      if (collected.length > 0) {
-        // Sort by datetime desc
-        collected.sort((a, b) => (b.datetime || 0) - (a.datetime || 0));
-        return collected.slice(0, maxArticles);
-      }
-      // If none collected, fall through to general news
+      return failedCount;
+    };
+
+    if (cleanSymbols.length > 0) {
+      const failedCount = await collectCompanyNews(RECENT_NEWS_DAYS);
+      if (failedCount === cleanSymbols.length) throw new Error('No company news could be loaded');
+      if (collected.length < limit) await collectCompanyNews(OLDER_NEWS_DAYS);
+      collected.sort((a, b) => b.datetime - a.datetime);
     }
 
-    // General market news fallback or when no symbols provided
-    const generalUrl = `${FINNHUB_BASE_URL}/news?category=general&token=${token}`;
-    const general = await fetchJSON<RawNewsArticle[]>(generalUrl, 300);
+    if (collected.length < limit) {
+      const marketNews = await fetchCompanyNews(MARKET_NEWS_SYMBOL, RECENT_NEWS_DAYS).catch((e) => {
+        // The stocks' own stories are still worth showing.
+        if (collected.length === 0) throw e;
+        console.error('Error fetching market news', e);
+        return [];
+      });
 
-    const isUnique = createNewsDeduper();
-    const unique: RawNewsArticle[] = [];
-    for (const art of general || []) {
-      if (!validateArticle(art) || !isUnique(art)) continue;
-      unique.push(art);
-      if (unique.length >= Math.max(maxArticles, 20)) break; // cap early before final slicing
+      const articles = marketNews.filter(isUnique).slice(0, limit - collected.length);
+      // Not tied to a stock, so it shows the publisher instead of a ticker.
+      collected.push(
+        ...articles.map((article) => formatArticle({ ...article, category: 'general', related: '' }, false))
+      );
     }
 
-    const formatted = unique.slice(0, maxArticles).map((a, idx) => formatArticle(a, false, undefined, idx));
-    return formatted;
+    return collected;
   } catch (err) {
     console.error('getNews error:', err);
     throw new Error('Failed to fetch news');

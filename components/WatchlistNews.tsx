@@ -64,7 +64,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
   }, [isLoading, symbolList]);
 
   // Hides a stock's articles right away, before the new ones load.
-  // General market news, shown when no stock has any, isn't tied to a stock.
+  // General market news, which fills out a short list, isn't tied to a stock.
   const articles = news.articles
     .map((article) => ({ ...article, stock: newsStocks.find((stock) => stock.symbol === article.related) }))
     .filter((article) => article.category !== 'company' || article.stock);
