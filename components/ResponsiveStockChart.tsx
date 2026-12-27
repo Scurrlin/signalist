@@ -1,30 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import TradingViewWidget from './TradingViewWidget';
+import TradingViewWidget, { type TradingViewOptions } from './TradingViewWidget';
 
 interface ResponsiveStockChartProps {
-    scriptUrl: string;
-    defaultConfig: Record<string, unknown>;
-    detailsConfig: Record<string, unknown>;
-    height?: number | string;
+    options: TradingViewOptions;
     className?: string;
-    /** Screen width, in px, where detailsConfig takes over from defaultConfig. */
-    minWidth?: number;
 }
 
-export default function ResponsiveStockChart({
-    scriptUrl,
-    defaultConfig,
-    detailsConfig,
-    height = 600,
-    className,
-    minWidth = 1024,
-}: ResponsiveStockChartProps) {
+/** The candlestick chart, with TradingView's details panel on screens 1024px and wider. */
+export default function ResponsiveStockChart({ options, className }: ResponsiveStockChartProps) {
     const [isLargeScreen, setIsLargeScreen] = useState(false);
 
     useEffect(() => {
-        const mediaQuery = window.matchMedia(`(min-width: ${minWidth}px)`);
+        const mediaQuery = window.matchMedia('(min-width: 1024px)');
         const syncScreenSize = () => setIsLargeScreen(mediaQuery.matches);
 
         syncScreenSize();
@@ -33,17 +22,13 @@ export default function ResponsiveStockChart({
         return () => {
             mediaQuery.removeEventListener('change', syncScreenSize);
         };
-    }, [minWidth]);
-
-    const config = isLargeScreen ? detailsConfig : defaultConfig;
+    }, []);
 
     return (
         <TradingViewWidget
-            key={isLargeScreen ? 'details-chart' : 'standard-chart'}
-            scriptUrl={scriptUrl}
-            config={config}
+            widget="tv-advanced-chart"
+            options={{ ...options, 'show-details': isLargeScreen }}
             className={className}
-            height={height}
         />
     );
 }

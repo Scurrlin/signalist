@@ -631,77 +631,37 @@
     max-width: 100%;
     object-fit: contain;
   }
-  .stock-mini-chart-wrap {
-    @apply w-full;
-  }
-  .mini-chart-widget.tradingview-widget-container {
-    height: 200px !important;
-  }
-  .mini-chart-widget .tradingview-widget-container__widget,
-  .mini-chart-widget iframe {
-    height: 100% !important;
-  }
 }
 
-/* TradingView Advanced Chart Widget Styles */
+/* TradingView widgets. They ignore page styles and read their look from these --tv- settings. */
 .tradingview-widget-container {
   position: relative;
-  background-color: #141414 !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-}
-
-.tradingview-widget-container::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
+  overflow: hidden;
+  border-radius: 12px;
   background-color: #141414;
-  opacity: 0;
-  transition: opacity 150ms ease;
+  --tv-widget-font-family: var(--font-geist-sans), sans-serif;
+  --tv-widget-background-color: #141414;
+  --tv-widget-border-color: #141414;
+  --tv-widget-accent-color: #0FEDBE;
+  --tv-widget-link-color: #0FEDBE;
+  --tv-chart-bg-color: #141414;
+  --tv-chart-pane-bg-color: #141414;
+  --tv-widget-chart-grid-color: #141414;
 }
 
-.tradingview-widget-container[data-widget-ready="false"]::before {
-  opacity: 1;
-}
-
-.tradingview-widget-container__widget {
-  position: relative;
-  z-index: 0;
-  background-color: #141414 !important;
-  height: 100% !important;
-
-}
-
-.tradingview-widget-container iframe {
-  background-color: #141414 !important;
-  width: 100% !important;
-  border: 0 !important;
-  border-radius: inherit !important;
+.tradingview-widget-container > :not(script) {
   display: block;
-  opacity: 1;
-  transition: opacity 150ms ease;
+  height: 100%;
 }
 
-.tradingview-widget-container[data-widget-ready="false"] iframe {
-  opacity: 0;
-}
-
-.home-tall-widget.tradingview-widget-container {
-  height: 950px !important;
-}
-
-.home-tall-widget .tradingview-widget-container__widget,
-.home-tall-widget iframe {
-  height: 100% !important;
-}
-
-@media (max-width: 1023px) {
-  .home-top-stories-widget.tradingview-widget-container {
-    height: 840px !important;
-  }
+/* The same teal line whether the price is up or down */
+.market-overview-widget {
+  --tv-widget-positive-line-color: #0FEDBE;
+  --tv-widget-positive-area-top-color: rgba(41, 98, 255, 0.12);
+  --tv-widget-positive-area-bottom-color: rgba(41, 98, 255, 0);
+  --tv-widget-negative-line-color: #0FEDBE;
+  --tv-widget-negative-area-top-color: rgba(41, 98, 255, 0.12);
+  --tv-widget-negative-area-bottom-color: rgba(41, 98, 255, 0);
 }
 
 .widget-overlay-frame::after {
@@ -712,22 +672,6 @@
   z-index: 2;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px #30333A;
-}
-
-.financials-widget.tradingview-widget-container {
-  height: 920px;
-}
-
-/* The compact version, below the 640px switch in the stock page */
-@media (max-width: 639.98px) {
-  .financials-widget.tradingview-widget-container {
-    height: 480px;
-  }
-}
-
-.financials-widget .tradingview-widget-container__widget,
-.financials-widget iframe {
-  height: 100% !important;
 }
 
 /* Custom scrollbar that shows on hover */

@@ -79,8 +79,8 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
-        {/* Warm the TradingView loader and widget-frame hosts (from the sign-in page onward). */}
-        <link rel="preconnect" href="https://s3.tradingview.com" />
+        {/* Warm the TradingView script and widget-frame hosts (from the sign-in page onward). */}
+        <link rel="preconnect" href="https://widgets.tradingview-widget.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.tradingview-widget.com" />
       </head>
       <body

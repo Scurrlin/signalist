@@ -2,12 +2,10 @@ import TradingViewWidget from "@/components/TradingViewWidget";
 import ResponsiveStockChart from "@/components/ResponsiveStockChart";
 import StockDetailsClient from "@/components/StockDetailsClient";
 import {
-  CANDLE_CHART_WIDGET_CONFIG,
-  CANDLE_CHART_DETAILS_WIDGET_CONFIG,
-  MINI_CHART_WIDGET_CONFIG,
-  TECHNICAL_ANALYSIS_WIDGET_CONFIG,
-  COMPANY_FINANCIALS_COMPACT_WIDGET_CONFIG,
-  COMPANY_FINANCIALS_WIDGET_CONFIG,
+  CANDLE_CHART_OPTIONS,
+  FINANCIALS_OPTIONS,
+  MINI_CHART_OPTIONS,
+  TECHNICAL_ANALYSIS_OPTIONS,
 } from "@/lib/constants";
 import { cookies } from "next/headers";
 import { getServerSession } from "@/lib/better-auth/session";
@@ -39,7 +37,6 @@ const getTradingViewSymbol = (symbol: string, exchange?: string) => {
 export default async function StockDetails({ params }: StockDetailsPageProps) {
   const { symbol } = await params;
   const upperSymbol = symbol.toUpperCase();
-  const scriptUrl = `https://s3.tradingview.com/external-embedding/embed-widget-`;
   const profilePromise = getStockProfile(upperSymbol);
   const stockNewsPromise = getStockNews(upperSymbol, 5);
   
@@ -77,44 +74,35 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             />
           </div>
 
-          <div className="stock-mini-chart-wrap">
-            <TradingViewWidget
-              scriptUrl={`${scriptUrl}mini-symbol-overview.js`}
-              config={MINI_CHART_WIDGET_CONFIG(tradingViewSymbol)}
-              className="mini-chart-widget widget-overlay-frame"
-              height={200}
-            />
-          </div>
+          <TradingViewWidget
+            widget="tv-mini-chart"
+            options={MINI_CHART_OPTIONS(tradingViewSymbol)}
+            className="h-[220px]"
+          />
 
           <ResponsiveStockChart
-            scriptUrl={`${scriptUrl}advanced-chart.js`}
-            defaultConfig={CANDLE_CHART_WIDGET_CONFIG(symbol)}
-            detailsConfig={CANDLE_CHART_DETAILS_WIDGET_CONFIG(symbol)}
-            className="custom-chart widget-overlay-frame"
-            height={600}
+            options={CANDLE_CHART_OPTIONS(tradingViewSymbol)}
+            className="h-[600px]"
           />
         </div>
 
         <div className="mx-auto grid w-full max-w-[992px] min-w-0 grid-cols-1 gap-6 min-[1025px]:max-w-none min-[1025px]:grid-cols-2 min-[1025px]:items-start">
           <div className="flex min-w-0 flex-col gap-6 min-[1025px]:order-2">
             <TradingViewWidget
-              scriptUrl={`${scriptUrl}technical-analysis.js`}
-              config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(tradingViewSymbol)}
-              className="technical-analysis-widget widget-overlay-frame"
-              height={400}
+              widget="tv-technical-analysis"
+              options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
+              className="h-[440px]"
             />
 
             <StockNewsList symbol={upperSymbol} articles={stockNews} />
           </div>
 
           <div className="min-w-0 min-[1025px]:order-1">
-            <ResponsiveStockChart
-              scriptUrl={`${scriptUrl}financials.js`}
-              defaultConfig={COMPANY_FINANCIALS_COMPACT_WIDGET_CONFIG(symbol)}
-              detailsConfig={COMPANY_FINANCIALS_WIDGET_CONFIG(symbol)}
-              minWidth={640}
-              className="financials-widget widget-overlay-frame"
-              height={920}
+            {/* One column of sections until the widget itself is 600px wide, then two. */}
+            <TradingViewWidget
+              widget="tv-fundamental-data"
+              options={FINANCIALS_OPTIONS(tradingViewSymbol)}
+              className="h-[1760px] @min-[600px]:h-[960px]"
             />
           </div>
         </div>
