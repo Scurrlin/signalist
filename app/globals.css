@@ -469,19 +469,22 @@
     @apply flex h-11 items-center justify-between bg-gray-800 px-2 text-[13px] text-gray-500 lg:sticky lg:top-0 lg:z-10;
   }
   .watchlist-item {
-    @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-3 rounded p-2 text-left leading-6 transition-colors hover:bg-gray-700/60 aria-[current=true]:bg-gray-700;
+    @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-3 rounded p-2 text-left leading-6 transition-colors hover:bg-gray-700/60;
+  }
+  .watchlist-stock {
+    @apply rounded transition-colors has-aria-[current=true]:bg-gray-700;
   }
   .watchlist-item-company {
     @apply block truncate text-[13px] leading-5 text-gray-500;
   }
   .watchlist-details {
-    @apply flex min-w-0 flex-col p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-5;
+    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-3;
   }
   .watchlist-company {
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
   .watchlist-chart {
-    @apply mt-3 h-[220px] lg:h-[380px];
+    @apply mt-3 h-[220px] lg:h-[448px];
   }
   .watchlist-chart > div {
     @apply h-full;
@@ -492,8 +495,19 @@
   .watchlist-time-frame {
     @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-gray-700;
   }
+  /* The selected stock's stats, which slide open under it. Reduced motion still needs a transition, since its end scrolls them into view. */
   .watchlist-stats {
-    @apply flex flex-wrap gap-x-10 gap-y-3;
+    @apply grid scroll-mb-2 grid-rows-[0fr] transition-[grid-template-rows] duration-200 motion-reduce:duration-[1ms];
+  }
+  .watchlist-item[aria-current='true'] + .watchlist-stats {
+    @apply grid-rows-[1fr];
+  }
+  .watchlist-stats-grid {
+    @apply grid min-h-0 grid-cols-[auto_auto_1fr] gap-x-8 gap-y-2 overflow-hidden px-2 text-sm leading-6;
+  }
+  /* Space below the stats. Padding would still show while they're closed. */
+  .watchlist-stats-grid::after {
+    @apply col-span-full content-[''];
   }
   /* TradingView's tag has 4px of space before its logo. Heights are reserved so nothing moves as it loads. */
   .ticker-tag {
@@ -508,9 +522,9 @@
   .ticker-tag tv-ticker-tag:not(:defined) {
     @apply pl-1;
   }
-  /* Pulled down so its text, not its taller tap area, lines up with the stats */
+  /* Its text, not its taller tap area, lines up with the numbers beside it */
   .watchlist-remove-btn {
-    @apply -mb-1.5 ml-auto h-9 cursor-pointer text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
+    @apply col-start-3 row-start-1 -mb-1.5 h-9 cursor-pointer self-end justify-self-end text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -520,7 +534,7 @@
     color: #F7525F;
   }
   .watchlist-range-track {
-    @apply relative h-1 w-[120px] rounded-full bg-gray-600;
+    @apply relative h-1 flex-1 rounded-full bg-gray-600;
   }
   .watchlist-range-dot {
     @apply absolute -top-[3px] -ml-[5px] size-2.5 rounded-full bg-gray-100;

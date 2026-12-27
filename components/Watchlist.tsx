@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useRef, useState, useTransition } from 'react';
+import { type ReactNode, type TransitionEvent, useRef, useState, useTransition } from 'react';
 import { ArrowDown, ArrowUp, ChevronRight, Plus } from 'lucide-react';
 import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
@@ -65,10 +65,10 @@ const renderRange = (stock: StockWithData) => {
   );
 };
 
-const STATS: { label: string; render: (stock: StockWithData) => ReactNode }[] = [
+const STATS: { label: string; className?: string; render: (stock: StockWithData) => ReactNode }[] = [
   { label: 'Market cap', render: (stock) => renderNumber(stock.marketCap, formatMarketCap) },
   { label: 'P/E', render: (stock) => renderNumber(stock.peRatio, (value) => value.toFixed(1)) },
-  { label: '52-week range', render: renderRange },
+  { label: '52-week range', className: 'col-span-full', render: renderRange },
 ];
 
 // TradingView's names for the chart's time ranges, and the labels its own widgets use
@@ -88,7 +88,6 @@ const MIN_ROWS = 5;
 const SORT_VALUES = {
   symbol: (stock: StockWithData) => stock.symbol,
   price: (stock: StockWithData) => stock.currentPrice,
-  change: (stock: StockWithData) => stock.changePercent,
 };
 
 type SortKey = keyof typeof SORT_VALUES;
@@ -110,6 +109,13 @@ const sortStocks = (stocks: StockWithData[], { key, direction }: SortState) => {
     }
     return (aValue - bValue) * multiplier;
   });
+};
+
+const isWideScreen = () => window.matchMedia('(min-width: 1024px)').matches;
+
+const scrollIntoView = (element: HTMLElement | null) => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  element?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
 };
 
 const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
@@ -140,10 +146,12 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
   const handleSelect = (symbol: string) => {
     setSelectedSymbol(symbol);
     // On smaller screens the chart sits above the list, so a tap far down would change it out of sight.
-    if (!window.matchMedia('(min-width: 1024px)').matches) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      chartRef.current?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
+    if (!isWideScreen()) scrollIntoView(chartRef.current);
+  };
+
+  /** Beside the chart, the list scrolls, so stats near its bottom edge could open out of sight. */
+  const handleStatsTransitionEnd = ({ target, currentTarget }: TransitionEvent<HTMLDivElement>) => {
+    if (target === currentTarget && !currentTarget.inert && isWideScreen()) scrollIntoView(currentTarget);
   };
 
   const handleSort = (key: SortKey) => {
@@ -308,14 +316,11 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
             <div className="watchlist-list scrollbar-hide-default">
               <div className="watchlist-list-header">
                 {renderSortButton('symbol', 'Symbol')}
-                <div className="flex gap-3.5">
-                  {renderSortButton('price', 'Price')}
-                  {renderSortButton('change', 'Change')}
-                </div>
+                {renderSortButton('price', 'Price')}
               </div>
               <ul>
                 {sortedStocks.map((stock) => (
-                  <li key={stock.symbol}>
+                  <li key={stock.symbol} className="watchlist-stock">
                     <button
                       type="button"
                       onClick={() => handleSelect(stock.symbol)}
@@ -331,72 +336,76 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                         <span className="block text-[13px] leading-5">{renderChangePercent(stock)}</span>
                       </span>
                     </button>
+                    {/* Always here, so one stock's stats can close as the next one's open. */}
+                    <div
+                      className="watchlist-stats"
+                      inert={stock.symbol !== selectedStock.symbol}
+                      onTransitionEnd={handleStatsTransitionEnd}
+                    >
+                      <div className="watchlist-stats-grid">
+                        <dl className="contents">
+                          {STATS.map(({ label, className, render }) => (
+                            <div key={label} className={className}>
+                              <dt className="text-[13px] leading-5 text-gray-500">{label}</dt>
+                              <dd>{render(stock)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                        <button
+                          type="button"
+                          onClick={() => void handleRemove(stock)}
+                          disabled={removingSymbol !== null || isRefreshing}
+                          className="watchlist-remove-btn"
+                          aria-label={`Remove ${stock.symbol} from watchlist`}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
               {renderSuggestions()}
             </div>
 
-            <div className="watchlist-details">
-              <div ref={chartRef} className="flex min-h-0 scroll-mt-[86px] flex-col lg:flex-1">
-                <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">
-                  <h2 className="min-w-0">
-                    <Link
-                      href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
-                      className="watchlist-company"
-                      title={selectedStock.company}
-                    >
-                      <span className="truncate">{selectedStock.company}</span>
-                      <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    </Link>
-                  </h2>
-                  <p>{renderNumber(selectedStock.currentPrice, formatPrice)}</p>
-                </div>
-
-                <div className="watchlist-chart">
-                  <TradingViewWidget
-                    widget="tv-mini-chart"
-                    options={{
-                      ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
-                      'time-frame': timeFrame,
-                    }}
-                    className="market-overview-widget h-full"
-                  />
-                </div>
-
-                <div className="watchlist-time-frames" role="group" aria-label="Chart time range">
-                  {TIME_FRAMES.map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setTimeFrame(value)}
-                      aria-pressed={value === timeFrame}
-                      className="watchlist-time-frame"
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+            <div ref={chartRef} className="watchlist-details">
+              <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">
+                <h2 className="min-w-0">
+                  <Link
+                    href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
+                    className="watchlist-company"
+                    title={selectedStock.company}
+                  >
+                    <span className="truncate">{selectedStock.company}</span>
+                    <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </h2>
+                <p>{renderNumber(selectedStock.currentPrice, formatPrice)}</p>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-                <dl className="watchlist-stats">
-                  {STATS.map(({ label, render }) => (
-                    <div key={label}>
-                      <dt className="text-[13px] text-gray-500">{label}</dt>
-                      <dd className="font-medium">{render(selectedStock)}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <button
-                  type="button"
-                  onClick={() => void handleRemove(selectedStock)}
-                  disabled={removingSymbol !== null || isRefreshing}
-                  className="watchlist-remove-btn"
-                  aria-label={`Remove ${selectedStock.symbol} from watchlist`}
-                >
-                  Remove
-                </button>
+              <div className="watchlist-chart">
+                <TradingViewWidget
+                  widget="tv-mini-chart"
+                  options={{
+                    ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
+                    'time-frame': timeFrame,
+                  }}
+                  className="market-overview-widget h-full"
+                />
+              </div>
+
+              <div className="watchlist-time-frames" role="group" aria-label="Chart time range">
+                {TIME_FRAMES.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setTimeFrame(value)}
+                    aria-pressed={value === timeFrame}
+                    className="watchlist-time-frame"
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
