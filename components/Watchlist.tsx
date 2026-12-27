@@ -99,7 +99,8 @@ const TIME_FRAMES = [
 /** Shorter lists are filled to this many rows with popular stocks. */
 const MIN_ROWS = 5;
 
-const isWideScreen = () => window.matchMedia('(min-width: 1024px)').matches;
+/** Whether the list sits beside the chart, which starts at the md breakpoint. */
+const isWideScreen = () => window.matchMedia('(min-width: 768px)').matches;
 
 const scrollIntoView = (element: HTMLElement | null) => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

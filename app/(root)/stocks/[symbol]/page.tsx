@@ -53,6 +53,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             company={company}
             isInWatchlist={isInWatchlist}
             isGuest={isGuest}
+            isUnavailable={isUnavailable}
             userId={userId}
           />
 

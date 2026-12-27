@@ -186,6 +186,10 @@
 }
 
 @layer utilities {
+  /* For the main action on a page: adding a stock */
+  .btn-primary {
+    @apply border-transparent bg-blue-600 hover:bg-blue-600/85;
+  }
   /* For buttons that remove something */
   .btn-danger {
     @apply hover:border-red-500 hover:bg-red-500;
@@ -460,12 +464,13 @@
   .watchlist-title {
     @apply text-2xl font-semibold text-gray-100 max-[374px]:text-xl;
   }
+  /* Beside the chart, stats opening and closing in the list would make Chrome's scroll anchoring move the whole page. */
   .watchlist-panel {
-    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
+    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums md:[overflow-anchor:none] md:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
   }
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
-    @apply order-1 p-2 lg:order-none lg:flex lg:h-0 lg:min-h-full lg:flex-col lg:overflow-y-auto lg:border-r lg:border-gray-700;
+    @apply order-1 p-2 md:order-none md:flex md:h-0 md:min-h-full md:flex-col md:overflow-y-auto md:border-r md:border-gray-700;
   }
   .watchlist-empty {
     @apply rounded-xl border border-gray-600 bg-gray-800 px-4 pt-10 pb-6 text-center text-gray-100;
@@ -484,13 +489,13 @@
     @apply block truncate text-[13px] leading-5 text-gray-500;
   }
   .watchlist-details {
-    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-3;
+    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 md:px-6 md:pt-4 md:pb-3;
   }
   .watchlist-company {
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
   .watchlist-chart {
-    @apply mt-3 h-[220px] lg:h-[498px];
+    @apply mt-3 h-[220px] md:h-[498px];
   }
   .watchlist-chart > div {
     @apply h-full;
@@ -555,9 +560,9 @@
   .watchlist-news-pills {
     @apply flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
   }
-  /* A button that stays filled while its stock's news is on */
+  /* A gray button that turns blue while its stock's news is on */
   .watchlist-news-pill {
-    @apply text-gray-500 hover:bg-gray-700/60 hover:text-gray-100 disabled:opacity-100 aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
+    @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-blue-600 aria-pressed:bg-blue-600/25;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news-stories {

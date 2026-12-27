@@ -12,6 +12,8 @@ interface StockDetailsClientProps {
   company: string;
   isInWatchlist: boolean;
   isGuest: boolean;
+  /** There's no data for this stock, so it can't be added. */
+  isUnavailable: boolean;
   userId?: string;
 }
 
@@ -20,6 +22,7 @@ export default function StockDetailsClient({
   company,
   isInWatchlist,
   isGuest,
+  isUnavailable,
   userId,
 }: StockDetailsClientProps) {
   const [inWatchlist, setInWatchlist] = useState(isInWatchlist);
@@ -51,12 +54,15 @@ export default function StockDetailsClient({
   return (
     <div className="flex items-center justify-between gap-4">
       <h1 className="min-w-0 text-xl font-semibold text-gray-100 md:text-2xl">{company}</h1>
-      <WatchlistButton
-        symbol={symbol.toUpperCase()}
-        isInWatchlist={inWatchlist}
-        isGuest={isGuest}
-        onWatchlistChange={handleWatchlistChange}
-      />
+      {/* One saved earlier can still be removed. */}
+      {(!isUnavailable || inWatchlist) && (
+        <WatchlistButton
+          symbol={symbol.toUpperCase()}
+          isInWatchlist={inWatchlist}
+          isGuest={isGuest}
+          onWatchlistChange={handleWatchlistChange}
+        />
+      )}
     </div>
   );
 }

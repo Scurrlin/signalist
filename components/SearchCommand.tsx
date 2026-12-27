@@ -198,7 +198,7 @@ export default function SearchCommand({
             <span>{label}</span>
           </button>
       ) : renderAs === 'hidden' ? null : (
-          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="btn">
+          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="btn btn-primary">
             <Plus className="h-4 w-4" aria-hidden="true" />
             {label}
           </button>
