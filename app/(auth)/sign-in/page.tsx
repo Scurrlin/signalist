@@ -32,13 +32,13 @@ const SignIn = () => {
             const result = await signInWithEmail(data);
             
             if(result.success) {
-                pushWithAuthSuccessTransition(router, 'Welcome back!');
+                pushWithAuthSuccessTransition(router, 'Welcome back');
             } else {
                 toast.error(result.error || 'Invalid email or password');
             }
         } catch (e) {
             console.error(e);
-            toast.error(<>Something went wrong. <br className="toast-break" />Please try again.</>);
+            toast.error(<>Something went wrong. <br className="toast-break" />Please try again</>);
         }
     }
 
@@ -57,7 +57,7 @@ const SignIn = () => {
             }
         } catch (e) {
             console.error(e);
-            toast.error('Something went wrong');
+            toast.error(<>Something went wrong. <br className="toast-break" />Please try again</>);
         } finally {
             setIsGuestLoading(false);
         }

@@ -91,7 +91,7 @@ const UserDropdown = ({
 
             setDeleteConfirmationOpen(false);
             setDropdownOpen(false);
-            toast.success("Your account has been deleted");
+            toast.success("Account deleted");
             router.replace("/sign-in");
         } catch {
             toast.error("Failed to delete account");
@@ -259,7 +259,7 @@ const UserDropdown = ({
                                     Are You Sure?
                                 </span>
                                 <DropdownMenuItem
-                                    className="h-10 w-12 shrink-0 cursor-pointer justify-center rounded-lg bg-blue-600 px-2 text-sm font-medium text-gray-100 focus:bg-blue-600 focus:text-gray-100"
+                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md border border-gray-600 bg-gray-800 px-2 text-sm font-medium text-gray-100 focus:bg-gray-700 focus:text-gray-100"
                                     disabled={isDeletingAccount}
                                     onSelect={(event) => {
                                         event.preventDefault();
@@ -270,7 +270,7 @@ const UserDropdown = ({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     aria-label={isDeletingAccount ? "Deleting account" : "Yes, delete my account"}
-                                    className="h-10 w-12 shrink-0 cursor-pointer justify-center rounded-lg bg-red-500 px-2 text-sm font-medium text-gray-100 focus:bg-red-500 focus:text-gray-100 data-[disabled]:opacity-60"
+                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md bg-red-500 px-2 text-sm font-medium text-gray-100 focus:bg-red-500 focus:text-gray-100 data-[disabled]:opacity-60"
                                     disabled={isDeletingAccount}
                                     onSelect={(event) => {
                                         event.preventDefault();

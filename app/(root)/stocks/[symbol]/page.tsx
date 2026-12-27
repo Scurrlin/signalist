@@ -88,11 +88,14 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
               />
             )}
 
-            <TradingViewWidget
-              widget="tv-technical-analysis"
-              options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
-              className="h-[460px]"
-            />
+            {/* Above the news when stacked, and to its right when side by side. */}
+            <div className="max-[1025px]:order-first">
+              <TradingViewWidget
+                widget="tv-technical-analysis"
+                options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
+                className="h-[460px]"
+              />
+            </div>
 
             <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
               {/* One column of sections until the widget itself is 600px wide, then two. */}

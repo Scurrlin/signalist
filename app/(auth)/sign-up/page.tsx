@@ -33,13 +33,13 @@ const SignUp = () => {
             const result = await signUpWithEmail(data);
             
             if(result.success) {
-                pushWithAuthSuccessTransition(router, 'Account created successfully!');
+                pushWithAuthSuccessTransition(router, 'Account created');
             } else {
                 toast.error(result.error || 'Failed to create an account');
             }
         } catch (e) {
             console.error(e);
-            toast.error(<>Something went wrong. <br className="toast-break" />Please try again.</>);
+            toast.error(<>Something went wrong. <br className="toast-break" />Please try again</>);
         }
     }
 
@@ -58,7 +58,7 @@ const SignUp = () => {
             }
         } catch (e) {
             console.error(e);
-            toast.error('Something went wrong');
+            toast.error(<>Something went wrong. <br className="toast-break" />Please try again</>);
         } finally {
             setIsGuestLoading(false);
         }

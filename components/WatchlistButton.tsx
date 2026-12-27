@@ -44,7 +44,7 @@ const WatchlistButton = ({
   return (
     <button
       type="button"
-      className={cn("watchlist-btn", isInWatchlist && !isJustAdded && "watchlist-btn-added")}
+      className={cn("btn", isInWatchlist && !isJustAdded && "btn-danger")}
       onClick={handleClick}
       onPointerLeave={() => setIsJustAdded(false)}
       disabled={isLoading}

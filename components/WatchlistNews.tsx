@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Newspaper } from 'lucide-react';
 import { toast } from 'sonner';
 import { getNews } from '@/lib/actions/finnhub.actions';
 import TickerTag from './TickerTag';
@@ -81,7 +82,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
               onClick={() => onToggle(stock)}
               disabled={updatingSymbol === stock.symbol}
               aria-pressed={stock.newsEnabled !== false}
-              className="watchlist-news-pill"
+              className="watchlist-news-pill btn"
             >
               {stock.symbol}
             </button>
@@ -107,7 +108,12 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
                     size="small"
                   />
                 ) : (
-                  article.source
+                  <>
+                    <span className="news-market-icon">
+                      <Newspaper className="size-2.5" aria-hidden="true" />
+                    </span>
+                    {article.source}
+                  </>
                 )}
                 {/* The time can tick over between the server's render and the browser's. */}
                 <span className="text-gray-500" suppressHydrationWarning>{formatAge(article.datetime)}</span>

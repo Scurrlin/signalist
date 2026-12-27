@@ -198,7 +198,7 @@ export default function SearchCommand({
             <span>{label}</span>
           </button>
       ) : renderAs === 'hidden' ? null : (
-          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="watchlist-btn">
+          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="btn">
             <Plus className="h-4 w-4" aria-hidden="true" />
             {label}
           </button>
@@ -219,7 +219,7 @@ export default function SearchCommand({
               type="button"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => void performSearch()}
-              className="search-enter-btn"
+              className="search-enter-btn btn h-7 px-2.5 text-xs"
               title="Press Enter to search"
               aria-label="Press Enter to search"
             >

@@ -303,7 +303,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                           type="button"
                           onClick={() => void handleRemove(stock)}
                           disabled={removingSymbol !== null || isRefreshing}
-                          className="watchlist-remove-btn"
+                          className="watchlist-remove-btn btn btn-danger"
                           aria-label={`Remove ${stock.symbol} from watchlist`}
                         >
                           <Trash2 className="size-4" aria-hidden="true" />

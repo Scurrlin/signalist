@@ -180,7 +180,16 @@
   }
 }
 
+/* The app's one button. The small size, in search and toasts, adds h-7 px-2.5 text-xs. */
+@utility btn {
+  @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-gray-600 bg-gray-800 px-3 text-sm font-medium text-gray-100 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
+}
+
 @layer utilities {
+  /* For buttons that remove something */
+  .btn-danger {
+    @apply hover:border-red-500 hover:bg-red-500;
+  }
   /* Side padding never smaller than the notch inset in landscape (viewport-fit=cover). */
   .container {
     @apply mx-auto max-w-screen-2xl;
@@ -414,7 +423,7 @@
     @apply absolute right-12 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 animate-spin;
   }
   .search-enter-btn {
-    @apply absolute right-12 top-1/2 -translate-y-1/2 inline-flex h-7 items-center gap-1.5 rounded-md border border-gray-600 bg-gray-700/70 px-2 text-xs font-medium text-gray-300 transition-colors hover:bg-gray-600 hover:text-gray-100 hover:border-blue-600/60;
+    @apply absolute right-12 top-1/2 -translate-y-1/2;
   }
   .search-count {
     @apply py-2 px-4 text-sm font-medium text-gray-400 bg-gray-700 border-b border-gray-700;
@@ -444,12 +453,6 @@
     background-color: currentColor;
     mask: url('/assets/icons/star.svg') center / contain no-repeat;
     -webkit-mask: url('/assets/icons/star.svg') center / contain no-repeat;
-  }
-  .watchlist-btn {
-    @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-600 bg-gray-800 px-4 text-sm font-medium text-gray-100 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
-  }
-  .watchlist-btn-added {
-    @apply hover:border-red-500 hover:bg-red-500;
   }
   .watchlist-header {
     @apply mb-5 flex items-center justify-between gap-4;
@@ -527,7 +530,7 @@
   }
   /* Slightly taller than its row, for a bigger tap area */
   .watchlist-remove-btn {
-    @apply -my-0.5 inline-flex h-9 cursor-pointer items-center gap-2 justify-self-end rounded-lg bg-gray-900 px-3 text-sm font-medium text-gray-100 transition-colors hover:bg-red-500 disabled:cursor-wait disabled:opacity-50;
+    @apply -my-0.5 justify-self-end;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -552,9 +555,9 @@
   .watchlist-news-pills {
     @apply flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
   }
-  /* The look of the chart's time range buttons */
+  /* A button that stays filled while its stock's news is on */
   .watchlist-news-pill {
-    @apply h-9 shrink-0 cursor-pointer rounded-md px-3 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-700/60 hover:text-gray-100 disabled:cursor-wait aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
+    @apply text-gray-500 hover:bg-gray-700/60 hover:text-gray-100 disabled:opacity-100 aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news-stories {
@@ -565,6 +568,10 @@
   }
   .news-meta {
     @apply mb-1.5 flex items-center gap-2 text-sm leading-[18px] text-gray-100;
+  }
+  /* Stands in for a stock's logo on general market news, at the same size */
+  .news-market-icon {
+    @apply -mr-1 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-gray-600;
   }
   .news-title {
     @apply line-clamp-3 font-medium leading-6 text-gray-100;
@@ -660,13 +667,14 @@
   background-color: #9095A1;
 }
 
-/* Size toasts to their text, wrapping at Sonner's default width.
+/* The look of the app's cards. Sized to their text, wrapping at Sonner's default width.
    Scoped to the toaster so it outranks Sonner's stylesheet, which loads after this one. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   width: fit-content;
   max-width: var(--width);
   min-height: 48px;
   padding: 9px 14px;
+  @apply rounded-xl;
 }
 
 /* An open dialog turns off clicks on the rest of the page, which would include toast buttons. */
@@ -674,33 +682,21 @@
   pointer-events: auto;
 }
 
-/* Solid toasts: blue for success and info, red for errors */
-[data-sonner-toast][data-type='success'],
-[data-sonner-toast][data-type='info'] {
-  --normal-bg: var(--color-blue-600);
-  --normal-border: var(--color-blue-600);
-  --normal-text: var(--color-gray-100);
-}
-[data-sonner-toast][data-type='error'] {
-  --normal-bg: var(--color-red-500);
-  --normal-border: var(--color-red-500);
-  --normal-text: var(--color-gray-100);
-}
-
-/* Black icon circles with white symbols. The symbol is cut out of the circle,
-   so a white disc inside the circle (radius 8 of 10) shows through it. */
+/* Icon circles with white symbols: blue for success and info, red for errors.
+   The symbol is cut out of the circle, so a white disc inside the circle
+   (radius 8 of 10) shows through it. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
-  color: var(--color-gray-900);
+  color: var(--color-blue-600);
   background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
 }
+[data-sonner-toaster] [data-sonner-toast][data-type='error'][data-styled='true'] [data-icon] svg {
+  color: var(--color-red-500);
+}
 
-/* Black action button (Undo, Sign Up) with white text */
+/* Action button (Undo, Sign Up): the app's button at its small size */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
-  height: 28px;
   --toast-button-margin-start: 10px;
-  padding: 0 10px;
-  background: var(--color-gray-900);
-  color: var(--color-gray-100);
+  @apply btn h-7 px-2.5 text-xs;
 }
 
 /* Sonner spans toasts full width on phones; keep them centered and fitted.
