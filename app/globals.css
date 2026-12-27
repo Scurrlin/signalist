@@ -564,7 +564,7 @@
   }
   /* The padding is a bigger tap area. The margin cancels it out, so the header stays the same height. */
   .watchlist-news-refresh {
-    @apply -m-2 cursor-pointer rounded p-2 transition-colors enabled:hover:text-blue-600 disabled:cursor-not-allowed disabled:text-gray-500 aria-busy:cursor-wait;
+    @apply -m-2 cursor-pointer rounded p-2 transition-colors enabled:hover:text-blue-600 disabled:cursor-not-allowed aria-busy:cursor-wait;
   }
   /* On phones, scrolls sideways to the card's edges when the pills don't fit. Wraps on wider screens. */
   .watchlist-news-pills {
