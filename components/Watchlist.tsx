@@ -263,7 +263,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   const renderSuggestions = () => suggestions.length > 0 && (
     <>
       {isEmpty && (
-        <h3 className="px-2 pt-4 pb-2 leading-6 text-gray-100 max-[374px]:text-[15px]">Add a stock to follow its price and news.</h3>
+        <h3 className="px-2 pt-4 pb-2 leading-6 text-gray-100 max-[374px]:text-[15px]">Add a stock to follow its price and news</h3>
       )}
       <ul aria-label="Suggested stocks">
         {suggestions.map((stock, index) => (
