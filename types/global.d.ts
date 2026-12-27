@@ -88,7 +88,12 @@ declare global {
         name?: string;
         exchange?: string;
         logo?: string;
+        currency?: string;
         marketCapitalization?: number;
+    };
+
+    type EarningsData = {
+        earningsCalendar?: { date: string }[];
     };
 
     type FinancialsData = {
@@ -109,6 +114,14 @@ declare global {
         /** In millions. */
         marketCap?: number;
         peRatio?: number;
+        eps?: number;
+        /** In millions of shares a day. */
+        averageVolume?: number;
+        beta?: number;
+        /** In percent. */
+        dividendYield?: number;
+        /** Like "2027-01-27". */
+        nextEarnings?: string;
         logo?: string;
         newsEnabled?: boolean;
     };

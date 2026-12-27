@@ -460,19 +460,23 @@
   }
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
-    @apply order-1 px-2 pb-2 lg:order-none lg:h-0 lg:min-h-full lg:overflow-y-auto lg:border-r lg:border-gray-700;
+    @apply order-1 px-2 pb-2 lg:order-none lg:flex lg:h-0 lg:min-h-full lg:flex-col lg:overflow-y-auto lg:border-r lg:border-gray-700;
   }
   .watchlist-empty {
     @apply rounded-xl border border-gray-600 bg-gray-800 px-4 pt-10 pb-6 text-center text-gray-100;
   }
   .watchlist-list-header {
-    @apply flex h-11 items-center justify-between bg-gray-800 px-2 text-[13px] text-gray-500 lg:sticky lg:top-0 lg:z-10;
+    @apply flex h-11 shrink-0 items-center justify-between bg-gray-800 px-2 text-[13px] text-gray-500 lg:sticky lg:top-0 lg:z-10;
   }
   .watchlist-item {
     @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-3 rounded p-2 text-left leading-6 transition-colors hover:bg-gray-700/60;
   }
+  /* On a short list, the selected stock's stats spread out to fill the space left over. */
+  .watchlist-stocks {
+    @apply flex shrink-0 grow flex-col;
+  }
   .watchlist-stock {
-    @apply rounded transition-colors has-aria-[current=true]:bg-gray-700;
+    @apply flex shrink-0 flex-col rounded transition-[flex-grow,background-color] duration-200 has-aria-[current=true]:grow has-aria-[current=true]:bg-gray-700;
   }
   .watchlist-item-company {
     @apply block truncate text-[13px] leading-5 text-gray-500;
@@ -484,7 +488,7 @@
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
   .watchlist-chart {
-    @apply mt-3 h-[220px] lg:h-[448px];
+    @apply mt-3 h-[220px] lg:h-[498px];
   }
   .watchlist-chart > div {
     @apply h-full;
@@ -497,13 +501,13 @@
   }
   /* The selected stock's stats, which slide open under it. Reduced motion still needs a transition, since its end scrolls them into view. */
   .watchlist-stats {
-    @apply grid scroll-mb-2 grid-rows-[0fr] transition-[grid-template-rows] duration-200 motion-reduce:duration-[1ms];
+    @apply grid grow scroll-mb-2 grid-rows-[0fr] transition-[grid-template-rows] duration-200 motion-reduce:duration-[1ms];
   }
   .watchlist-item[aria-current='true'] + .watchlist-stats {
     @apply grid-rows-[1fr];
   }
   .watchlist-stats-grid {
-    @apply grid min-h-0 grid-cols-[auto_auto_1fr] gap-x-8 gap-y-2 overflow-hidden px-2 text-sm leading-6;
+    @apply grid min-h-0 grid-cols-3 content-between gap-x-4 gap-y-2 overflow-hidden px-2 text-sm leading-6;
   }
   /* Space below the stats. Padding would still show while they're closed. */
   .watchlist-stats-grid::after {
@@ -522,9 +526,9 @@
   .ticker-tag tv-ticker-tag:not(:defined) {
     @apply pl-1;
   }
-  /* Its text, not its taller tap area, lines up with the numbers beside it */
+  /* Its taller tap area doesn't make its row taller */
   .watchlist-remove-btn {
-    @apply col-start-3 row-start-1 -mb-1.5 h-9 cursor-pointer self-end justify-self-end text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
+    @apply -my-1.5 h-9 cursor-pointer justify-self-end text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -538,9 +542,6 @@
   }
   .watchlist-range-dot {
     @apply absolute -top-[3px] -ml-[5px] size-2.5 rounded-full bg-gray-100;
-  }
-  .watchlist-sort-btn {
-    @apply inline-flex min-h-7 cursor-pointer items-center gap-1 transition-colors hover:text-gray-100;
   }
   /* Scrolls sideways when the pills don't fit beside the heading */
   .watchlist-news-pills {

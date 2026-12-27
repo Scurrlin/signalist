@@ -18,6 +18,12 @@ const toPositiveNumber = (value?: number | null) => {
   return number && number > 0 ? number : undefined;
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Companies report every three months, so when the first date is later than this, the next one is missing.
+const EARNINGS_WINDOW_DAYS = 100;
+
+const toDateString = (time: number) => new Date(time).toISOString().slice(0, 10);
+
 const getCurrentUserId = async () => {
   const session = await getServerSession();
   return session?.user?.id;
@@ -173,25 +179,38 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
       }));
     }
 
+    const today = toDateString(Date.now());
+    const earningsEnd = toDateString(Date.now() + EARNINGS_WINDOW_DAYS * DAY_MS);
+
     // Fetch live data for each stock
     const enrichedStocks = await Promise.all(
       items.map(async (item) => {
         try {
-          // Fetch quote data, profile, and valuation metrics.
+          // Fetch quote data, profile, metrics, and the next earnings date.
           const quoteUrl = `${FINNHUB_BASE_URL}/quote?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
           const profileUrl = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
           const metricsUrl = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(item.symbol)}&metric=all&token=${token}`;
+          const earningsUrl = `${FINNHUB_BASE_URL}/calendar/earnings?symbol=${encodeURIComponent(item.symbol)}&from=${today}&to=${earningsEnd}&token=${token}`;
           
           const listingPromise = getUsListing(item.symbol);
-          const [quote, profile, financials] = await Promise.all([
+          const [quote, profile, financials, earnings] = await Promise.all([
             fetchJSON<QuoteData>(quoteUrl, 60).catch(() => null),
             fetchJSON<ProfileData>(profileUrl, 3600).catch(() => null),
             fetchJSON<FinancialsData>(metricsUrl, 3600).catch(() => null),
+            fetchJSON<EarningsData>(earningsUrl, 86400).catch(() => null),
           ]);
           const listing = await waitForListing(listingPromise, profile?.exchange);
 
           const metric = financials?.metric;
           const currentPrice = toPositiveNumber(quote?.c);
+          const yearLow = toPositiveNumber(metric?.['52WeekLow']);
+          const yearHigh = toPositiveNumber(metric?.['52WeekHigh']);
+          // For some foreign companies, Finnhub's figures are for the shares sold at home: in another
+          // currency, or far from the US price. Funds have no currency listed.
+          const isInDollars = !!profile && (profile.currency ?? 'USD') === 'USD';
+          const isUsShare = isInDollars && !(
+            currentPrice && yearLow && yearHigh && (currentPrice < yearLow / 2 || currentPrice > yearHigh * 2)
+          );
 
           return {
             userId: item.userId,
@@ -201,15 +220,22 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
             addedAt: item.addedAt,
             currentPrice,
             changePercent: currentPrice && toNumber(quote?.dp),
-            yearLow: toPositiveNumber(metric?.['52WeekLow']),
-            yearHigh: toPositiveNumber(metric?.['52WeekHigh']),
-            marketCap: toPositiveNumber(metric?.marketCapitalization ?? profile?.marketCapitalization),
+            yearLow: isUsShare ? yearLow : undefined,
+            yearHigh: isUsShare ? yearHigh : undefined,
+            marketCap: isInDollars
+              ? toPositiveNumber(metric?.marketCapitalization ?? profile?.marketCapitalization)
+              : undefined,
             peRatio: toPositiveNumber(
               metric?.peTTM ??
               metric?.peBasicExclExtraTTM ??
               metric?.peAnnual ??
               metric?.forwardPE
             ),
+            eps: isUsShare ? toNumber(metric?.epsTTM) : undefined,
+            averageVolume: isUsShare ? toPositiveNumber(metric?.['10DayAverageTradingVolume']) : undefined,
+            beta: toNumber(metric?.beta),
+            dividendYield: toPositiveNumber(metric?.currentDividendYieldTTM),
+            nextEarnings: earnings?.earningsCalendar?.map(({ date }) => date).sort()[0],
             logo: profile?.logo || undefined,
             newsEnabled: item.newsEnabled ?? true,
           };

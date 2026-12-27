@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, type TransitionEvent, useRef, useState, useTransition } from 'react';
-import { ArrowDown, ArrowUp, ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -21,20 +21,30 @@ interface WatchlistProps {
 }
 
 const formatMarketCap = (millions: number) => {
-  if (millions >= 1_000_000) return `${(millions / 1_000_000).toFixed(2)}T`;
-  if (millions >= 1_000) return `${(millions / 1_000).toFixed(1)}B`;
-  return `${millions.toFixed(0)}M`;
+  if (millions >= 1_000_000) return `$${(millions / 1_000_000).toFixed(2)}T`;
+  if (millions >= 1_000) return `$${(millions / 1_000).toFixed(1)}B`;
+  return `$${millions.toFixed(0)}M`;
 };
 
 const renderNumber = (value: number | undefined, format: (value: number) => ReactNode) =>
   value === undefined ? <span className="text-gray-500">–</span> : format(value);
 
-/** Stocks under $1 move by fractions of a cent, so they show four decimals. */
-const formatPrice = (value: number) =>
+const formatDollars = (value: number, decimals: number) =>
   value.toLocaleString('en-US', {
-    minimumFractionDigits: value < 1 ? 4 : 2,
-    maximumFractionDigits: value < 1 ? 4 : 2,
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   });
+
+/** Stocks under $1 move by fractions of a cent, so they show four decimals. */
+const formatPrice = (value: number) => formatDollars(value, value < 1 ? 4 : 2);
+
+const formatVolume = (millions: number) =>
+  (millions * 1_000_000).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+
+const formatEarningsDate = (date: string) =>
+  new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const withSign = (value: number, text: string) => (value > 0 ? `+${text}` : text);
 
@@ -68,6 +78,10 @@ const renderRange = (stock: StockWithData) => {
 const STATS: { label: string; className?: string; render: (stock: StockWithData) => ReactNode }[] = [
   { label: 'Market cap', render: (stock) => renderNumber(stock.marketCap, formatMarketCap) },
   { label: 'P/E', render: (stock) => renderNumber(stock.peRatio, (value) => value.toFixed(1)) },
+  { label: 'EPS', render: (stock) => renderNumber(stock.eps, (value) => formatDollars(value, 2)) },
+  { label: 'Avg volume', render: (stock) => renderNumber(stock.averageVolume, formatVolume) },
+  { label: 'Beta', render: (stock) => renderNumber(stock.beta, (value) => value.toFixed(2)) },
+  { label: 'Dividend', render: (stock) => renderNumber(stock.dividendYield, (value) => `${value.toFixed(2)}%`) },
   { label: '52-week range', className: 'col-span-full', render: renderRange },
 ];
 
@@ -85,32 +99,6 @@ const TIME_FRAMES = [
 /** Shorter lists are filled to this many rows with popular stocks. */
 const MIN_ROWS = 5;
 
-const SORT_VALUES = {
-  symbol: (stock: StockWithData) => stock.symbol,
-  price: (stock: StockWithData) => stock.currentPrice,
-};
-
-type SortKey = keyof typeof SORT_VALUES;
-type SortState = { key: SortKey; direction: 'asc' | 'desc' };
-
-const sortStocks = (stocks: StockWithData[], { key, direction }: SortState) => {
-  const multiplier = direction === 'asc' ? 1 : -1;
-  const getValue = SORT_VALUES[key];
-
-  return [...stocks].sort((a, b) => {
-    const aValue = getValue(a);
-    const bValue = getValue(b);
-    // Stocks without a value go last in both directions.
-    if (aValue === undefined || bValue === undefined) {
-      return Number(aValue === undefined) - Number(bValue === undefined);
-    }
-    if (typeof aValue === 'string' || typeof bValue === 'string') {
-      return String(aValue).localeCompare(String(bValue)) * multiplier;
-    }
-    return (aValue - bValue) * multiplier;
-  });
-};
-
 const isWideScreen = () => window.matchMedia('(min-width: 1024px)').matches;
 
 const scrollIntoView = (element: HTMLElement | null) => {
@@ -122,7 +110,6 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
   const [stocks, setStocks] = useState(initialStocks);
   const [removingSymbol, setRemovingSymbol] = useState<string | null>(null);
   const [updatingNewsSymbol, setUpdatingNewsSymbol] = useState<string | null>(null);
-  const [sortState, setSortState] = useState<SortState | null>(null);
   const [selectedSymbol, setSelectedSymbol] = useState<string>();
   const [timeFrame, setTimeFrame] = useState('12M');
   const [addingSymbol, setAddingSymbol] = useState<string | null>(null);
@@ -136,9 +123,8 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     setStocks(initialStocks);
   }
 
-  const sortedStocks = sortState ? sortStocks(stocks, sortState) : stocks;
   const selectedStock: StockWithData | undefined =
-    stocks.find((stock) => stock.symbol === selectedSymbol) ?? sortedStocks[0];
+    stocks.find((stock) => stock.symbol === selectedSymbol) ?? stocks[0];
   const suggestions = SUGGESTED_STOCKS
     .filter(({ symbol }) => !stocks.some((stock) => stock.symbol === symbol))
     .slice(0, Math.max(0, MIN_ROWS - stocks.length));
@@ -152,35 +138,6 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
   /** Beside the chart, the list scrolls, so stats near its bottom edge could open out of sight. */
   const handleStatsTransitionEnd = ({ target, currentTarget }: TransitionEvent<HTMLDivElement>) => {
     if (target === currentTarget && !currentTarget.inert && isWideScreen()) scrollIntoView(currentTarget);
-  };
-
-  const handleSort = (key: SortKey) => {
-    setSortState((prev) => {
-      if (prev?.key === key) return { key, direction: prev.direction === 'desc' ? 'asc' : 'desc' };
-      // Symbols start at A, numbers at the highest.
-      return { key, direction: key === 'symbol' ? 'asc' : 'desc' };
-    });
-  };
-
-  const renderSortButton = (key: SortKey, label: string) => {
-    const direction = sortState?.key === key ? sortState.direction : undefined;
-    const SortIcon = direction === 'asc' ? ArrowUp : ArrowDown;
-
-    return (
-      <button
-        type="button"
-        onClick={() => handleSort(key)}
-        className={cn('watchlist-sort-btn', direction && 'text-gray-100')}
-      >
-        {label}
-        {direction && (
-          <>
-            <SortIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only">{direction === 'asc' ? 'ascending' : 'descending'}</span>
-          </>
-        )}
-      </button>
-    );
   };
 
   const setNewsEnabled = (symbol: string, newsEnabled: boolean) => {
@@ -217,10 +174,8 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     const { symbol } = stock;
     const index = stocks.findIndex((item) => item.symbol === symbol);
 
-    const sortedIndex = sortedStocks.indexOf(stock);
-
     setRemovingSymbol(symbol);
-    setSelectedSymbol((sortedStocks[sortedIndex + 1] ?? sortedStocks[sortedIndex - 1])?.symbol);
+    setSelectedSymbol((stocks[index + 1] ?? stocks[index - 1])?.symbol);
     setStocks((prev) => prev.filter((item) => item.symbol !== symbol));
 
     const result = await removeFromWatchlist(symbol).catch(toFailedResult);
@@ -297,29 +252,22 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
       <section>
         <div className="watchlist-header">
           <h1 className="watchlist-title">Watchlist</h1>
-          <div className="flex shrink-0 items-center gap-2">
-            {sortState && (
-              <button type="button" onClick={() => setSortState(null)} className="watchlist-btn" title="Reset order">
-                Reset
-              </button>
-            )}
-            <SearchCommand
-              userId={userId}
-              watchlistSymbols={stocks.map((stock) => stock.symbol)}
-              onWatchlistToggle={handleSearchWatchlistToggle}
-            />
-          </div>
+          <SearchCommand
+            userId={userId}
+            watchlistSymbols={stocks.map((stock) => stock.symbol)}
+            onWatchlistToggle={handleSearchWatchlistToggle}
+          />
         </div>
 
         {selectedStock ? (
           <div className="watchlist-panel">
             <div className="watchlist-list scrollbar-hide-default">
               <div className="watchlist-list-header">
-                {renderSortButton('symbol', 'Symbol')}
-                {renderSortButton('price', 'Price')}
+                <span>Symbol</span>
+                <span>Price</span>
               </div>
-              <ul>
-                {sortedStocks.map((stock) => (
+              <ul className="watchlist-stocks">
+                {stocks.map((stock) => (
                   <li key={stock.symbol} className="watchlist-stock">
                     <button
                       type="button"
@@ -350,6 +298,10 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                               <dd>{render(stock)}</dd>
                             </div>
                           ))}
+                          <div className="col-span-2 flex gap-2">
+                            <dt className="text-[13px] text-gray-500">Next earnings</dt>
+                            <dd>{stock.nextEarnings ? formatEarningsDate(stock.nextEarnings) : renderNumber(undefined, String)}</dd>
+                          </div>
                         </dl>
                         <button
                           type="button"
