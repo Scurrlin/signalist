@@ -224,7 +224,7 @@ export default function SearchCommand({
               </div>
           ) : displayStocks.length === 0 ? (
               <div className="search-list-indicator">
-                {isSearchMode ? 'No results found' : 'No stocks available'}
+                {isSearchMode ? 'No US listings found. Try the ticker symbol.' : 'No stocks available'}
               </div>
             ) : (
             <ul>

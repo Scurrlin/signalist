@@ -55,6 +55,11 @@ export const TECHNICAL_ANALYSIS_OPTIONS = (symbol: string) => ({
     'ratings-display-mode': 'gauge-and-stats',
 });
 
+export const STOCK_NEWS_OPTIONS = (symbol: string) => ({
+    symbol,
+    'news-type': 'all', // "top-stories" is empty for many stocks
+});
+
 export const FINANCIALS_OPTIONS = (symbol: string) => ({
     symbol,
 });

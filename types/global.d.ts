@@ -66,11 +66,6 @@ declare global {
         type: string;
     };
 
-    type FinnhubSearchResponse = {
-        count: number;
-        result: FinnhubSearchResult[];
-    };
-
     type StockDetailsPageProps = {
         params: Promise<{
             symbol: string;

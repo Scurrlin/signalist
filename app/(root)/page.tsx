@@ -40,14 +40,14 @@ const Home = () => {
                     <TradingViewWidget
                         widget="tv-news-feed"
                         options={TOP_STORIES_OPTIONS}
-                        className="h-[840px] lg:h-[950px]"
+                        className="h-[840px] lg:h-[896px]"
                     />
                 </div>
                 <div className="h-full lg:col-span-1 xl:col-span-2">
                     <TradingViewWidget
                         widget="tv-market-data"
                         options={MARKET_DATA_OPTIONS}
-                        className="h-[950px]"
+                        className="h-[896px]"
                     />
                 </div>
             </section>

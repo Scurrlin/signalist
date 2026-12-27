@@ -3,6 +3,7 @@
 import { getDateRange, validateArticle, formatArticle } from '@/lib/utils';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { searchUsListings } from '@/lib/us-listings';
 
 type StockProfile = {
   name?: string;
@@ -155,65 +156,6 @@ export async function getNews(symbols?: string[], limit = 8): Promise<MarketNews
   }
 }
 
-const RECENT_STOCK_NEWS_DAYS = 30;
-const HISTORICAL_STOCK_NEWS_DAYS = 365;
-const MIN_STOCK_NEWS_ARTICLES = 5;
-
-export async function getStockNews(symbol: string, limit = 6): Promise<MarketNewsArticle[]> {
-  try {
-    const ip = await getClientIp();
-    if (!checkRateLimit(`getStockNews:${ip}`, 60, 60_000)) {
-      return [];
-    }
-
-    const token = process.env.FINNHUB_API_KEY;
-    if (!token) {
-      console.error('getStockNews error:', new Error('FINNHUB API key is not configured'));
-      return [];
-    }
-
-    const cleanSymbol = symbol.trim().toUpperCase();
-    const maxArticles = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 0;
-    if (!cleanSymbol || maxArticles === 0) {
-      return [];
-    }
-
-    const recentRange = getDateRange(RECENT_STOCK_NEWS_DAYS);
-    const recentUrl = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(cleanSymbol)}&from=${recentRange.from}&to=${recentRange.to}&token=${token}`;
-    const recentResponse = await fetchJSON<RawNewsArticle[]>(recentUrl, 300);
-    const recentArticles = getUniqueNewsArticles(recentResponse || []);
-    const minimumArticleCount = Math.min(MIN_STOCK_NEWS_ARTICLES, maxArticles);
-
-    let selectedArticles: RawNewsArticle[];
-
-    if (recentArticles.length >= minimumArticleCount) {
-      selectedArticles = recentArticles.slice(0, maxArticles);
-    } else {
-      selectedArticles = recentArticles.slice(0, minimumArticleCount);
-
-      try {
-        const historicalRange = getDateRange(HISTORICAL_STOCK_NEWS_DAYS);
-        const historicalUrl = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(cleanSymbol)}&from=${historicalRange.from}&to=${historicalRange.to}&token=${token}`;
-        const historicalResponse = await fetchJSON<RawNewsArticle[]>(historicalUrl, 300);
-
-        selectedArticles = getUniqueNewsArticles([
-          ...recentArticles,
-          ...(historicalResponse || []),
-        ]).slice(0, minimumArticleCount);
-      } catch (fallbackError) {
-        console.error(`getStockNews historical fallback error for ${cleanSymbol}:`, fallbackError);
-      }
-    }
-
-    return selectedArticles.map((article, index) =>
-      formatArticle(article, true, cleanSymbol, index)
-    );
-  } catch (err) {
-    console.error('getStockNews error:', err);
-    return [];
-  }
-}
-
 export async function searchStocksWithStatus(query?: string): Promise<StockSearchResponse> {
   try {
     const ip = await getClientIp();
@@ -279,9 +221,8 @@ export async function searchStocksWithStatus(query?: string): Promise<StockSearc
         })
         .filter((x): x is FinnhubSearchResult => Boolean(x));
     } else {
-      const url = `${FINNHUB_BASE_URL}/search?q=${encodeURIComponent(trimmed)}&token=${token}`;
-      const data = await fetchJSON<FinnhubSearchResponse>(url, 1800);
-      results = Array.isArray(data?.result) ? data.result : [];
+      const listings = await searchUsListings(trimmed, 15);
+      results = listings.map(({ symbol, name, type }) => ({ symbol, description: name, type }));
     }
 
     const mapped: StockWithWatchlistStatus[] = results
