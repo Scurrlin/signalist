@@ -259,7 +259,7 @@ const UserDropdown = ({
                                     Are You Sure?
                                 </span>
                                 <DropdownMenuItem
-                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md border border-gray-600 bg-gray-800 px-2 text-sm font-medium text-gray-100 focus:bg-gray-700 focus:text-gray-100"
+                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md bg-blue-600 px-2 text-sm font-medium text-gray-100 focus:bg-blue-600/85 focus:text-gray-100"
                                     disabled={isDeletingAccount}
                                     onSelect={(event) => {
                                         event.preventDefault();

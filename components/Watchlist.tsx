@@ -48,9 +48,14 @@ const formatEarningsDate = (date: string) =>
 
 const withSign = (value: number, text: string) => (value > 0 ? `+${text}` : text);
 
+/** Figures of 1,000 or more drop their decimals, so the stats' columns fit. */
+const getDecimals = (value: number, decimals: number) => (Math.abs(value) >= 1000 ? 0 : decimals);
+
+const formatPercent = (value: number, decimals: number) => `${value.toFixed(getDecimals(value, decimals))}%`;
+
 const renderPercent = (percent: number | undefined, decimals: number) => renderNumber(percent, (value) => (
   <span className={cn(value > 0 && 'watchlist-up', value < 0 && 'watchlist-down')}>
-    {withSign(value, `${value.toFixed(decimals)}%`)}
+    {withSign(value, formatPercent(value, decimals))}
   </span>
 ));
 
@@ -84,12 +89,12 @@ const renderRange = (stock: StockWithData) => {
 const STATS: { label: string; className?: string; render: (stock: StockWithData) => ReactNode }[] = [
   { label: 'Market cap', render: (stock) => renderNumber(stock.marketCap, formatMarketCap) },
   { label: 'P/E', render: (stock) => renderNumber(stock.peRatio, (value) => value.toFixed(1)) },
-  { label: 'EPS', render: (stock) => renderNumber(stock.eps, (value) => formatDollars(value, 2)) },
+  { label: 'EPS', render: (stock) => renderNumber(stock.eps, (value) => formatDollars(value, getDecimals(value, 2))) },
   { label: 'Avg volume', render: (stock) => renderNumber(stock.averageVolume, formatVolume) },
   { label: 'Beta', render: (stock) => renderNumber(stock.beta, (value) => value.toFixed(2)) },
   { label: 'Dividend', render: (stock) => renderNumber(stock.dividendYield, (value) => `${value.toFixed(2)}%`) },
-  { label: 'Sales growth', render: (stock) => renderNumber(stock.salesGrowth, (value) => `${value.toFixed(1)}%`) },
-  { label: 'Profit margin', render: (stock) => renderNumber(stock.profitMargin, (value) => `${value.toFixed(1)}%`) },
+  { label: 'Sales growth', render: (stock) => renderNumber(stock.salesGrowth, (value) => formatPercent(value, 1)) },
+  { label: 'Profit margin', render: (stock) => renderNumber(stock.profitMargin, (value) => formatPercent(value, 1)) },
   { label: 'P/S', render: (stock) => renderNumber(stock.priceToSales, (value) => value.toFixed(1)) },
   { label: '52-week range', className: 'col-span-full', render: renderRange },
 ];

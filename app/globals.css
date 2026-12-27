@@ -514,11 +514,11 @@
     @apply grid-rows-[1fr];
   }
   .watchlist-stats-grid {
-    @apply grid min-h-0 grid-cols-3 content-between gap-x-4 gap-y-2 overflow-hidden px-2 text-sm leading-6 sm:max-lg:grid-cols-[repeat(3,minmax(0,1fr))_auto];
+    @apply grid min-h-0 grid-cols-3 content-between gap-x-2 gap-y-2 overflow-hidden px-2 text-sm leading-6 whitespace-nowrap min-[360px]:grid-cols-[1fr_1fr_1fr_auto];
   }
-  /* Down the right, under the price, sharing the stats' rows. Under the chart on wider screens, it has its own column. */
+  /* The last column, under the price, sharing the stats' rows. The smallest phones have no room for it. */
   .watchlist-returns {
-    @apply col-start-3 row-span-3 row-start-1 grid grid-rows-subgrid text-right sm:max-lg:col-start-4;
+    @apply col-start-4 row-span-3 row-start-1 hidden grid-rows-subgrid text-right min-[360px]:grid;
   }
   /* Space below the stats. Padding would still show while they're closed. */
   .watchlist-stats-grid::after {
@@ -539,7 +539,7 @@
   }
   /* Slightly taller than its row, for a bigger tap area */
   .watchlist-remove-btn {
-    @apply -col-end-1 -my-0.5 justify-self-end;
+    @apply -col-end-1 -my-0.5 justify-self-end min-[360px]:col-start-3;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
