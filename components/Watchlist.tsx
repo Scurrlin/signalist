@@ -262,8 +262,10 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
 
   const renderSuggestions = () => suggestions.length > 0 && (
     <>
-      <h3 className="px-2 pt-4 pb-1 text-[13px] text-gray-500">Popular</h3>
-      <ul>
+      {isEmpty && (
+        <h3 className="px-2 pt-4 pb-1 text-[13px] text-gray-100">Add a stock to follow its price and news.</h3>
+      )}
+      <ul aria-label="Suggested stocks">
         {suggestions.map((stock, index) => (
           <li key={stock.symbol} className={cn(index >= MIN_ROWS && 'max-lg:hidden')}>
             <button
@@ -296,8 +298,6 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
             onWatchlistToggle={handleSearchWatchlistToggle}
           />
         </div>
-
-        {isEmpty && <p className="-mt-2 mb-5 text-gray-500">Add a stock to follow its price and news.</p>}
 
         <div className="watchlist-panel">
           <div className="watchlist-list scrollbar-hide-default">

@@ -32,7 +32,7 @@ export default async function WatchlistPage() {
     .map((stock) => stock.symbol);
 
   const loadNews = async () => {
-    if (watchlistStocks.length === 0) return getNews([], 6);
+    if (watchlistStocks.length === 0) return getNews([], 12);
     if (newsSymbols.length === 0) return [];
     // If the stocks' own news can't load, show general market news.
     return getNews(newsSymbols, 12).catch(() => getNews([], 12));

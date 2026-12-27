@@ -15,7 +15,6 @@ interface WatchlistNewsProps {
 }
 
 const ARTICLE_LIMIT = 12;
-const MARKET_ARTICLE_LIMIT = 6;
 
 const formatAge = (timestamp: number) => {
   const hours = Math.floor((Date.now() / 1000 - timestamp) / 3600);
@@ -33,7 +32,7 @@ const getNewsKey = (stocks: StockWithData[]) =>
 
 /** An empty watchlist gets general market news. */
 const loadNews = async (stocks: StockWithData[]) => {
-  if (stocks.length === 0) return getNews([], MARKET_ARTICLE_LIMIT);
+  if (stocks.length === 0) return getNews([], ARTICLE_LIMIT);
 
   const symbols = getNewsStocks(stocks).map((stock) => stock.symbol);
   return symbols.length > 0 ? getNews(symbols, ARTICLE_LIMIT) : [];
