@@ -81,7 +81,7 @@ export async function getNews(symbols?: string[], limit = 8): Promise<MarketNews
   try {
     const ip = await getClientIp();
     if (!checkRateLimit(`getNews:${ip}`, 30, 60_000)) {
-      return [];
+      throw new Error('News rate limit reached');
     }
 
     const range = getDateRange(5);
@@ -98,6 +98,7 @@ export async function getNews(symbols?: string[], limit = 8): Promise<MarketNews
     // If we have symbols, try to fetch company news per symbol and round-robin select
     if (cleanSymbols.length > 0) {
       const perSymbolArticles: Record<string, RawNewsArticle[]> = {};
+      let failedCount = 0;
 
       await Promise.all(
         cleanSymbols.map(async (sym) => {
@@ -108,9 +109,12 @@ export async function getNews(symbols?: string[], limit = 8): Promise<MarketNews
           } catch (e) {
             console.error('Error fetching company news for', sym, e);
             perSymbolArticles[sym] = [];
+            failedCount++;
           }
         })
       );
+
+      if (failedCount === cleanSymbols.length) throw new Error('No company news could be loaded');
 
       const collected: MarketNewsArticle[] = [];
       const isUnique = createNewsDeduper();

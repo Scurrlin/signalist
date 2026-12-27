@@ -4,7 +4,7 @@ import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
 import { fetchJSON, searchStocksWithStatus } from './finnhub.actions';
 import { getServerSession } from '@/lib/better-auth/session';
-import { getTradingViewSymbol, getUsListing } from '@/lib/us-listings';
+import { getTradingViewSymbol, getUsListing, waitForListing } from '@/lib/us-listings';
 
 const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL;
 const AUTH_REQUIRED_ERROR = 'Please sign in to update your watchlist';
@@ -48,7 +48,12 @@ export async function getSearchDefaults() {
   return { stocks: popular.stocks, watchlistSymbols };
 }
 
-export async function addToWatchlist(symbol: string, company: string) {
+/** Undo passes the removed stock's details, so it returns to its old place with its news setting. */
+export async function addToWatchlist(
+  symbol: string,
+  company: string,
+  removed?: Pick<RemovedStock, 'addedAt' | 'newsEnabled'>
+): Promise<WatchlistResult> {
   if (!symbol || !company) {
     return { success: false, error: 'Missing required fields' };
   }
@@ -75,19 +80,18 @@ export async function addToWatchlist(symbol: string, company: string) {
       userId,
       symbol: upperSymbol,
       company: trimmedCompany,
-      addedAt: new Date(),
-      newsEnabled: true,
+      addedAt: removed?.addedAt ?? new Date(),
+      newsEnabled: removed?.newsEnabled ?? true,
     });
 
     return { success: true };
   } catch (err: unknown) {
     console.error('addToWatchlist error:', err);
-    const error = err as { message?: string };
-    return { success: false, error: error.message || 'Failed to add to watchlist' };
+    return { success: false, error: 'Failed to add to watchlist' };
   }
 }
 
-export async function removeFromWatchlist(symbol: string) {
+export async function removeFromWatchlist(symbol: string): Promise<WatchlistResult> {
   if (!symbol) {
     return { success: false, error: 'Missing required fields' };
   }
@@ -102,21 +106,21 @@ export async function removeFromWatchlist(symbol: string) {
 
     const upperSymbol = symbol.toUpperCase().trim();
 
-    const result = await Watchlist.deleteOne({ userId, symbol: upperSymbol });
+    const item = await Watchlist.findOneAndDelete({ userId, symbol: upperSymbol }).lean();
 
-    if (result.deletedCount === 0) {
+    if (!item) {
       return { success: false, error: 'Stock not found in watchlist' };
     }
 
-    return { success: true };
+    const { company, addedAt, newsEnabled } = item;
+    return { success: true, removed: { symbol: upperSymbol, company, addedAt, newsEnabled } };
   } catch (err: unknown) {
     console.error('removeFromWatchlist error:', err);
-    const error = err as { message?: string };
-    return { success: false, error: error.message || 'Failed to remove from watchlist' };
+    return { success: false, error: 'Failed to remove from watchlist' };
   }
 }
 
-export async function updateWatchlistNewsPreference(symbol: string, newsEnabled: boolean) {
+export async function updateWatchlistNewsPreference(symbol: string, newsEnabled: boolean): Promise<WatchlistResult> {
   if (!symbol) {
     return { success: false, error: 'Missing required fields' };
   }
@@ -142,8 +146,7 @@ export async function updateWatchlistNewsPreference(symbol: string, newsEnabled:
     return { success: true };
   } catch (err: unknown) {
     console.error('updateWatchlistNewsPreference error:', err);
-    const error = err as { message?: string };
-    return { success: false, error: error.message || 'Failed to update news preference' };
+    return { success: false, error: 'Failed to update news preference' };
   }
 }
 
@@ -179,12 +182,13 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
           const profileUrl = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
           const metricsUrl = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(item.symbol)}&metric=all&token=${token}`;
           
-          const [quote, profile, financials, listing] = await Promise.all([
+          const listingPromise = getUsListing(item.symbol);
+          const [quote, profile, financials] = await Promise.all([
             fetchJSON<QuoteData>(quoteUrl, 60).catch(() => null),
             fetchJSON<ProfileData>(profileUrl, 3600).catch(() => null),
             fetchJSON<FinancialsData>(metricsUrl, 3600).catch(() => null),
-            getUsListing(item.symbol),
           ]);
+          const listing = await waitForListing(listingPromise, profile?.exchange);
 
           const metric = financials?.metric;
           const currentPrice = toPositiveNumber(quote?.c);
@@ -198,6 +202,7 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
             currentPrice,
             change: currentPrice && toNumber(quote?.d),
             changePercent: currentPrice && toNumber(quote?.dp),
+            quoteTime: toPositiveNumber(quote?.t),
             yearLow: toPositiveNumber(metric?.['52WeekLow']),
             yearHigh: toPositiveNumber(metric?.['52WeekHigh']),
             marketCap: toPositiveNumber(metric?.marketCapitalization ?? profile?.marketCapitalization),

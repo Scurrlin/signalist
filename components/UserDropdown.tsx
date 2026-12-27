@@ -64,8 +64,18 @@ const UserDropdown = ({
     }, []);
 
     const handleSignOut = async () => {
-        await signOut();
-        router.push("/sign-in");
+        try {
+            const result = await signOut();
+
+            if (!result.success) {
+                toast.error(result.error || "Failed to log out");
+                return;
+            }
+
+            router.push("/sign-in");
+        } catch {
+            toast.error("Failed to log out");
+        }
     }
 
     const handleDeleteAccount = async () => {

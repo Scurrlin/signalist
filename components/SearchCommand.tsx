@@ -2,11 +2,11 @@
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
-import {Button} from "@/components/ui/button";
-import {CornerDownLeft, Loader2, TrendingUp} from "lucide-react";
+import {CornerDownLeft, Loader2, Plus, TrendingUp} from "lucide-react";
 import Link from "next/link";
 import {searchStocksWithStatus} from "@/lib/actions/finnhub.actions";
 import { addToWatchlist, getSearchDefaults, removeFromWatchlist } from "@/lib/actions/watchlist.actions";
+import { showRemovedToast, toFailedResult } from "@/lib/watchlist-toasts";
 import { toast } from "sonner";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -136,7 +136,10 @@ export default function SearchCommand({
       toast.info(<>Watchlists require <br className="toast-break" />a free account</>, {
         action: {
           label: 'Sign Up',
-          onClick: () => router.push('/sign-up'),
+          onClick: () => {
+            setOpen(false);
+            router.push('/sign-up');
+          },
         },
       });
       return;
@@ -155,14 +158,23 @@ export default function SearchCommand({
     setTrackedSymbols(nextSymbols);
     setUpdatingSymbol(symbol);
 
-    const result = wasAdded
-      ? await removeFromWatchlist(symbol)
-      : await addToWatchlist(symbol, stock.name || symbol);
+    const result = await (wasAdded
+      ? removeFromWatchlist(symbol)
+      : addToWatchlist(symbol, stock.name || symbol)
+    ).catch(toFailedResult);
 
     if (result.success || (!wasAdded && result.error === 'Stock already in watchlist')) {
       onWatchlistToggle?.(stock, !wasAdded);
-      toast.success(`${wasAdded ? 'Removed' : 'Added'} ${symbol}`);
-      if (!wasAdded && pathname?.startsWith('/watchlist')) {
+      if (result.removed) {
+        showRemovedToast(result.removed, () => {
+          setTrackedSymbols(prev => new Set(prev).add(symbol));
+          onWatchlistToggle?.(stock, true);
+          router.refresh();
+        });
+      } else {
+        toast.success(`Added ${symbol}`);
+      }
+      if (pathname?.startsWith('/watchlist')) {
         router.refresh();
       }
     } else {
@@ -186,9 +198,10 @@ export default function SearchCommand({
             <span>{label}</span>
           </button>
       ) : renderAs === 'hidden' ? null : (
-          <Button onClick={() => { setOpen(true); onSearchOpen?.(); }} className="search-btn">
+          <button type="button" onClick={() => { setOpen(true); onSearchOpen?.(); }} className="watchlist-btn">
+            <Plus className="h-4 w-4" aria-hidden="true" />
             {label}
-          </Button>
+          </button>
       )}
       <CommandDialog open={open} onOpenChange={setOpen} className="search-dialog" overlayClassName="search-dialog-overlay">
         <div className="search-field">

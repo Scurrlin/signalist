@@ -41,6 +41,7 @@ export const MINI_CHART_OPTIONS = (symbol: string) => ({
     symbol,
     'time-frame': '12M',
     'show-time-scale': true,
+    'chart-only': true, // The page around it shows the company and price
 });
 
 export const CANDLE_CHART_OPTIONS = (symbol: string) => ({
@@ -63,6 +64,19 @@ export const STOCK_NEWS_OPTIONS = (symbol: string) => ({
 export const FINANCIALS_OPTIONS = (symbol: string) => ({
     symbol,
 });
+
+// Offered on short watchlists
+export const SUGGESTED_STOCKS = [
+    { symbol: 'AAPL', name: 'Apple Inc.', tradingViewSymbol: 'NASDAQ:AAPL' },
+    { symbol: 'MSFT', name: 'Microsoft Corporation', tradingViewSymbol: 'NASDAQ:MSFT' },
+    { symbol: 'GOOGL', name: 'Alphabet Inc.', tradingViewSymbol: 'NASDAQ:GOOGL' },
+    { symbol: 'AMZN', name: 'Amazon.com Inc', tradingViewSymbol: 'NASDAQ:AMZN' },
+    { symbol: 'TSLA', name: 'Tesla Inc', tradingViewSymbol: 'NASDAQ:TSLA' },
+    { symbol: 'META', name: 'Meta Platforms Inc', tradingViewSymbol: 'NASDAQ:META' },
+    { symbol: 'NVDA', name: 'NVIDIA Corp', tradingViewSymbol: 'NASDAQ:NVDA' },
+    { symbol: 'NFLX', name: 'Netflix Inc', tradingViewSymbol: 'NASDAQ:NFLX' },
+    { symbol: 'ORCL', name: 'Oracle Corp', tradingViewSymbol: 'NYSE:ORCL' },
+];
 
 export const POPULAR_STOCK_SYMBOLS = [
     // Tech Giants (the big technology companies)

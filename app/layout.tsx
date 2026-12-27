@@ -73,7 +73,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
         {/* Warm the TradingView script and widget-frame hosts (from the sign-in page onward). */}
         <link rel="preconnect" href="https://widgets.tradingview-widget.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.tradingview-widget.com" />
@@ -81,6 +80,8 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} font-sans antialiased`}
       >
+        {/* Not in the head: there it holds up the page until the CSS loads, and TradingView's scripts crash if they run before the body exists. */}
+        <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
         {children}
         <AuthSuccessTransition />
         <Toaster />

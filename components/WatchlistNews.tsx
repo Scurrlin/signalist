@@ -50,7 +50,8 @@ export default function WatchlistNews({ stocks, initialNews }: WatchlistNewsProp
     getNews(symbolList.split(','), ARTICLE_LIMIT)
       .then(showNews)
       .catch(() => {
-        if (isCurrent) toast.error('Failed to load news');
+        // The id keeps repeated failures to one toast.
+        if (isCurrent) toast.error('Failed to load news', { id: 'watchlist-news' });
         showNews();
       });
 

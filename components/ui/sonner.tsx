@@ -7,6 +7,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="dark"
       className="toaster group"
+      // New toasts push older ones up, all fully visible, instead of hiding them in a pile.
+      expand
       // Keep toasts clear of the home indicator and landscape notch (viewport-fit=cover).
       offset={{
         bottom: "calc(24px + env(safe-area-inset-bottom))",

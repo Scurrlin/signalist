@@ -18,8 +18,8 @@ export const signUpWithEmail = async ({ email, password, fullName }: SignUpFormD
         console.log('Sign up failed', e)
         
         // Extract the specific error message from Better Auth
-        const error = e as { message?: string; body?: { message?: string } };
-        const errorMessage = error?.message || error?.body?.message || 'Failed to create an account';
+        const error = e as { body?: { message?: string } };
+        const errorMessage = error?.body?.message || 'Failed to create an account';
         
         // Check for common error scenarios
         if (errorMessage.toLowerCase().includes('already') || errorMessage.toLowerCase().includes('exists')) {
@@ -44,8 +44,8 @@ export const signInWithEmail = async ({ email, password }: SignInFormData) => {
         console.log('Sign in failed', e)
         
         // Extract the specific error message from Better Auth
-        const error = e as { message?: string; body?: { message?: string } };
-        const errorMessage = error?.message || error?.body?.message || 'Invalid email or password';
+        const error = e as { body?: { message?: string } };
+        const errorMessage = error?.body?.message || 'Failed to sign in';
         
         return { success: false, error: errorMessage }
     }
@@ -56,9 +56,11 @@ export const signOut = async () => {
         const cookieStore = await cookies();
         cookieStore.delete('guest_mode');
         await auth.api.signOut({ headers: await headers() });
+
+        return { success: true };
     } catch (e) {
         console.log('Sign out failed', e)
-        return { success: false, error: 'Sign out failed' }
+        return { success: false, error: 'Failed to log out' }
     }
 }
 
@@ -76,8 +78,8 @@ export const deleteAccount = async () => {
     } catch (e: unknown) {
         console.log('Delete account failed', e);
 
-        const error = e as { message?: string; body?: { message?: string } };
-        const errorMessage = error?.body?.message || error?.message || 'Failed to delete account';
+        const error = e as { body?: { message?: string } };
+        const errorMessage = error?.body?.message || 'Failed to delete account';
 
         return { success: false, error: errorMessage };
     }

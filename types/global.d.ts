@@ -83,6 +83,7 @@ declare global {
         c?: number;
         d?: number;
         dp?: number;
+        t?: number;
     };
 
     type ProfileData = {
@@ -106,6 +107,8 @@ declare global {
         currentPrice?: number;
         change?: number;
         changePercent?: number;
+        /** When the price is from, in seconds. */
+        quoteTime?: number;
         yearLow?: number;
         yearHigh?: number;
         /** In millions. */
@@ -113,6 +116,15 @@ declare global {
         peRatio?: number;
         logo?: string;
         newsEnabled?: boolean;
+    };
+
+    /** What Undo needs to put a removed stock back as it was. */
+    type RemovedStock = Pick<StockWithData, 'symbol' | 'company' | 'addedAt' | 'newsEnabled'>;
+
+    type WatchlistResult = {
+        success: boolean;
+        error?: string;
+        removed?: RemovedStock;
     };
 
     type MarketNewsArticle = {

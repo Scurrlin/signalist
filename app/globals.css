@@ -190,9 +190,6 @@
     @variant md { --pad-x: 1.5rem; }
     @variant lg { --pad-x: 2rem; }
   }
-  .accent-btn {
-    @apply h-12 cursor-pointer bg-blue-600 hover:bg-blue-600 text-gray-100 font-medium text-base rounded-lg shadow-lg shadow-blue-600/20 disabled:opacity-50;
-  }
   .auth-gradient-btn {
     height: 3rem !important;
     cursor: pointer;
@@ -305,11 +302,6 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
-  /* Filled buttons: just inside the edge */
-  .accent-btn:focus-visible,
-  .search-btn:focus-visible {
-    outline-offset: -5px;
-  }
   .header-brand-center:focus-visible {
     outline-color: var(--color-gray-100);
   }
@@ -318,7 +310,7 @@
   .watchlist-item:focus-visible,
   .watchlist-time-frame:focus-visible,
   .search-watchlist-btn:focus-visible,
-  .watchlist-remove-btn:focus-visible {
+  .watchlist-star-btn:focus-visible {
     outline-offset: -2px;
   }
   @media (max-width: 1023px) {
@@ -397,9 +389,6 @@
   .search-text {
     @apply cursor-pointer hover:text-blue-600;
   }
-  .search-btn {
-    @apply cursor-pointer px-4 py-2 w-fit flex items-center gap-2 text-sm md:text-base bg-blue-600 hover:bg-blue-600 text-gray-100 font-medium rounded-lg;
-  }
   .search-dialog {
     @apply !bg-gray-800 w-[calc(100%-2rem)] sm:w-[500px] lg:w-[800px] border-gray-600 !top-[15%] sm:!top-[20%] !translate-y-0 z-[100];
   }
@@ -460,9 +449,6 @@
   .watchlist-btn {
     @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-600 bg-gray-800 px-4 text-sm font-medium text-gray-100 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
   }
-  .watchlist-reset-btn {
-    @apply h-9 disabled:cursor-not-allowed;
-  }
   .watchlist-header {
     @apply mb-5 flex items-center justify-between gap-4;
   }
@@ -475,6 +461,9 @@
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
     @apply order-1 px-2 pb-2 lg:order-none lg:h-0 lg:min-h-full lg:overflow-y-auto lg:border-r lg:border-gray-700;
+  }
+  .watchlist-empty {
+    @apply rounded-xl border border-gray-600 bg-gray-800 px-4 pt-10 pb-6 text-center text-gray-100;
   }
   .watchlist-list-header {
     @apply flex h-11 items-center justify-between bg-gray-800 px-2 text-[13px] text-gray-500 lg:sticky lg:top-0 lg:z-10;
@@ -491,21 +480,20 @@
   .watchlist-company {
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
-  /* Wider than the text around it by TradingView's own 12px padding, so the two line up. */
   .watchlist-chart {
-    @apply -mx-3 mt-1 h-[260px] lg:h-[380px];
+    @apply mt-3 h-[220px] lg:h-[380px];
   }
   .watchlist-chart > div {
     @apply h-full;
   }
   .watchlist-time-frames {
-    @apply -mx-3 mt-2 flex;
+    @apply -mx-3 flex;
   }
   .watchlist-time-frame {
     @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-gray-700;
   }
   .watchlist-stats {
-    @apply mt-4 flex flex-wrap gap-x-10 gap-y-3;
+    @apply flex flex-wrap gap-x-10 gap-y-3;
   }
   /* TradingView's tag has 4px of space before its logo. Heights are reserved so nothing moves as it loads. */
   .ticker-tag {
@@ -536,8 +524,9 @@
   .watchlist-range-dot {
     @apply absolute -top-[3px] -ml-[5px] size-2.5 rounded-full bg-gray-100;
   }
-  .watchlist-remove-btn {
-    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:cursor-wait disabled:opacity-50;
+  /* Pulled right so the star, not its hover box, lines up with the chart's edge */
+  .watchlist-star-btn {
+    @apply -mr-2 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-blue-600 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
   }
   .watchlist-sort-btn {
     @apply inline-flex min-h-7 cursor-pointer items-center gap-1 transition-colors hover:text-gray-100;
@@ -655,6 +644,11 @@
   padding: 9px 14px;
 }
 
+/* An open dialog turns off clicks on the rest of the page, which would include toast buttons. */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}
+
 /* Colored icon circles with white symbols: blue for success and info, red for errors.
    The symbol is cut out of the circle, so a white disc inside the circle (radius 8 of 10)
    shows through it. */
@@ -692,6 +686,10 @@
    area in the toast's color. */
 [data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
   --y: translateX(100%);
+}
+/* The same for older toasts, from their place higher in the stack */
+[data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-front='false'][data-swipe-out='false'][data-expanded='true'] {
+  --y: translate(100%, calc(var(--lift) * var(--offset)));
 }
 
 /* Hand-placed line breaks in toast text, used only on screens narrower than 375px */

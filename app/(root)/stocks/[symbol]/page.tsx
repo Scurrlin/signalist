@@ -12,7 +12,7 @@ import { cookies } from "next/headers";
 import { getServerSession } from "@/lib/better-auth/session";
 import { getCurrentWatchlistSymbols } from "@/lib/actions/watchlist.actions";
 import { getStockProfile } from "@/lib/actions/finnhub.actions";
-import { getTradingViewSymbol, getUsListing } from "@/lib/us-listings";
+import { getTradingViewSymbol, getUsListing, waitForListing } from "@/lib/us-listings";
 
 export default async function StockDetails({ params }: StockDetailsPageProps) {
   const { symbol } = await params;
@@ -37,8 +37,8 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
   }
 
   const profile = await profilePromise;
-  const company = profile?.name || upperSymbol;
-  const listing = await listingPromise;
+  const listing = await waitForListing(listingPromise, profile?.exchange);
+  const company = profile?.name || listing?.name || upperSymbol;
   const tradingViewSymbol = getTradingViewSymbol(upperSymbol, listing, profile?.exchange);
   const isFund = listing?.type === 'ETP';
   // Foreign listings end in a market code, like 7203.T. TradingView's widgets can't show them.
@@ -48,19 +48,18 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
     <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
       <section className="flex w-full flex-col gap-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-col items-center">
-            <StockDetailsClient
-              symbol={upperSymbol}
-              company={company}
-              isInWatchlist={isInWatchlist}
-              isGuest={isGuest}
-              userId={userId}
-            />
-          </div>
+          <StockDetailsClient
+            symbol={upperSymbol}
+            tradingViewSymbol={tradingViewSymbol}
+            company={company}
+            isInWatchlist={isInWatchlist}
+            isGuest={isGuest}
+            userId={userId}
+          />
 
           {isUnavailable ? (
             <div className="flex min-h-[440px] flex-col items-center justify-center gap-2 rounded-xl border border-gray-600 bg-gray-800 px-5 text-center">
-              <h1 className="text-xl font-bold text-gray-100">{upperSymbol} isn&apos;t available</h1>
+              <h2 className="text-xl font-bold text-gray-100">{upperSymbol} isn&apos;t available</h2>
               <p className="text-gray-400">Charts and data cover stocks and ETFs listed in the US.</p>
             </div>
           ) : (

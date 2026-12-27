@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { getCurrentWatchlistWithData } from "@/lib/actions/watchlist.actions";
 import { getNews } from "@/lib/actions/finnhub.actions";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 
 export default async function WatchlistPage() {
   // Get user session
@@ -27,32 +26,14 @@ export default async function WatchlistPage() {
     watchlistStocks = await getCurrentWatchlistWithData();
   }
 
-  if (watchlistStocks.length === 0) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-white mb-4">
-            Your watchlist is empty
-          </h1>
-          <p className="text-gray-400 mb-8 max-w-md mx-auto">
-            Start building your watchlist by searching for stocks and adding them to track their performance
-          </p>
-          <Link
-            href="/"
-            className="inline-block accent-btn px-6 py-3"
-          >
-            Explore Stocks
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   const newsSymbols = watchlistStocks
     .filter((stock) => stock.newsEnabled !== false)
     .map((stock) => stock.symbol);
 
-  const watchlistNews = newsSymbols.length > 0 ? await getNews(newsSymbols, 12).catch(() => []) : [];
+  // If the stocks' own news can't load, show general market news.
+  const watchlistNews = newsSymbols.length > 0
+    ? await getNews(newsSymbols, 12).catch(() => getNews([], 12)).catch(() => [])
+    : [];
 
   return (
     <div className="w-full">

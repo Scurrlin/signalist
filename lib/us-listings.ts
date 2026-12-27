@@ -85,6 +85,19 @@ const getTradingViewExchange = (exchange?: string) => {
   if (upperExchange.includes('OTC MARKETS')) return 'OTC';
 };
 
+const LISTING_WAIT_MS = 200;
+
+/**
+ * The lists take seconds to download after a restart. When a company's profile already names its exchange,
+ * this waits only briefly, and the lists finish loading in the background.
+ */
+export const waitForListing = (listing: ReturnType<typeof getUsListing>, profileExchange?: string) => {
+  if (!getTradingViewExchange(profileExchange)) return listing;
+
+  const timeout = new Promise<undefined>((resolve) => setTimeout(resolve, LISTING_WAIT_MS, undefined));
+  return Promise.race([listing, timeout]);
+};
+
 /** The symbol with its exchange, like "NASDAQ:AAPL". */
 export const getTradingViewSymbol = (
   symbol: string,
