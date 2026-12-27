@@ -11,7 +11,6 @@ const WatchlistButton = ({
 }: WatchlistButtonProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const label = isInWatchlist ? "Remove from watchlist" : "Add to watchlist";
 
   const handleClick = async () => {
     if (isGuest) {
@@ -39,11 +38,14 @@ const WatchlistButton = ({
 
   return (
     <button
-      className={`watchlist-btn ${isInWatchlist ? "watchlist-remove" : ""} ${isGuest ? "opacity-75" : ""} ${isLoading ? "opacity-50 cursor-wait" : ""}`}
+      type="button"
+      className="watchlist-btn"
       onClick={handleClick}
       disabled={isLoading}
+      title={isInWatchlist ? "Remove from watchlist" : undefined}
     >
-      <span>{isGuest ? "Sign up to add to your watchlist" : label}</span>
+      <span className={`watchlist-star ${isInWatchlist ? "text-blue-600" : "text-gray-500"}`} aria-hidden="true" />
+      <span>{isInWatchlist ? "In watchlist" : "Add to watchlist"}</span>
     </button>
   );
 };

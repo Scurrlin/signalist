@@ -20,6 +20,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Company logos on the watchlist
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "*.finnhub.io", pathname: "/file/**" }],
+  },
   async headers() {
     return [
       {

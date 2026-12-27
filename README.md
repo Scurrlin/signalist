@@ -9,7 +9,7 @@ A [stock market analysis app](https://signalist.seancurrlin.com/) for tracking m
 - Email/password authentication with guest access
 - Guest access expires after 1 hour; signed-in sessions expire after 12 hours
 - Personalized stock watchlists backed by MongoDB
-- Stock search across US-listed stocks and ETFs, plus major foreign companies' ADRs, powered by Finnhub
+- Search 13,000+ stocks and ETFs on the major US exchanges, plus foreign companies' ADRs. Other over-the-counter stocks, preferred shares, and warrants are left out to keep results relevant. Listings come from Finnhub and refresh daily.
 - Market overview, heatmap, quotes, news, charts, technical analysis, company profile, and financials powered by TradingView
 - Responsive dashboard and stock detail pages
 

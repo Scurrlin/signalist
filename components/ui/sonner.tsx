@@ -5,7 +5,7 @@ import { Toaster as Sonner, ToasterProps } from "sonner"
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      theme="light"
+      theme="dark"
       className="toaster group"
       // Keep toasts clear of the home indicator and landscape notch (viewport-fit=cover).
       offset={{
@@ -15,9 +15,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
       style={
         {
-          "--normal-bg": "#f0f0f0",
-          "--normal-text": "#000000",
-          "--normal-border": "#d4d4d4",
+          fontFamily: "inherit",
+          "--normal-bg": "var(--color-gray-800)",
+          "--normal-text": "var(--color-gray-100)",
+          "--normal-border": "var(--color-gray-600)",
         } as React.CSSProperties
       }
       {...props}

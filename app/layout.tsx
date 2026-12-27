@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner"
 import AuthSuccessTransition from "@/components/AuthSuccessTransition";
 import { SITE_URL } from "@/lib/site";
@@ -7,11 +7,6 @@ import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -84,7 +79,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.tradingview-widget.com" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} font-sans antialiased`}
       >
         {children}
         <AuthSuccessTransition />

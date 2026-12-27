@@ -101,30 +101,28 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         </div>
 
         {!isUnavailable && (
-          <div className="mx-auto grid w-full max-w-[992px] min-w-0 grid-cols-1 gap-6 min-[1025px]:max-w-none min-[1025px]:grid-cols-[minmax(600px,1fr)_minmax(0,1fr)] min-[1025px]:items-start">
-            <div className="flex min-w-0 flex-col gap-6 min-[1025px]:order-2">
+          <div className="grid w-full grid-cols-1 gap-6 min-[1025px]:grid-cols-2">
+            <TradingViewWidget
+              widget="tv-technical-analysis"
+              options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
+              className="h-[460px]"
+            />
+
+            {/* ETFs have no news here and only two sections of financials, so one short row holds everything. */}
+            {!isFund && (
               <TradingViewWidget
-                widget="tv-technical-analysis"
-                options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
-                className="h-[440px]"
+                widget="tv-news-feed"
+                options={STOCK_NEWS_OPTIONS(tradingViewSymbol)}
+                className="h-[496px] min-[1025px]:h-[460px]"
               />
+            )}
 
-              {/* ETFs have no news here and only two sections of financials, so one short row holds everything. */}
-              {!isFund && (
-                <TradingViewWidget
-                  widget="tv-news-feed"
-                  options={STOCK_NEWS_OPTIONS(tradingViewSymbol)}
-                  className="h-[496px]"
-                />
-              )}
-            </div>
-
-            <div className="min-w-0 min-[1025px]:order-1">
-              {/* One column of sections until the widget itself is 600px wide, then two. The grid keeps it that wide on desktop. */}
+            <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
+              {/* One column of sections until the widget itself is 600px wide, then two. */}
               <TradingViewWidget
                 widget="tv-fundamental-data"
                 options={FINANCIALS_OPTIONS(tradingViewSymbol)}
-                className={isFund ? 'h-[440px]' : 'h-[1760px] @min-[600px]:h-[960px]'}
+                className={isFund ? 'h-[460px]' : 'h-[1760px] @min-[600px]:h-[960px]'}
               />
             </div>
           </div>

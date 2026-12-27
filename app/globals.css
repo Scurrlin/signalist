@@ -7,7 +7,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -308,21 +307,21 @@
   }
   /* Filled buttons: just inside the edge */
   .accent-btn:focus-visible,
-  .search-btn:focus-visible,
-  .watchlist-btn:focus-visible {
+  .search-btn:focus-visible {
     outline-offset: -5px;
   }
   .header-brand-center:focus-visible {
     outline-color: var(--color-gray-100);
   }
-  /* Cards and icon buttons: on their own edge */
-  .news-item:focus-visible,
+  /* Icon buttons and news filters: on their own edge */
   .search-watchlist-btn:focus-visible,
-  .watchlist-table-remove:focus-visible {
+  .watchlist-icon-btn:focus-visible,
+  .news-filter:focus-visible {
     outline-offset: -2px;
   }
   .news-item:focus-visible {
-    border-radius: var(--radius-lg);
+    border-radius: 3px;
+    outline-offset: 5px;
   }
   @media (max-width: 1023px) {
     .header-center-nav {
@@ -360,7 +359,7 @@
     @apply relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center text-center text-white lg:mt-4;
   }
   .auth-hero-title {
-    @apply text-4xl font-bold leading-[0.95] tracking-normal text-white md:text-5xl xl:text-6xl 2xl:text-7xl;
+    @apply text-4xl font-bold leading-[0.95] tracking-[-0.04em] text-white md:text-5xl xl:text-6xl 2xl:text-7xl;
   }
   .auth-hero-subtitle {
     @apply mt-5 max-w-3xl text-base font-medium leading-7 text-white md:text-2xl;
@@ -401,7 +400,7 @@
     @apply cursor-pointer hover:text-blue-600;
   }
   .search-btn {
-    @apply cursor-pointer px-4 py-2 w-fit flex items-center gap-2 text-sm md:text-base bg-blue-600 hover:bg-blue-600 text-gray-100 font-medium rounded;
+    @apply cursor-pointer px-4 py-2 w-fit flex items-center gap-2 text-sm md:text-base bg-blue-600 hover:bg-blue-600 text-gray-100 font-medium rounded-lg;
   }
   .search-dialog {
     @apply !bg-gray-800 w-[calc(100%-2rem)] sm:w-[500px] lg:w-[800px] border-gray-600 !top-[15%] sm:!top-[20%] !translate-y-0 z-[100];
@@ -451,7 +450,8 @@
   .search-watchlist-btn-added {
     @apply text-blue-600;
   }
-  .search-watchlist-star {
+  .search-watchlist-star,
+  .watchlist-star {
     display: block;
     width: 20px;
     height: 20px;
@@ -459,119 +459,102 @@
     mask: url('/assets/icons/star.svg') center / contain no-repeat;
     -webkit-mask: url('/assets/icons/star.svg') center / contain no-repeat;
   }
+  .watchlist-btn,
+  .watchlist-reset-btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-600 bg-gray-800 px-4 text-sm font-medium text-gray-100 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
+  }
   .watchlist-btn {
-    @apply inline-flex w-fit max-w-full items-center justify-center bg-blue-600 px-6 text-base hover:bg-blue-600 text-gray-100 rounded h-11 font-semibold cursor-pointer;
-  }
-  .watchlist-remove {
-    @apply bg-red-500! hover:bg-red-500! text-gray-100!
-  }
-  .watchlist-dashboard {
-    @apply flex w-full flex-col gap-8;
-  }
-  .watchlist-panel {
-    @apply overflow-hidden rounded-lg border border-gray-600 bg-gray-800;
-  }
-  .watchlist-panel-header {
-    @apply flex items-center justify-between gap-4 border-b border-gray-600 px-4 py-4;
-  }
-  .watchlist-header-actions {
-    @apply flex items-center gap-2;
+    @apply h-10;
   }
   .watchlist-reset-btn {
-    @apply h-9 disabled:cursor-not-allowed disabled:opacity-100;
+    @apply h-9;
+  }
+  .watchlist-header {
+    @apply mb-5 flex items-center justify-between gap-4;
   }
   .watchlist-title {
-    @apply text-xl md:text-2xl font-bold text-gray-100;
+    @apply text-2xl font-semibold text-gray-100;
   }
-  .watchlist-table-scroll {
-    @apply w-full overflow-x-auto;
-    scrollbar-width: thin;
-    scrollbar-color: #30333A #141414;
-  }
-  .watchlist-table-scroll::-webkit-scrollbar {
-    height: 8px;
-  }
-  .watchlist-table-scroll::-webkit-scrollbar-track {
-    background-color: #141414;
-  }
-  .watchlist-table-scroll::-webkit-scrollbar-thumb {
-    background-color: #30333A;
-    border-radius: 999px;
-  }
-  .watchlist-table-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #9095A1;
+  .watchlist-panel {
+    @apply overflow-hidden rounded-xl border border-gray-600 bg-gray-800;
   }
   .watchlist-table {
-    @apply w-full min-w-[940px] border-collapse bg-transparent;
+    @apply w-full border-collapse text-[15px] tabular-nums text-gray-100;
   }
-  .table-header-row {
-    @apply bg-gray-700 text-gray-400;
+  .watchlist-table th {
+    @apply whitespace-nowrap px-1.5 py-2 text-right text-[13px] font-medium text-gray-500 md:px-3;
   }
-  .table-header {
-    @apply px-4 py-3 text-center align-middle text-xs font-semibold tracking-normal;
+  .watchlist-table td {
+    @apply h-16 whitespace-nowrap border-t border-gray-700 px-1.5 text-right transition-colors md:px-3;
   }
-  .table-header:first-child {
-    @apply pl-4;
+  .watchlist-table tbody tr:hover td {
+    @apply bg-gray-700/40;
   }
-  .table-row {
-    @apply border-b border-gray-700 text-gray-100 transition-colors last:border-b-0 hover:bg-gray-700/50;
+  .watchlist-table :is(th, td):first-child {
+    @apply pl-3.5 text-left md:pl-5;
   }
-  .table-cell {
-    @apply px-4 py-2 text-center text-sm font-medium align-middle;
-  }
-  .watchlist-row-link {
-    @apply flex min-h-10 items-center justify-center text-center text-gray-100 transition-colors hover:text-white;
+  /* On phones, names get the space the other columns leave and shorten to fit it. */
+  .watchlist-table td:first-child {
+    @apply w-full max-w-0 md:w-auto md:max-w-[280px];
   }
   .watchlist-company {
-    @apply max-w-[180px] truncate;
+    @apply flex items-center gap-3 text-gray-100;
   }
-  .watchlist-symbol {
-    @apply font-semibold text-gray-400;
+  .stock-logo {
+    @apply inline-grid shrink-0 place-items-center rounded-full bg-gray-700 object-cover font-semibold text-gray-100;
   }
-  .watchlist-change-positive {
-    @apply text-teal-400;
+  /* The same green and red as TradingView's widgets */
+  .watchlist-up {
+    color: #22AB94;
   }
-  .watchlist-change-negative {
-    @apply text-red-500;
+  .watchlist-down {
+    color: #F7525F;
   }
-  .watchlist-table-remove {
-    @apply inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:cursor-wait disabled:opacity-50;
+  .watchlist-range {
+    @apply ml-auto w-[130px] pt-1 xl:w-[150px];
+  }
+  .watchlist-range-track {
+    @apply relative h-1 rounded-full bg-gray-600;
+  }
+  .watchlist-range-dot {
+    @apply absolute -top-[3px] -ml-[5px] size-2.5 rounded-full bg-gray-100;
+  }
+  .watchlist-icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
+  }
+  .watchlist-icon-btn-active {
+    @apply text-blue-600;
   }
   .watchlist-sort-btn {
-    @apply inline-flex min-h-7 cursor-pointer flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap text-center leading-none transition-colors hover:text-gray-100;
+    @apply inline-flex min-h-7 cursor-pointer items-center gap-1 transition-colors hover:text-gray-100;
   }
-  .watchlist-news-header {
-    @apply inline-flex min-h-7 cursor-pointer flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap text-center leading-none transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
+  .news-filters {
+    @apply mb-4 flex gap-2 overflow-x-auto;
+    scrollbar-width: none;
   }
-  .watchlist-news-checkbox {
-    @apply h-4 w-4 cursor-pointer rounded-none border-gray-500 bg-gray-700 text-blue-600 accent-blue-600 disabled:cursor-wait disabled:opacity-50;
-  }
-  .watchlist-news-section {
-    @apply space-y-4;
+  .news-filter {
+    @apply h-9 shrink-0 cursor-pointer rounded-lg border border-gray-600 bg-gray-800 px-3.5 text-sm font-medium text-gray-400 transition-colors hover:bg-gray-700 aria-pressed:border-gray-100 aria-pressed:bg-gray-100 aria-pressed:text-gray-900;
   }
   .watchlist-news {
-    @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+    @apply grid grid-cols-1 gap-x-8 gap-y-7 rounded-xl border border-gray-600 bg-gray-800 px-4 py-5 md:grid-cols-2 md:p-6 lg:grid-cols-3;
   }
   .news-item {
-    @apply flex min-h-[190px] w-full cursor-pointer flex-col rounded-lg border border-gray-600 bg-gray-800 p-4 transition-colors hover:border-blue-600/70;
-  }
-  .news-tag {
-    @apply mb-4 inline-block w-fit rounded bg-gray-600/60 px-2 py-1 font-mono text-xs font-semibold text-teal-400;
-  }
-  .news-title {
-    @apply mb-3 line-clamp-2 text-base font-semibold leading-tight text-gray-100;
+    @apply block min-w-0;
   }
   .news-meta {
-    @apply mb-2 flex items-center text-xs text-gray-500;
+    @apply flex min-w-0 items-center gap-2 text-[13px] text-gray-500;
+  }
+  .news-title {
+    @apply mt-2.5 mb-1.5 line-clamp-3 text-base font-medium leading-[23px] text-gray-100 transition-colors;
+  }
+  .news-item:hover .news-title {
+    @apply text-teal-400;
   }
   .news-summary {
-    @apply mb-4 line-clamp-3 flex-1 text-sm leading-relaxed text-gray-400;
-  }
-  .news-cta {
-    @apply text-sm font-medium text-blue-600 transition-colors hover:text-gray-400;
+    @apply line-clamp-2 text-sm leading-[21px] text-gray-500;
   }
   .watchlist-news-empty {
-    @apply rounded-lg border border-gray-600 bg-gray-800 px-5 py-8 text-center text-gray-500;
+    @apply rounded-xl border border-gray-600 bg-gray-800 px-5 py-8 text-center text-gray-500;
   }
 }
 
@@ -655,31 +638,24 @@
   max-width: var(--width);
 }
 
-/* Color toasts like the watchlist buttons: blue for success and info, red for errors.
-   Sonner's action button swaps these, so it turns white with colored text. */
-[data-sonner-toast][data-type='success'],
-[data-sonner-toast][data-type='info'] {
-  --normal-bg: var(--color-blue-600);
-  --normal-border: var(--color-blue-600);
-  --normal-text: var(--color-gray-100);
-}
-[data-sonner-toast][data-type='error'] {
-  --normal-bg: var(--color-red-500);
-  --normal-border: var(--color-red-500);
-  --normal-text: var(--color-gray-100);
-}
-
-/* Black icon circles with white symbols. The symbol is cut out of the circle,
-   so a white disc inside the circle (radius 8 of 10) shows through it. */
+/* Colored icon circles with white symbols: blue for success and info, red for errors.
+   The symbol is cut out of the circle, so a white disc inside the circle (radius 8 of 10)
+   shows through it. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
-  color: var(--color-gray-900);
+  color: var(--color-blue-600);
   background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
 }
+[data-sonner-toaster] [data-sonner-toast][data-type='error'][data-styled='true'] [data-icon] svg {
+  color: var(--color-red-500);
+}
 
-/* Black action button (Sign Up) with white text */
+/* White action button (Undo, Sign Up) */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
-  background: var(--color-gray-900);
-  color: var(--color-gray-100);
+  height: 28px;
+  margin-left: 8px;
+  padding: 0 10px;
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
 }
 
 /* Sonner spans toasts full width on phones; keep them centered and fitted.

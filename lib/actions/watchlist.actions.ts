@@ -8,34 +8,13 @@ import { getServerSession } from '@/lib/better-auth/session';
 const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL;
 const AUTH_REQUIRED_ERROR = 'Please sign in to update your watchlist';
 
-const formatMarketCap = (marketCapitalization?: number) => {
-  if (typeof marketCapitalization !== 'number' || !Number.isFinite(marketCapitalization) || marketCapitalization <= 0) {
-    return undefined;
-  }
+/** Finnhub sends null, or 0 for prices, when it has no value. */
+const toNumber = (value?: number | null) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 
-  const capUsd = marketCapitalization * 1_000_000;
-
-  if (capUsd >= 1_000_000_000_000) {
-    return `$${(capUsd / 1_000_000_000_000).toFixed(2)}T`;
-  }
-
-  if (capUsd >= 1_000_000_000) {
-    return `$${(capUsd / 1_000_000_000).toFixed(2)}B`;
-  }
-
-  if (capUsd >= 1_000_000) {
-    return `$${(capUsd / 1_000_000).toFixed(2)}M`;
-  }
-
-  return `$${capUsd.toFixed(0)}`;
-};
-
-const formatPERatio = (value?: number) => {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-    return undefined;
-  }
-
-  return value.toFixed(1);
+const toPositiveNumber = (value?: number | null) => {
+  const number = toNumber(value);
+  return number && number > 0 ? number : undefined;
 };
 
 const getCurrentUserId = async () => {
@@ -205,37 +184,30 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
             fetchJSON<FinancialsData>(metricsUrl, 3600).catch(() => null),
           ]);
 
-          const currentPrice = quote?.c;
-          const changePercent = quote?.dp;
-          const logo = (profile as ProfileData & { logo?: string })?.logo || undefined;
-          const company = profile?.name || item.company;
           const metric = financials?.metric;
-          const marketCap = formatMarketCap(metric?.marketCapitalization ?? profile?.marketCapitalization);
-          const peRatio = formatPERatio(
-            metric?.peTTM ??
-            metric?.peBasicExclExtraTTM ??
-            metric?.peAnnual ??
-            metric?.forwardPE
-          );
-
-          // Format the data
-          const priceFormatted = typeof currentPrice === 'number' ? `$${currentPrice.toFixed(2)}` : undefined;
-          const changeFormatted = changePercent !== undefined 
-            ? `${changePercent > 0 ? '+' : ''}${changePercent.toFixed(2)}%` 
-            : undefined;
+          const currentPrice = toPositiveNumber(quote?.c);
 
           return {
             userId: item.userId,
             symbol: item.symbol,
-            company,
+            company: profile?.name || item.company,
             addedAt: item.addedAt,
             currentPrice,
-            changePercent,
-            priceFormatted,
-            changeFormatted,
-            marketCap,
-            peRatio,
-            logo,
+            changePercent: currentPrice && toNumber(quote?.dp),
+            priceTime: currentPrice && toPositiveNumber(quote?.t),
+            fiveDayReturn: toNumber(metric?.['5DayPriceReturnDaily']),
+            yearToDateReturn: toNumber(metric?.yearToDatePriceReturnDaily),
+            oneYearReturn: toNumber(metric?.['52WeekPriceReturnDaily']),
+            yearLow: toPositiveNumber(metric?.['52WeekLow']),
+            yearHigh: toPositiveNumber(metric?.['52WeekHigh']),
+            marketCap: toPositiveNumber(metric?.marketCapitalization ?? profile?.marketCapitalization),
+            peRatio: toPositiveNumber(
+              metric?.peTTM ??
+              metric?.peBasicExclExtraTTM ??
+              metric?.peAnnual ??
+              metric?.forwardPE
+            ),
+            logo: profile?.logo || undefined,
             newsEnabled: item.newsEnabled ?? true,
           };
         } catch (err) {
