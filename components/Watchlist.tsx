@@ -30,43 +30,19 @@ const renderNumber = (value: number | undefined, format: (value: number) => Reac
   value === undefined ? <span className="text-gray-500">–</span> : format(value);
 
 /** Stocks under $1 move by fractions of a cent, so they show four decimals. */
-const formatPrice = (value: number, price = value) =>
+const formatPrice = (value: number) =>
   value.toLocaleString('en-US', {
-    minimumFractionDigits: price < 1 ? 4 : 2,
-    maximumFractionDigits: price < 1 ? 4 : 2,
+    minimumFractionDigits: value < 1 ? 4 : 2,
+    maximumFractionDigits: value < 1 ? 4 : 2,
   });
 
 const withSign = (value: number, text: string) => (value > 0 ? `+${text}` : text);
 
-const getChangeColor = (change: number) => cn(change > 0 && 'watchlist-up', change < 0 && 'watchlist-down');
-
-/** The list shows the change as a percentage, and the price above the chart shows it in dollars. */
 const renderChangePercent = ({ changePercent }: StockWithData) => renderNumber(changePercent, (value) => (
-  <span className={getChangeColor(value)}>{withSign(value, `${value.toFixed(2)}%`)}</span>
+  <span className={cn(value > 0 && 'watchlist-up', value < 0 && 'watchlist-down')}>
+    {withSign(value, `${value.toFixed(2)}%`)}
+  </span>
 ));
-
-const formatDay = (time: number) =>
-  new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-
-/** The day the change is from, since prices stop on evenings, weekends, and holidays. */
-const formatChangeDay = (quoteTime: number) => {
-  const day = formatDay(quoteTime * 1000);
-  return day === formatDay(Date.now()) ? 'today' : `on ${day}`;
-};
-
-const renderPrice = ({ currentPrice, change, quoteTime }: StockWithData) => (
-  <p className="flex flex-wrap items-baseline gap-x-2">
-    <span className="text-lg font-medium">{renderNumber(currentPrice, formatPrice)}</span>
-    {change !== undefined && (
-      <span className={cn('text-sm', getChangeColor(change))}>
-        {withSign(change, formatPrice(change, currentPrice))}
-      </span>
-    )}
-    {quoteTime && (
-      <span className="text-sm text-gray-500" suppressHydrationWarning>{formatChangeDay(quoteTime)}</span>
-    )}
-  </p>
-);
 
 /** Where the price sits between its lowest and highest of the past year, from 0 to 1. */
 const getRangePosition = ({ currentPrice, yearLow, yearHigh }: StockWithData) => {
@@ -363,18 +339,19 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
 
             <div className="watchlist-details">
               <div ref={chartRef} className="flex min-h-0 scroll-mt-[86px] flex-col lg:flex-1">
-                <h2 className="flex text-lg font-semibold md:text-xl">
-                  <Link
-                    href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
-                    className="watchlist-company"
-                    title={selectedStock.company}
-                  >
-                    <span className="truncate">{selectedStock.company}</span>
-                    <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  </Link>
-                </h2>
-
-                {renderPrice(selectedStock)}
+                <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">
+                  <h2 className="min-w-0">
+                    <Link
+                      href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
+                      className="watchlist-company"
+                      title={selectedStock.company}
+                    >
+                      <span className="truncate">{selectedStock.company}</span>
+                      <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </h2>
+                  <p>{renderNumber(selectedStock.currentPrice, formatPrice)}</p>
+                </div>
 
                 <div className="watchlist-chart">
                   <TradingViewWidget
