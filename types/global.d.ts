@@ -109,6 +109,10 @@ declare global {
         addedAt: Date;
         currentPrice?: number;
         changePercent?: number;
+        /** Price changes over each period, in percent. */
+        weekReturn?: number;
+        threeMonthReturn?: number;
+        yearReturn?: number;
         yearLow?: number;
         yearHigh?: number;
         /** In millions. */
@@ -120,6 +124,11 @@ declare global {
         beta?: number;
         /** In percent. */
         dividendYield?: number;
+        /** From a year earlier, in percent. */
+        salesGrowth?: number;
+        /** In percent. */
+        profitMargin?: number;
+        priceToSales?: number;
         /** Like "2027-01-27". */
         nextEarnings?: string;
         logo?: string;

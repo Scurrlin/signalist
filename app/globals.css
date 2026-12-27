@@ -466,11 +466,11 @@
   }
   /* Beside the chart, stats opening and closing in the list would make Chrome's scroll anchoring move the whole page. */
   .watchlist-panel {
-    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums md:[overflow-anchor:none] md:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
+    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:[overflow-anchor:none] lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
   }
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
-    @apply order-1 p-2 md:order-none md:flex md:h-0 md:min-h-full md:flex-col md:overflow-y-auto md:border-r md:border-gray-700;
+    @apply order-1 p-2 lg:order-none lg:flex lg:h-0 lg:min-h-full lg:flex-col lg:overflow-y-auto lg:border-r lg:border-gray-700;
   }
   .watchlist-empty {
     @apply rounded-xl border border-gray-600 bg-gray-800 px-4 pt-10 pb-6 text-center text-gray-100;
@@ -489,13 +489,13 @@
     @apply block truncate text-[13px] leading-5 text-gray-500;
   }
   .watchlist-details {
-    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 md:px-6 md:pt-4 md:pb-3;
+    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-3;
   }
   .watchlist-company {
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
   .watchlist-chart {
-    @apply mt-3 h-[220px] md:h-[498px];
+    @apply mt-3 h-[220px] lg:h-[498px];
   }
   .watchlist-chart > div {
     @apply h-full;
@@ -514,7 +514,11 @@
     @apply grid-rows-[1fr];
   }
   .watchlist-stats-grid {
-    @apply grid min-h-0 grid-cols-3 content-between gap-x-4 gap-y-2 overflow-hidden px-2 text-sm leading-6;
+    @apply grid min-h-0 grid-cols-3 content-between gap-x-4 gap-y-2 overflow-hidden px-2 text-sm leading-6 sm:max-lg:grid-cols-[repeat(3,minmax(0,1fr))_auto];
+  }
+  /* Down the right, under the price, sharing the stats' rows. Under the chart on wider screens, it has its own column. */
+  .watchlist-returns {
+    @apply col-start-3 row-span-3 row-start-1 grid grid-rows-subgrid text-right sm:max-lg:col-start-4;
   }
   /* Space below the stats. Padding would still show while they're closed. */
   .watchlist-stats-grid::after {
@@ -535,7 +539,7 @@
   }
   /* Slightly taller than its row, for a bigger tap area */
   .watchlist-remove-btn {
-    @apply -my-0.5 justify-self-end;
+    @apply -col-end-1 -my-0.5 justify-self-end;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -562,7 +566,7 @@
   }
   /* A gray button that turns blue while its stock's news is on */
   .watchlist-news-pill {
-    @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-blue-600 aria-pressed:bg-blue-600/25;
+    @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-transparent aria-pressed:bg-blue-600 aria-pressed:hover:bg-blue-600/85;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news-stories {
@@ -672,7 +676,7 @@
   background-color: #9095A1;
 }
 
-/* The look of the app's cards. Sized to their text, wrapping at Sonner's default width.
+/* The app's card corners. Sized to their text, wrapping at Sonner's default width.
    Scoped to the toaster so it outranks Sonner's stylesheet, which loads after this one. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   width: fit-content;
@@ -687,21 +691,28 @@
   pointer-events: auto;
 }
 
-/* Icon circles with white symbols: blue for success and info, red for errors.
-   The symbol is cut out of the circle, so a white disc inside the circle
-   (radius 8 of 10) shows through it. */
-[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
-  color: var(--color-blue-600);
-  background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
+/* Solid colors, so they're hard to miss: blue for success and info, red for errors */
+[data-sonner-toast][data-type='success'],
+[data-sonner-toast][data-type='info'] {
+  --normal-bg: var(--color-blue-600);
+  --normal-border: var(--color-blue-600);
 }
-[data-sonner-toaster] [data-sonner-toast][data-type='error'][data-styled='true'] [data-icon] svg {
-  color: var(--color-red-500);
+[data-sonner-toast][data-type='error'] {
+  --normal-bg: var(--color-red-500);
+  --normal-border: var(--color-red-500);
 }
 
-/* Action button (Undo, Sign Up): the app's button at its small size */
+/* Black icon circles with white symbols. The symbol is cut out of the circle,
+   so a white disc inside the circle (radius 8 of 10) shows through it. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
+  color: var(--color-gray-900);
+  background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
+}
+
+/* Action button (Undo, Sign Up): the app's button at its small size, without the gray border */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
   --toast-button-margin-start: 10px;
-  @apply btn h-7 px-2.5 text-xs;
+  @apply btn h-7 border-transparent px-2.5 text-xs;
 }
 
 /* Sonner spans toasts full width on phones; keep them centered and fitted.

@@ -48,11 +48,17 @@ const formatEarningsDate = (date: string) =>
 
 const withSign = (value: number, text: string) => (value > 0 ? `+${text}` : text);
 
-const renderChangePercent = ({ changePercent }: StockWithData) => renderNumber(changePercent, (value) => (
+const renderPercent = (percent: number | undefined, decimals: number) => renderNumber(percent, (value) => (
   <span className={cn(value > 0 && 'watchlist-up', value < 0 && 'watchlist-down')}>
-    {withSign(value, `${value.toFixed(2)}%`)}
+    {withSign(value, `${value.toFixed(decimals)}%`)}
   </span>
 ));
+
+const RETURNS = [
+  { label: '1 week', key: 'weekReturn' },
+  { label: '3 months', key: 'threeMonthReturn' },
+  { label: '1 year', key: 'yearReturn' },
+] as const;
 
 /** Where the price sits between its lowest and highest of the past year, from 0 to 1. */
 const getRangePosition = ({ currentPrice, yearLow, yearHigh }: StockWithData) => {
@@ -82,6 +88,9 @@ const STATS: { label: string; className?: string; render: (stock: StockWithData)
   { label: 'Avg volume', render: (stock) => renderNumber(stock.averageVolume, formatVolume) },
   { label: 'Beta', render: (stock) => renderNumber(stock.beta, (value) => value.toFixed(2)) },
   { label: 'Dividend', render: (stock) => renderNumber(stock.dividendYield, (value) => `${value.toFixed(2)}%`) },
+  { label: 'Sales growth', render: (stock) => renderNumber(stock.salesGrowth, (value) => `${value.toFixed(1)}%`) },
+  { label: 'Profit margin', render: (stock) => renderNumber(stock.profitMargin, (value) => `${value.toFixed(1)}%`) },
+  { label: 'P/S', render: (stock) => renderNumber(stock.priceToSales, (value) => value.toFixed(1)) },
   { label: '52-week range', className: 'col-span-full', render: renderRange },
 ];
 
@@ -99,8 +108,7 @@ const TIME_FRAMES = [
 /** Shorter lists are filled to this many rows with popular stocks. */
 const MIN_ROWS = 5;
 
-/** Whether the list sits beside the chart, which starts at the md breakpoint. */
-const isWideScreen = () => window.matchMedia('(min-width: 768px)').matches;
+const isWideScreen = () => window.matchMedia('(min-width: 1024px)').matches;
 
 const scrollIntoView = (element: HTMLElement | null) => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,7 +286,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                       </span>
                       <span className="text-right">
                         <span className="block font-medium">{renderNumber(stock.currentPrice, formatPrice)}</span>
-                        <span className="block text-[13px] leading-5">{renderChangePercent(stock)}</span>
+                        <span className="block text-[13px] leading-5">{renderPercent(stock.changePercent, 2)}</span>
                       </span>
                     </button>
                     {/* Always here, so one stock's stats can close as the next one's open. */}
@@ -288,6 +296,14 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                       onTransitionEnd={handleStatsTransitionEnd}
                     >
                       <div className="watchlist-stats-grid">
+                        <dl className="watchlist-returns">
+                          {RETURNS.map(({ label, key }) => (
+                            <div key={key}>
+                              <dt className="text-[13px] leading-5 text-gray-500">{label}</dt>
+                              <dd>{renderPercent(stock[key], 1)}</dd>
+                            </div>
+                          ))}
+                        </dl>
                         <dl className="contents">
                           {STATS.map(({ label, className, render }) => (
                             <div key={label} className={className}>
