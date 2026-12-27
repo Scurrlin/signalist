@@ -156,24 +156,6 @@ export async function updateWatchlistNewsPreference(symbol: string, newsEnabled:
   }
 }
 
-/** Turns news back on for every stock. */
-export async function resetWatchlistNews(): Promise<WatchlistResult> {
-  try {
-    const userId = await getCurrentUserId();
-    if (!userId) {
-      return { success: false, error: AUTH_REQUIRED_ERROR };
-    }
-
-    await connectToDatabase();
-    await Watchlist.updateMany({ userId }, { $set: { newsEnabled: true } });
-
-    return { success: true };
-  } catch (err: unknown) {
-    console.error('resetWatchlistNews error:', err);
-    return { success: false, error: 'Failed to reset news' };
-  }
-}
-
 export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
   try {
     const userId = await getCurrentUserId();

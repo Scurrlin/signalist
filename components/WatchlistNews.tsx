@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Newspaper, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getNews } from '@/lib/actions/finnhub.actions';
@@ -12,8 +12,6 @@ interface WatchlistNewsProps {
   /** The stock whose news setting is being saved. */
   updatingSymbol: string | null;
   onToggle: (stock: StockWithData) => void;
-  /** Turns every stock's news back on. */
-  onReset: () => void;
 }
 
 const ARTICLE_LIMIT = 12;
@@ -26,68 +24,56 @@ const formatAge = (timestamp: number) => {
   return `${Math.floor(hours / 24)}d ago`;
 };
 
-export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle, onReset }: WatchlistNewsProps) {
+/** The same for the same stocks, whatever their order. */
+const getSymbolKey = (stocks: StockWithData[]) => stocks.map((stock) => stock.symbol).sort().join();
+
+export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle }: WatchlistNewsProps) {
   const newsStocks = stocks.filter((stock) => stock.newsEnabled !== false);
-  const symbolList = newsStocks.map((stock) => stock.symbol).join();
-  const [news, setNews] = useState({ symbolList, articles: initialNews });
+  // The stories on screen and the stocks they were loaded for. Only the refresh button changes them.
+  const [news, setNews] = useState({ stocks: newsStocks, articles: initialNews });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const [prevInitialNews, setPrevInitialNews] = useState(initialNews);
-  if (initialNews !== prevInitialNews) {
-    setPrevInitialNews(initialNews);
-    setNews({ symbolList, articles: initialNews });
-  }
+  const hasChanges = getSymbolKey(newsStocks) !== getSymbolKey(news.stocks);
 
-  const isLoading = symbolList !== news.symbolList;
+  const handleRefresh = async () => {
+    setIsLoading(true);
 
-  // Loads news again whenever a stock is added, removed, or has its news turned on or off.
-  useEffect(() => {
-    if (!isLoading) return;
-
-    let isCurrent = true;
-    const showNews = (articles?: MarketNewsArticle[]) => {
-      if (isCurrent) setNews((prev) => ({ symbolList, articles: articles ?? prev.articles }));
-    };
-
-    if (!symbolList) {
-      showNews([]);
-      return;
+    try {
+      const articles = newsStocks.length > 0
+        ? await getNews(newsStocks.map((stock) => stock.symbol), ARTICLE_LIMIT)
+        : [];
+      setNews({ stocks: newsStocks, articles });
+    } catch {
+      // The id keeps repeated failures to one toast.
+      toast.error('Failed to load news', { id: 'watchlist-news' });
     }
 
-    getNews(symbolList.split(','), ARTICLE_LIMIT)
-      .then(showNews)
-      .catch(() => {
-        // The id keeps repeated failures to one toast.
-        if (isCurrent) toast.error('Failed to load news', { id: 'watchlist-news' });
-        showNews();
-      });
+    setIsLoading(false);
+  };
 
-    return () => {
-      isCurrent = false;
-    };
-  }, [isLoading, symbolList]);
-
-  // Hides a stock's articles right away, before the new ones load.
+  // A stock removed from the watchlist keeps its stories until the next refresh.
   // General market news, which fills out a short list, isn't tied to a stock.
-  const articles = news.articles
-    .map((article) => ({ ...article, stock: newsStocks.find((stock) => stock.symbol === article.related) }))
-    .filter((article) => article.category !== 'company' || article.stock);
+  const articles = news.articles.map((article) => ({
+    ...article,
+    stock: [...stocks, ...news.stocks].find((stock) => stock.symbol === article.related),
+  }));
 
   return (
     <section className="watchlist-news">
       <div className="watchlist-news-header">
         <div className="mb-3 flex items-center gap-2.5 px-4">
           <h2 className="text-lg font-semibold md:text-xl">News</h2>
-          {newsStocks.length < stocks.length && (
-            <button
-              type="button"
-              onClick={onReset}
-              className="watchlist-news-reset"
-              title="Show news for all stocks"
-              aria-label="Show news for all stocks"
-            >
-              <RefreshCw className="size-4" aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={!hasChanges || isLoading}
+            aria-busy={isLoading}
+            className="watchlist-news-refresh"
+            title="Refresh news"
+            aria-label="Refresh news"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+          </button>
         </div>
         <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
           {stocks.map((stock) => (
@@ -95,7 +81,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
               key={stock.symbol}
               type="button"
               onClick={() => onToggle(stock)}
-              disabled={updatingSymbol === stock.symbol}
+              disabled={isLoading || updatingSymbol === stock.symbol}
               aria-pressed={stock.newsEnabled !== false}
               className="watchlist-news-pill btn"
             >
@@ -105,7 +91,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
         </div>
       </div>
 
-      {newsStocks.length > 0 && articles.length > 0 ? (
+      {articles.length > 0 ? (
         <div className="watchlist-news-stories">
           {articles.map((article) => (
             <a
@@ -141,8 +127,8 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
         <div className="watchlist-news-empty">
           {newsStocks.length === 0
             ? 'No News is Good News'
-            : isLoading
-              ? 'Loading news...'
+            : hasChanges
+              ? 'Refresh to load news.'
               : 'No watchlist news is available right now.'}
         </div>
       )}

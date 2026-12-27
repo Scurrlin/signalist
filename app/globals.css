@@ -323,7 +323,7 @@
   .watchlist-item:focus-visible,
   .watchlist-time-frame:focus-visible,
   .watchlist-news-pill:focus-visible,
-  .watchlist-news-reset:focus-visible,
+  .watchlist-news-refresh:focus-visible,
   .search-watchlist-btn:focus-visible {
     outline-offset: -2px;
   }
@@ -563,8 +563,8 @@
     @apply border-b border-gray-600 py-4;
   }
   /* The padding is a bigger tap area. The margin cancels it out, so the header stays the same height. */
-  .watchlist-news-reset {
-    @apply -m-2 cursor-pointer rounded p-2 transition-colors hover:text-blue-600;
+  .watchlist-news-refresh {
+    @apply -m-2 cursor-pointer rounded p-2 transition-colors enabled:hover:text-blue-600 disabled:cursor-not-allowed disabled:text-gray-500 aria-busy:cursor-wait;
   }
   /* On phones, scrolls sideways to the card's edges when the pills don't fit. Wraps on wider screens. */
   .watchlist-news-pills {
