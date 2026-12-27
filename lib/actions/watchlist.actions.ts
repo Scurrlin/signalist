@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
 import { fetchJSON, searchStocksWithStatus } from './finnhub.actions';
 import { getServerSession } from '@/lib/better-auth/session';
+import { getTradingViewSymbol, getUsListing } from '@/lib/us-listings';
 
 const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL;
 const AUTH_REQUIRED_ERROR = 'Please sign in to update your watchlist';
@@ -173,15 +174,16 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
     const enrichedStocks = await Promise.all(
       items.map(async (item) => {
         try {
-          // Fetch quote data, profile, and valuation metrics for the table view.
+          // Fetch quote data, profile, and valuation metrics.
           const quoteUrl = `${FINNHUB_BASE_URL}/quote?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
           const profileUrl = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
           const metricsUrl = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(item.symbol)}&metric=all&token=${token}`;
           
-          const [quote, profile, financials] = await Promise.all([
+          const [quote, profile, financials, listing] = await Promise.all([
             fetchJSON<QuoteData>(quoteUrl, 60).catch(() => null),
             fetchJSON<ProfileData>(profileUrl, 3600).catch(() => null),
             fetchJSON<FinancialsData>(metricsUrl, 3600).catch(() => null),
+            getUsListing(item.symbol),
           ]);
 
           const metric = financials?.metric;
@@ -190,9 +192,11 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
           return {
             userId: item.userId,
             symbol: item.symbol,
+            tradingViewSymbol: getTradingViewSymbol(item.symbol, listing, profile?.exchange),
             company: profile?.name || item.company,
             addedAt: item.addedAt,
             currentPrice,
+            change: currentPrice && toNumber(quote?.d),
             changePercent: currentPrice && toNumber(quote?.dp),
             yearLow: toPositiveNumber(metric?.['52WeekLow']),
             yearHigh: toPositiveNumber(metric?.['52WeekHigh']),

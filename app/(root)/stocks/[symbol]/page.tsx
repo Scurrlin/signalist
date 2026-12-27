@@ -12,23 +12,7 @@ import { cookies } from "next/headers";
 import { getServerSession } from "@/lib/better-auth/session";
 import { getCurrentWatchlistSymbols } from "@/lib/actions/watchlist.actions";
 import { getStockProfile } from "@/lib/actions/finnhub.actions";
-import { getUsListing } from "@/lib/us-listings";
-
-/** TradingView's name for the US exchange in a Finnhub profile, if there is one. */
-const getTradingViewExchange = (exchange?: string) => {
-  const upperExchange = exchange?.toUpperCase() || '';
-
-  if (upperExchange.includes('NASDAQ')) return 'NASDAQ';
-
-  // Checked before NYSE because Finnhub names it "NYSE MKT LLC".
-  if (['AMEX', 'NYSE AMERICAN', 'NYSE MKT'].some((name) => upperExchange.includes(name))) return 'AMEX';
-
-  // Finnhub spells NYSE out as "NEW YORK STOCK EXCHANGE, INC."
-  if (upperExchange.includes('NYSE') || upperExchange.includes('NEW YORK STOCK EXCHANGE')) return 'NYSE';
-
-  if (upperExchange.includes('BATS')) return 'CBOE';
-  if (upperExchange.includes('OTC MARKETS')) return 'OTC';
-};
+import { getTradingViewSymbol, getUsListing } from "@/lib/us-listings";
 
 export default async function StockDetails({ params }: StockDetailsPageProps) {
   const { symbol } = await params;
@@ -55,12 +39,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
   const profile = await profilePromise;
   const company = profile?.name || upperSymbol;
   const listing = await listingPromise;
-  // The daily exchange lists come first, since a profile can still name the exchange a stock has left.
-  // US stocks missing from both trade over the counter.
-  const exchange =
-    listing?.exchange ?? getTradingViewExchange(profile?.exchange) ?? (listing === null ? 'OTC' : undefined);
-  // Without an exchange, technical analysis says "Permission denied" for ETFs and over-the-counter stocks.
-  const tradingViewSymbol = exchange ? `${exchange}:${upperSymbol}` : upperSymbol;
+  const tradingViewSymbol = getTradingViewSymbol(upperSymbol, listing, profile?.exchange);
   const isFund = listing?.type === 'ETP';
   // Foreign listings end in a market code, like 7203.T. TradingView's widgets can't show them.
   const isUnavailable = listing === null && !profile?.name && upperSymbol.includes('.');

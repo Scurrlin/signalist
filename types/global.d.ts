@@ -81,6 +81,7 @@ declare global {
 
     type QuoteData = {
         c?: number;
+        d?: number;
         dp?: number;
     };
 
@@ -98,9 +99,12 @@ declare global {
     type StockWithData = {
         userId: string;
         symbol: string;
+        /** With its exchange, like "NASDAQ:AAPL". */
+        tradingViewSymbol?: string;
         company: string;
         addedAt: Date;
         currentPrice?: number;
+        change?: number;
         changePercent?: number;
         yearLow?: number;
         yearHigh?: number;

@@ -69,6 +69,36 @@ export async function getUsListing(symbol: string): Promise<UsListing | null | u
   }
 }
 
+/** TradingView's name for the US exchange in a Finnhub profile, if there is one. */
+const getTradingViewExchange = (exchange?: string) => {
+  const upperExchange = exchange?.toUpperCase() || '';
+
+  if (upperExchange.includes('NASDAQ')) return 'NASDAQ';
+
+  // Checked before NYSE because Finnhub names it "NYSE MKT LLC".
+  if (['AMEX', 'NYSE AMERICAN', 'NYSE MKT'].some((name) => upperExchange.includes(name))) return 'AMEX';
+
+  // Finnhub spells NYSE out as "NEW YORK STOCK EXCHANGE, INC."
+  if (upperExchange.includes('NYSE') || upperExchange.includes('NEW YORK STOCK EXCHANGE')) return 'NYSE';
+
+  if (upperExchange.includes('BATS')) return 'CBOE';
+  if (upperExchange.includes('OTC MARKETS')) return 'OTC';
+};
+
+/** The symbol with its exchange, like "NASDAQ:AAPL". */
+export const getTradingViewSymbol = (
+  symbol: string,
+  listing: UsListing | null | undefined,
+  profileExchange?: string
+) => {
+  // The daily exchange lists come first, since a profile can still name the exchange a stock has left.
+  // US stocks missing from both trade over the counter.
+  const exchange =
+    listing?.exchange ?? getTradingViewExchange(profileExchange) ?? (listing === null ? 'OTC' : undefined);
+  // Without an exchange, technical analysis says "Permission denied" for ETFs and over-the-counter stocks.
+  return exchange ? `${exchange}:${symbol}` : symbol;
+};
+
 /** Ignores case, accents, and punctuation, so "nestlé" finds NESTLE and "coca cola" finds COCA-COLA. */
 const normalize = (text: string) =>
   text

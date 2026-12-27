@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { getNews } from '@/lib/actions/finnhub.actions';
+import TickerTag from './TickerTag';
 
 interface WatchlistNewsProps {
   /** The stocks with news turned on. */
-  symbols: string[];
+  stocks: StockWithData[];
   initialNews: MarketNewsArticle[];
 }
 
@@ -20,8 +21,8 @@ const formatAge = (timestamp: number) => {
   return `${Math.floor(hours / 24)}d ago`;
 };
 
-export default function WatchlistNews({ symbols, initialNews }: WatchlistNewsProps) {
-  const symbolList = symbols.join();
+export default function WatchlistNews({ stocks, initialNews }: WatchlistNewsProps) {
+  const symbolList = stocks.map((stock) => stock.symbol).join();
   const [news, setNews] = useState({ symbolList, articles: initialNews });
 
   const [prevInitialNews, setPrevInitialNews] = useState(initialNews);
@@ -60,9 +61,9 @@ export default function WatchlistNews({ symbols, initialNews }: WatchlistNewsPro
 
   // Hides a stock's articles right away, before the new ones load.
   // General market news, shown when no stock has any, isn't tied to a stock.
-  const articles = news.articles.filter(
-    (article) => article.category !== 'company' || symbols.includes(article.related)
-  );
+  const articles = news.articles
+    .map((article) => ({ ...article, stock: stocks.find((stock) => stock.symbol === article.related) }))
+    .filter((article) => article.category !== 'company' || article.stock);
 
   return (
     <section>
@@ -70,7 +71,7 @@ export default function WatchlistNews({ symbols, initialNews }: WatchlistNewsPro
         <h2 className="watchlist-title">News</h2>
       </div>
 
-      {symbols.length > 0 && articles.length > 0 ? (
+      {stocks.length > 0 && articles.length > 0 ? (
         <div className="watchlist-news">
           {articles.map((article) => (
             <a
@@ -80,20 +81,26 @@ export default function WatchlistNews({ symbols, initialNews }: WatchlistNewsPro
               rel="noopener noreferrer"
               className="news-item"
             >
-              <span className="news-tag">{(article.related || article.category || 'News').toUpperCase()}</span>
+              <div className="news-meta">
+                {article.stock ? (
+                  <TickerTag
+                    symbol={article.stock.symbol}
+                    tradingViewSymbol={article.stock.tradingViewSymbol}
+                    size="small"
+                  />
+                ) : (
+                  article.source
+                )}
+                {/* The time can tick over between the server's render and the browser's. */}
+                <span className="text-gray-500" suppressHydrationWarning>{formatAge(article.datetime)}</span>
+              </div>
               <h3 className="news-title">{article.headline}</h3>
-              {/* The time can tick over between the server's render and the browser's. */}
-              <p className="news-meta" suppressHydrationWarning>
-                {article.source} | {formatAge(article.datetime)}
-              </p>
-              <p className="news-summary">{article.summary}</p>
-              <span className="news-cta">Read More</span>
             </a>
           ))}
         </div>
       ) : (
         <div className="watchlist-news-empty">
-          {symbols.length === 0
+          {stocks.length === 0
             ? 'No News is Good News'
             : isLoading
               ? 'Loading news...'
