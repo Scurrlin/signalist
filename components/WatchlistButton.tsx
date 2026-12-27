@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const WatchlistButton = ({
@@ -12,7 +12,7 @@ const WatchlistButton = ({
   isGuest = false,
 }: WatchlistButtonProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  // Until the pointer leaves, a stock just added says "In watchlist" instead of "Remove".
+  // Until the pointer leaves, a stock just added doesn't turn the button red.
   const [isJustAdded, setIsJustAdded] = useState(false);
   const router = useRouter();
 
@@ -44,29 +44,17 @@ const WatchlistButton = ({
   return (
     <button
       type="button"
-      className={cn("watchlist-btn", isInWatchlist && !isJustAdded && "watchlist-btn-added group")}
+      className={cn("watchlist-btn", isInWatchlist && !isJustAdded && "watchlist-btn-added")}
       onClick={handleClick}
       onPointerLeave={() => setIsJustAdded(false)}
       disabled={isLoading}
-      title={isInWatchlist ? "Remove from watchlist" : undefined}
     >
-      {isInWatchlist ? (
-        <span className="grid">
-          <span className="col-start-1 row-start-1 flex items-center gap-2 group-hover:invisible">
-            <span className="watchlist-star text-blue-600" aria-hidden="true" />
-            In watchlist
-          </span>
-          <span className="invisible col-start-1 row-start-1 flex items-center justify-center gap-2 group-hover:visible" aria-hidden="true">
-            <Trash2 className="size-4" />
-            Remove
-          </span>
-        </span>
-      ) : (
-        <>
-          <span className="watchlist-star text-gray-500" aria-hidden="true" />
-          Add to watchlist
-        </>
-      )}
+      {isInWatchlist ? <Trash2 className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+      {/* Phones show just "Add" or "Remove", which leaves room for the company's name. */}
+      <span>
+        {isInWatchlist ? "Remove" : "Add"}
+        <span className="max-sm:sr-only">{isInWatchlist ? " from watchlist" : " to watchlist"}</span>
+      </span>
     </button>
   );
 };

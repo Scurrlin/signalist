@@ -437,8 +437,7 @@
   .search-watchlist-btn-added {
     @apply text-blue-600;
   }
-  .search-watchlist-star,
-  .watchlist-star {
+  .search-watchlist-star {
     display: block;
     width: 20px;
     height: 20px;
@@ -553,8 +552,9 @@
   .watchlist-news-pills {
     @apply flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
   }
+  /* The look of the chart's time range buttons */
   .watchlist-news-pill {
-    @apply h-9 shrink-0 cursor-pointer rounded-full border border-gray-600 bg-gray-800 px-3.5 text-sm font-medium text-gray-500 transition-colors not-aria-pressed:hover:bg-gray-700 not-aria-pressed:hover:text-gray-100 disabled:cursor-wait aria-pressed:border-gray-100 aria-pressed:bg-gray-100 aria-pressed:text-gray-900;
+    @apply h-9 shrink-0 cursor-pointer rounded-md px-3 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-700/60 hover:text-gray-100 disabled:cursor-wait aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news-stories {

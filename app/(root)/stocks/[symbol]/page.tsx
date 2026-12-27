@@ -79,12 +79,6 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
 
         {!isUnavailable && (
           <div className="grid w-full grid-cols-1 gap-6 min-[1025px]:grid-cols-2">
-            <TradingViewWidget
-              widget="tv-technical-analysis"
-              options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
-              className="h-[460px]"
-            />
-
             {/* ETFs have no news here and only two sections of financials, so one short row holds everything. */}
             {!isFund && (
               <TradingViewWidget
@@ -93,6 +87,12 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 className="h-[496px] min-[1025px]:h-[460px]"
               />
             )}
+
+            <TradingViewWidget
+              widget="tv-technical-analysis"
+              options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
+              className="h-[460px]"
+            />
 
             <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
               {/* One column of sections until the widget itself is 600px wide, then two. */}
