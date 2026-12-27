@@ -26,7 +26,7 @@ const formatMarketCap = (millions: number) => {
   return `${millions.toFixed(0)}M`;
 };
 
-const renderNumber = (value: number | undefined, format: (value: number) => string) =>
+const renderNumber = (value: number | undefined, format: (value: number) => ReactNode) =>
   value === undefined ? <span className="text-gray-500">–</span> : format(value);
 
 /** Stocks under $1 move by fractions of a cent, so they show four decimals. */
@@ -38,16 +38,12 @@ const formatPrice = (value: number, price = value) =>
 
 const withSign = (value: number, text: string) => (value > 0 ? `+${text}` : text);
 
-const renderChange = ({ change, changePercent, currentPrice }: StockWithData) => {
-  if (change === undefined || changePercent === undefined) return renderNumber(undefined, String);
+const getChangeColor = (change: number) => cn(change > 0 && 'watchlist-up', change < 0 && 'watchlist-down');
 
-  return (
-    <span className={cn('flex justify-end gap-2', change > 0 && 'watchlist-up', change < 0 && 'watchlist-down')}>
-      <span>{withSign(change, formatPrice(change, currentPrice))}</span>
-      <span>{withSign(changePercent, `${changePercent.toFixed(2)}%`)}</span>
-    </span>
-  );
-};
+/** The list shows the change as a percentage, and the price above the chart shows it in dollars. */
+const renderChangePercent = ({ changePercent }: StockWithData) => renderNumber(changePercent, (value) => (
+  <span className={getChangeColor(value)}>{withSign(value, `${value.toFixed(2)}%`)}</span>
+));
 
 const formatDay = (time: number) =>
   new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
@@ -58,12 +54,12 @@ const formatChangeDay = (quoteTime: number) => {
   return day === formatDay(Date.now()) ? 'today' : `on ${day}`;
 };
 
-const renderPrice = ({ currentPrice, change, changePercent, quoteTime }: StockWithData) => (
+const renderPrice = ({ currentPrice, change, quoteTime }: StockWithData) => (
   <p className="flex flex-wrap items-baseline gap-x-2">
     <span className="text-lg font-medium">{renderNumber(currentPrice, formatPrice)}</span>
-    {change !== undefined && changePercent !== undefined && (
-      <span className={cn('text-sm', change > 0 && 'watchlist-up', change < 0 && 'watchlist-down')}>
-        {withSign(change, formatPrice(change, currentPrice))} ({withSign(changePercent, `${changePercent.toFixed(2)}%`)})
+    {change !== undefined && (
+      <span className={cn('text-sm', getChangeColor(change))}>
+        {withSign(change, formatPrice(change, currentPrice))}
       </span>
     )}
     {quoteTime && (
@@ -356,7 +352,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                       </span>
                       <span className="text-right">
                         <span className="block font-medium">{renderNumber(stock.currentPrice, formatPrice)}</span>
-                        <span className="block text-[13px] leading-5">{renderChange(stock)}</span>
+                        <span className="block text-[13px] leading-5">{renderChangePercent(stock)}</span>
                       </span>
                     </button>
                   </li>
@@ -367,28 +363,16 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
 
             <div className="watchlist-details">
               <div ref={chartRef} className="flex min-h-0 scroll-mt-[86px] flex-col lg:flex-1">
-                <div className="flex items-center justify-between gap-4">
-                  <h2 className="min-w-0 text-lg font-semibold md:text-xl">
-                    <Link
-                      href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
-                      className="watchlist-company"
-                      title={selectedStock.company}
-                    >
-                      <span className="truncate">{selectedStock.company}</span>
-                      <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    </Link>
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => void handleRemove(selectedStock)}
-                    disabled={removingSymbol !== null || isRefreshing}
-                    className="watchlist-star-btn"
-                    title="Remove from watchlist"
-                    aria-label={`Remove ${selectedStock.symbol} from watchlist`}
+                <h2 className="flex text-lg font-semibold md:text-xl">
+                  <Link
+                    href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
+                    className="watchlist-company"
+                    title={selectedStock.company}
                   >
-                    <span className="watchlist-star" aria-hidden="true" />
-                  </button>
-                </div>
+                    <span className="truncate">{selectedStock.company}</span>
+                    <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </h2>
 
                 {renderPrice(selectedStock)}
 
@@ -427,16 +411,15 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                     </div>
                   ))}
                 </dl>
-                <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selectedStock.newsEnabled !== false}
-                    onChange={() => void handleNewsToggle(selectedStock)}
-                    disabled={updatingNewsSymbol === selectedStock.symbol}
-                    className="watchlist-news-checkbox"
-                  />
-                  Show in news
-                </label>
+                <button
+                  type="button"
+                  onClick={() => void handleRemove(selectedStock)}
+                  disabled={removingSymbol !== null || isRefreshing}
+                  className="watchlist-remove-btn"
+                  aria-label={`Remove ${selectedStock.symbol} from watchlist`}
+                >
+                  Remove
+                </button>
               </div>
             </div>
           </div>
@@ -451,7 +434,12 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
 
       {/* Stays mounted while the list is empty, so it loads news for the first stock added. */}
       <div hidden={stocks.length === 0}>
-        <WatchlistNews stocks={stocks.filter((stock) => stock.newsEnabled !== false)} initialNews={news} />
+        <WatchlistNews
+          stocks={stocks}
+          initialNews={news}
+          updatingSymbol={updatingNewsSymbol}
+          onToggle={(stock) => void handleNewsToggle(stock)}
+        />
       </div>
     </div>
   );

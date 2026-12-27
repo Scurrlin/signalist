@@ -6,9 +6,11 @@ import { getNews } from '@/lib/actions/finnhub.actions';
 import TickerTag from './TickerTag';
 
 interface WatchlistNewsProps {
-  /** The stocks with news turned on. */
   stocks: StockWithData[];
   initialNews: MarketNewsArticle[];
+  /** The stock whose news setting is being saved. */
+  updatingSymbol: string | null;
+  onToggle: (stock: StockWithData) => void;
 }
 
 const ARTICLE_LIMIT = 12;
@@ -21,8 +23,9 @@ const formatAge = (timestamp: number) => {
   return `${Math.floor(hours / 24)}d ago`;
 };
 
-export default function WatchlistNews({ stocks, initialNews }: WatchlistNewsProps) {
-  const symbolList = stocks.map((stock) => stock.symbol).join();
+export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle }: WatchlistNewsProps) {
+  const newsStocks = stocks.filter((stock) => stock.newsEnabled !== false);
+  const symbolList = newsStocks.map((stock) => stock.symbol).join();
   const [news, setNews] = useState({ symbolList, articles: initialNews });
 
   const [prevInitialNews, setPrevInitialNews] = useState(initialNews);
@@ -63,16 +66,30 @@ export default function WatchlistNews({ stocks, initialNews }: WatchlistNewsProp
   // Hides a stock's articles right away, before the new ones load.
   // General market news, shown when no stock has any, isn't tied to a stock.
   const articles = news.articles
-    .map((article) => ({ ...article, stock: stocks.find((stock) => stock.symbol === article.related) }))
+    .map((article) => ({ ...article, stock: newsStocks.find((stock) => stock.symbol === article.related) }))
     .filter((article) => article.category !== 'company' || article.stock);
 
   return (
     <section>
       <div className="watchlist-header">
         <h2 className="watchlist-title">News</h2>
+        <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
+          {stocks.map((stock) => (
+            <button
+              key={stock.symbol}
+              type="button"
+              onClick={() => onToggle(stock)}
+              disabled={updatingSymbol === stock.symbol}
+              aria-pressed={stock.newsEnabled !== false}
+              className="watchlist-news-pill"
+            >
+              {stock.symbol}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {stocks.length > 0 && articles.length > 0 ? (
+      {newsStocks.length > 0 && articles.length > 0 ? (
         <div className="watchlist-news">
           {articles.map((article) => (
             <a
@@ -101,7 +118,7 @@ export default function WatchlistNews({ stocks, initialNews }: WatchlistNewsProp
         </div>
       ) : (
         <div className="watchlist-news-empty">
-          {stocks.length === 0
+          {newsStocks.length === 0
             ? 'No News is Good News'
             : isLoading
               ? 'Loading news...'

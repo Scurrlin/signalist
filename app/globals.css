@@ -309,8 +309,8 @@
   .news-item:focus-visible,
   .watchlist-item:focus-visible,
   .watchlist-time-frame:focus-visible,
-  .search-watchlist-btn:focus-visible,
-  .watchlist-star-btn:focus-visible {
+  .watchlist-news-pill:focus-visible,
+  .search-watchlist-btn:focus-visible {
     outline-offset: -2px;
   }
   @media (max-width: 1023px) {
@@ -508,8 +508,9 @@
   .ticker-tag tv-ticker-tag:not(:defined) {
     @apply pl-1;
   }
-  .watchlist-news-checkbox {
-    @apply size-4 cursor-pointer accent-blue-600 disabled:cursor-wait disabled:opacity-50;
+  /* Pulled down so its text, not its taller tap area, lines up with the stats */
+  .watchlist-remove-btn {
+    @apply -mb-1.5 ml-auto h-9 cursor-pointer text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -524,12 +525,15 @@
   .watchlist-range-dot {
     @apply absolute -top-[3px] -ml-[5px] size-2.5 rounded-full bg-gray-100;
   }
-  /* Pulled right so the star, not its hover box, lines up with the chart's edge */
-  .watchlist-star-btn {
-    @apply -mr-2 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-blue-600 transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50;
-  }
   .watchlist-sort-btn {
     @apply inline-flex min-h-7 cursor-pointer items-center gap-1 transition-colors hover:text-gray-100;
+  }
+  /* Scrolls sideways when the pills don't fit beside the heading */
+  .watchlist-news-pills {
+    @apply flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none];
+  }
+  .watchlist-news-pill {
+    @apply h-9 shrink-0 cursor-pointer rounded-full border border-gray-600 px-3.5 text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait aria-pressed:bg-gray-700 aria-pressed:text-gray-100;
   }
   /* The look of TradingView's Top Stories */
   .watchlist-news {
