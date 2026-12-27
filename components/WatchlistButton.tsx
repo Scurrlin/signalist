@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const WatchlistButton = ({
@@ -43,20 +44,28 @@ const WatchlistButton = ({
   return (
     <button
       type="button"
-      className={cn("watchlist-btn", !isJustAdded && "group")}
+      className={cn("watchlist-btn", isInWatchlist && !isJustAdded && "watchlist-btn-added group")}
       onClick={handleClick}
       onPointerLeave={() => setIsJustAdded(false)}
       disabled={isLoading}
       title={isInWatchlist ? "Remove from watchlist" : undefined}
     >
-      <span className={`watchlist-star ${isInWatchlist ? "text-blue-600" : "text-gray-500"}`} aria-hidden="true" />
       {isInWatchlist ? (
         <span className="grid">
-          <span className="col-start-1 row-start-1 group-hover:invisible">In watchlist</span>
-          <span className="invisible col-start-1 row-start-1 group-hover:visible" aria-hidden="true">Remove</span>
+          <span className="col-start-1 row-start-1 flex items-center gap-2 group-hover:invisible">
+            <span className="watchlist-star text-blue-600" aria-hidden="true" />
+            In watchlist
+          </span>
+          <span className="invisible col-start-1 row-start-1 flex items-center justify-center gap-2 group-hover:visible" aria-hidden="true">
+            <Trash2 className="size-4" />
+            Remove
+          </span>
         </span>
       ) : (
-        <span>Add to watchlist</span>
+        <>
+          <span className="watchlist-star text-gray-500" aria-hidden="true" />
+          Add to watchlist
+        </>
       )}
     </button>
   );

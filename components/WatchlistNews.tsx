@@ -70,9 +70,9 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
     .filter((article) => article.category !== 'company' || article.stock);
 
   return (
-    <section>
-      <div className="watchlist-header">
-        <h2 className="watchlist-title">News</h2>
+    <section className="watchlist-news">
+      <div className="watchlist-news-header">
+        <h2 className="mb-3 px-4 text-lg font-semibold md:text-xl">News</h2>
         <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
           {stocks.map((stock) => (
             <button
@@ -90,7 +90,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
       </div>
 
       {newsStocks.length > 0 && articles.length > 0 ? (
-        <div className="watchlist-news">
+        <div className="watchlist-news-stories">
           {articles.map((article) => (
             <a
               key={`${article.id}-${article.url}`}

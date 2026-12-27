@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, type TransitionEvent, useRef, useState, useTransition } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -262,10 +262,6 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
         {selectedStock ? (
           <div className="watchlist-panel">
             <div className="watchlist-list scrollbar-hide-default">
-              <div className="watchlist-list-header">
-                <span>Symbol</span>
-                <span>Price</span>
-              </div>
               <ul className="watchlist-stocks">
                 {stocks.map((stock) => (
                   <li key={stock.symbol} className="watchlist-stock">
@@ -310,6 +306,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                           className="watchlist-remove-btn"
                           aria-label={`Remove ${stock.symbol} from watchlist`}
                         >
+                          <Trash2 className="size-4" aria-hidden="true" />
                           Remove
                         </button>
                       </div>
@@ -341,6 +338,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                   options={{
                     ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
                     'time-frame': timeFrame,
+                    'chart-only': true, // The company and price are above it
                   }}
                   className="market-overview-widget h-full"
                 />

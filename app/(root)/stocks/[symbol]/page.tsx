@@ -50,7 +50,6 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         <div className="flex min-w-0 flex-col gap-4">
           <StockDetailsClient
             symbol={upperSymbol}
-            tradingViewSymbol={tradingViewSymbol}
             company={company}
             isInWatchlist={isInWatchlist}
             isGuest={isGuest}
@@ -67,7 +66,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
               <TradingViewWidget
                 widget="tv-mini-chart"
                 options={MINI_CHART_OPTIONS(tradingViewSymbol)}
-                className="h-[220px]"
+                className="h-[280px]"
               />
 
               <ResponsiveStockChart

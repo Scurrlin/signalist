@@ -41,7 +41,6 @@ export const MINI_CHART_OPTIONS = (symbol: string) => ({
     symbol,
     'time-frame': '12M',
     'show-time-scale': true,
-    'chart-only': true, // The page around it shows the company and price
 });
 
 export const CANDLE_CHART_OPTIONS = (symbol: string) => ({
