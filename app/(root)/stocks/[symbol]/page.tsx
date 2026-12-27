@@ -34,6 +34,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
   const { symbol } = await params;
   const upperSymbol = symbol.toUpperCase();
   const profilePromise = getStockProfile(upperSymbol);
+  const listingPromise = getUsListing(upperSymbol);
   
   // Check if user is a guest
   const cookieStore = await cookies();
@@ -53,10 +54,11 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
 
   const profile = await profilePromise;
   const company = profile?.name || upperSymbol;
-  const profileExchange = getTradingViewExchange(profile?.exchange);
-  const listing = profileExchange ? undefined : await getUsListing(upperSymbol);
-  // US stocks missing from the exchange lists trade over the counter.
-  const exchange = profileExchange ?? (listing === null ? 'OTC' : listing?.exchange);
+  const listing = await listingPromise;
+  // The daily exchange lists come first, since a profile can still name the exchange a stock has left.
+  // US stocks missing from both trade over the counter.
+  const exchange =
+    listing?.exchange ?? getTradingViewExchange(profile?.exchange) ?? (listing === null ? 'OTC' : undefined);
   // Without an exchange, technical analysis says "Permission denied" for ETFs and over-the-counter stocks.
   const tradingViewSymbol = exchange ? `${exchange}:${upperSymbol}` : upperSymbol;
   const isFund = listing?.type === 'ETP';

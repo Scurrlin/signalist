@@ -11,6 +11,7 @@ const US_EXCHANGES = [
   ['ARCX', 'AMEX'],
   ['XASE', 'AMEX'],
   ['BATS', 'CBOE'],
+  ['TXSE', 'AMEX'], // Texas Stock Exchange, which TradingView files under AMEX
   ['OOTC', 'OTC'],
 ];
 
@@ -49,7 +50,7 @@ const loadUsListings = unstable_cache(
 
     return listings;
   },
-  ['us-listings'],
+  ['us-listings', ...US_EXCHANGES.flat()], // Reloads when the exchanges above change
   { revalidate: 86400 }
 );
 
