@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Newspaper } from 'lucide-react';
+import { Newspaper, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getNews } from '@/lib/actions/finnhub.actions';
 import TickerTag from './TickerTag';
@@ -12,6 +12,8 @@ interface WatchlistNewsProps {
   /** The stock whose news setting is being saved. */
   updatingSymbol: string | null;
   onToggle: (stock: StockWithData) => void;
+  /** Turns every stock's news back on. */
+  onReset: () => void;
 }
 
 const ARTICLE_LIMIT = 12;
@@ -24,7 +26,7 @@ const formatAge = (timestamp: number) => {
   return `${Math.floor(hours / 24)}d ago`;
 };
 
-export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle }: WatchlistNewsProps) {
+export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle, onReset }: WatchlistNewsProps) {
   const newsStocks = stocks.filter((stock) => stock.newsEnabled !== false);
   const symbolList = newsStocks.map((stock) => stock.symbol).join();
   const [news, setNews] = useState({ symbolList, articles: initialNews });
@@ -73,7 +75,20 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
   return (
     <section className="watchlist-news">
       <div className="watchlist-news-header">
-        <h2 className="mb-3 px-4 text-lg font-semibold md:text-xl">News</h2>
+        <div className="mb-3 flex items-center gap-2.5 px-4">
+          <h2 className="text-lg font-semibold md:text-xl">News</h2>
+          {newsStocks.length < stocks.length && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="watchlist-news-reset"
+              title="Show news for all stocks"
+              aria-label="Show news for all stocks"
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
           {stocks.map((stock) => (
             <button

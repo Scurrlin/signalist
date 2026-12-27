@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, type TransitionEvent, useRef, useState, useTransition } from 'react';
 import { ChevronRight, Plus, Trash2 } from 'lucide-react';
-import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
+import { addToWatchlist, removeFromWatchlist, resetWatchlistNews, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { showRemovedToast, toFailedResult } from '@/lib/watchlist-toasts';
@@ -172,6 +172,19 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     }
 
     setUpdatingNewsSymbol(null);
+  };
+
+  const handleNewsReset = async () => {
+    const offSymbols = stocks.filter((stock) => stock.newsEnabled === false).map((stock) => stock.symbol);
+
+    setStocks((prev) => prev.map((stock) => ({ ...stock, newsEnabled: true })));
+
+    const result = await resetWatchlistNews().catch(toFailedResult);
+
+    if (!result.success) {
+      offSymbols.forEach((symbol) => setNewsEnabled(symbol, false));
+      toast.error(result.error || 'Failed to reset news');
+    }
   };
 
   /** Puts a stock back where it was in the list, and shows it again. */
@@ -397,6 +410,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
           initialNews={news}
           updatingSymbol={updatingNewsSymbol}
           onToggle={(stock) => void handleNewsToggle(stock)}
+          onReset={() => void handleNewsReset()}
         />
       </div>
     </div>
