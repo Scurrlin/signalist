@@ -526,9 +526,9 @@
   .ticker-tag tv-ticker-tag:not(:defined) {
     @apply pl-1;
   }
-  /* Its taller tap area doesn't make its row taller */
+  /* Slightly taller than its row, for a bigger tap area */
   .watchlist-remove-btn {
-    @apply -my-1.5 h-9 cursor-pointer justify-self-end text-sm text-gray-500 transition-colors hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
+    @apply -my-0.5 h-9 cursor-pointer justify-self-end rounded-md border border-red-500/50 px-3 text-sm font-medium text-red-500 transition-colors hover:border-red-500 hover:bg-red-500/20 hover:text-gray-100 disabled:cursor-wait disabled:opacity-50;
   }
   /* The same green and red as TradingView's widgets */
   .watchlist-up {
@@ -668,24 +668,33 @@
   pointer-events: auto;
 }
 
-/* Colored icon circles with white symbols: blue for success and info, red for errors.
-   The symbol is cut out of the circle, so a white disc inside the circle (radius 8 of 10)
-   shows through it. */
-[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
-  color: var(--color-blue-600);
-  background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
+/* Solid toasts: blue for success and info, red for errors */
+[data-sonner-toast][data-type='success'],
+[data-sonner-toast][data-type='info'] {
+  --normal-bg: var(--color-blue-600);
+  --normal-border: var(--color-blue-600);
+  --normal-text: var(--color-gray-100);
 }
-[data-sonner-toaster] [data-sonner-toast][data-type='error'][data-styled='true'] [data-icon] svg {
-  color: var(--color-red-500);
+[data-sonner-toast][data-type='error'] {
+  --normal-bg: var(--color-red-500);
+  --normal-border: var(--color-red-500);
+  --normal-text: var(--color-gray-100);
 }
 
-/* White action button (Undo, Sign Up) */
+/* Black icon circles with white symbols. The symbol is cut out of the circle,
+   so a white disc inside the circle (radius 8 of 10) shows through it. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] svg {
+  color: var(--color-gray-900);
+  background: radial-gradient(circle closest-side, var(--color-gray-100) 72%, transparent 73%);
+}
+
+/* Black action button (Undo, Sign Up) with white text */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
   height: 28px;
   --toast-button-margin-start: 10px;
   padding: 0 10px;
-  background: var(--color-gray-100);
-  color: var(--color-gray-900);
+  background: var(--color-gray-900);
+  color: var(--color-gray-100);
 }
 
 /* Sonner spans toasts full width on phones; keep them centered and fitted.

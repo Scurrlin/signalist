@@ -298,7 +298,7 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                               <dd>{render(stock)}</dd>
                             </div>
                           ))}
-                          <div className="col-span-2 flex gap-2">
+                          <div className="col-span-2 flex items-center gap-2">
                             <dt className="text-[13px] text-gray-500">Next earnings</dt>
                             <dd>{stock.nextEarnings ? formatEarningsDate(stock.nextEarnings) : renderNumber(undefined, String)}</dd>
                           </div>
