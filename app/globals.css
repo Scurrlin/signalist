@@ -403,8 +403,13 @@
   .search-text {
     @apply cursor-pointer hover:text-blue-600;
   }
+  /* Sits in the part of the screen the keyboard leaves showing (see SearchCommand.tsx). */
   .search-dialog {
-    @apply !bg-gray-800 w-[calc(100%-2rem)] sm:w-[500px] lg:w-[800px] border-gray-600 !top-[15%] sm:!top-[20%] !translate-y-0 z-[100];
+    @apply !bg-gray-800 w-[calc(100%-2rem)] sm:w-[500px] lg:w-[800px] border-gray-600 !translate-y-0 z-[100];
+    --search-gap: calc(var(--visible-height, 100dvh) * 0.15);
+    @variant sm { --search-gap: calc(var(--visible-height, 100dvh) * 0.2); }
+    top: calc(var(--visible-top, 0px) + var(--search-gap)) !important;
+    transition-property: none; /* Otherwise it glides behind the keyboard */
   }
   .search-dialog-overlay {
     @apply bg-black/5 backdrop-blur-lg;
@@ -413,7 +418,9 @@
     @apply !bg-gray-800 border-b border-gray-600 relative;
   }
   .search-list {
-    @apply !bg-gray-800 max-h-[400px];
+    @apply !bg-gray-800;
+    /* Leaves room for the search field above and 16px below. */
+    max-height: clamp(100px, calc(var(--visible-height, 100dvh) - var(--search-gap) - 75px), 400px);
   }
   .search-list-indicator {
     @apply px-5 py-2

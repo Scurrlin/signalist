@@ -76,6 +76,28 @@ export default function SearchCommand({
     };
   }, [open, hasExternalSymbols]);
 
+  // An iPhone's keyboard covers the page without resizing it, and can slide it up. This keeps the dialog in the part still showing.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+
+    const updateVisibleArea = () => {
+      if (viewport.scale > 1.01) return; // Pinch zoom, not a keyboard
+      const { style } = document.documentElement;
+      style.setProperty('--visible-top', `${viewport.offsetTop}px`);
+      style.setProperty('--visible-height', `${viewport.height}px`);
+    };
+
+    updateVisibleArea();
+    viewport.addEventListener('resize', updateVisibleArea);
+    viewport.addEventListener('scroll', updateVisibleArea);
+
+    return () => {
+      viewport.removeEventListener('resize', updateVisibleArea);
+      viewport.removeEventListener('scroll', updateVisibleArea);
+    };
+  }, [open]);
+
   const performSearch = async () => {
     const trimmed = searchTerm.trim();
 

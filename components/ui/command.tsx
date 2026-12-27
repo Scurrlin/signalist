@@ -54,6 +54,12 @@ function CommandDialog({
         className={cn("overflow-hidden p-0", className)}
         overlayClassName={overlayClassName}
         showCloseButton={showCloseButton}
+        // On touch screens the keyboard waits for a tap on the field. Opening it from code makes iPhones slide the page up.
+        onOpenAutoFocus={(event) => {
+          if (!window.matchMedia("(pointer: coarse)").matches) return
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
+        }}
         // Toasts sit above the dialog, so using one shouldn't close it.
         onPointerDownOutside={(event) => {
           if ((event.target as Element).closest("[data-sonner-toaster]")) event.preventDefault()
