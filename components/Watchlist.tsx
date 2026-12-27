@@ -16,7 +16,7 @@ import WatchlistNews from './WatchlistNews';
 
 interface WatchlistProps {
   initialStocks: StockWithData[];
-  /** The S&P 500, shown above the stocks and charted first. */
+  /** The S&P 500, shown in place of stocks while the watchlist is empty. */
   marketFund: WatchlistQuote;
   news: MarketNewsArticle[];
   userId: string;
@@ -115,6 +115,9 @@ const TIME_FRAMES = [
 /** Shorter lists are filled to this many rows with popular stocks. */
 const MIN_ROWS = 5;
 
+/** An empty list offers more, to fill the space beside the chart. Smaller screens still show MIN_ROWS. */
+const EMPTY_SUGGESTIONS = 8;
+
 const isWideScreen = () => window.matchMedia('(min-width: 1024px)').matches;
 
 const scrollIntoView = (element: HTMLElement | null) => {
@@ -140,13 +143,11 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   }
 
   const isEmpty = stocks.length === 0;
-  // Someone who adds the fund to their own list has its full entry there instead.
-  const hasOwnMarketFund = stocks.some((stock) => stock.symbol === marketFund.symbol);
   const selectedStock: WatchlistQuote =
-    stocks.find((stock) => stock.symbol === selectedSymbol) ?? (hasOwnMarketFund ? stocks[0] : marketFund);
+    stocks.find((stock) => stock.symbol === selectedSymbol) ?? stocks[0] ?? marketFund;
   const suggestions = SUGGESTED_STOCKS
     .filter(({ symbol }) => !stocks.some((stock) => stock.symbol === symbol))
-    .slice(0, Math.max(0, MIN_ROWS - stocks.length));
+    .slice(0, isEmpty ? EMPTY_SUGGESTIONS : Math.max(0, MIN_ROWS - stocks.length));
 
   const handleSelect = (symbol: string) => {
     setSelectedSymbol(symbol);
@@ -263,8 +264,8 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
     <>
       <h3 className="px-2 pt-4 pb-1 text-[13px] text-gray-500">Popular</h3>
       <ul>
-        {suggestions.map((stock) => (
-          <li key={stock.symbol}>
+        {suggestions.map((stock, index) => (
+          <li key={stock.symbol} className={cn(index >= MIN_ROWS && 'max-lg:hidden')}>
             <button
               type="button"
               onClick={() => void handleAddSuggested(stock)}
@@ -298,10 +299,11 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
 
         {isEmpty && <p className="-mt-2 mb-5 text-gray-500">Add a stock to follow its price and news.</p>}
 
-        <div className={cn('watchlist-panel', !isEmpty && 'watchlist-panel-split')}>
-          {!isEmpty && (
-            <div className="watchlist-list scrollbar-hide-default">
-              {!hasOwnMarketFund && <div className="watchlist-market">{renderItem(marketFund)}</div>}
+        <div className="watchlist-panel">
+          <div className="watchlist-list scrollbar-hide-default">
+            {isEmpty ? (
+              <div className="watchlist-market">{renderItem(marketFund)}</div>
+            ) : (
               <ul className="watchlist-stocks">
                 {stocks.map((stock) => (
                   <li key={stock.symbol} className="watchlist-stock">
@@ -348,9 +350,9 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
                   </li>
                 ))}
               </ul>
-              {renderSuggestions()}
-            </div>
-          )}
+            )}
+            {renderSuggestions()}
+          </div>
 
           <div ref={chartRef} className="watchlist-details">
             <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">

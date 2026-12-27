@@ -468,11 +468,7 @@
   /* Beside the chart, the list fits four columns of stats and a scrollbar, and stats opening and closing in it
      would make Chrome's scroll anchoring move the whole page. */
   .watchlist-panel {
-    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:[overflow-anchor:none];
-  }
-  /* The list beside the chart. An empty watchlist has only the chart, at full width. */
-  .watchlist-panel-split {
-    @apply lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
+    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:grid-cols-[340px_minmax(0,1fr)] lg:[overflow-anchor:none] xl:grid-cols-[400px_minmax(0,1fr)];
   }
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
@@ -481,9 +477,9 @@
   .watchlist-item {
     @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-3 rounded p-2 text-left leading-6 transition-colors hover:bg-gray-700/60;
   }
-  /* The S&P 500, above the stocks */
+  /* The S&P 500, in an empty watchlist. It's always the one charted. */
   .watchlist-market {
-    @apply shrink-0 rounded transition-colors duration-200 has-aria-[current=true]:bg-gray-700;
+    @apply shrink-0 rounded bg-gray-700;
   }
   /* On a short list, the selected stock's stats spread out to fill the space left over. */
   .watchlist-stocks {
@@ -502,7 +498,7 @@
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
   }
   .watchlist-chart {
-    @apply mt-3 h-[220px] lg:h-[498px];
+    @apply mt-3 h-[220px] lg:h-[500px];
   }
   .watchlist-chart > div {
     @apply h-full;

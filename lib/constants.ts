@@ -64,7 +64,7 @@ export const FINANCIALS_OPTIONS = (symbol: string) => ({
     symbol,
 });
 
-// Tops every watchlist. The S&P 500 index itself isn't in Finnhub's free plan or TradingView's widgets, so this is the fund that tracks it.
+// Shown while a watchlist is empty. The S&P 500 index itself isn't in Finnhub's free plan or TradingView's widgets, so this is the fund that tracks it.
 export const MARKET_FUND = { symbol: 'SPY', company: 'S&P 500 ETF', tradingViewSymbol: 'AMEX:SPY' };
 
 // Offered on short watchlists
