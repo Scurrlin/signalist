@@ -1,7 +1,7 @@
 import Watchlist from "@/components/Watchlist";
 import { getServerSession } from "@/lib/better-auth/session";
 import { cookies } from "next/headers";
-import { getCurrentWatchlistWithData } from "@/lib/actions/watchlist.actions";
+import { getCurrentWatchlistWithData, getMarketFund } from "@/lib/actions/watchlist.actions";
 import { getNews } from "@/lib/actions/finnhub.actions";
 import { redirect } from "next/navigation";
 
@@ -20,6 +20,7 @@ export default async function WatchlistPage() {
   // Get watchlist data
   let watchlistStocks: StockWithData[] = [];
   let userId: string | undefined;
+  const marketFundPromise = getMarketFund();
 
   if (session?.user?.email) {
     userId = session.user.id;
@@ -30,15 +31,19 @@ export default async function WatchlistPage() {
     .filter((stock) => stock.newsEnabled !== false)
     .map((stock) => stock.symbol);
 
-  // If the stocks' own news can't load, show general market news.
-  const watchlistNews = newsSymbols.length > 0
-    ? await getNews(newsSymbols, 12).catch(() => getNews([], 12)).catch(() => [])
-    : [];
+  const loadNews = async () => {
+    if (watchlistStocks.length === 0) return getNews([], 6);
+    if (newsSymbols.length === 0) return [];
+    // If the stocks' own news can't load, show general market news.
+    return getNews(newsSymbols, 12).catch(() => getNews([], 12));
+  };
+  const watchlistNews = await loadNews().catch(() => []);
 
   return (
     <div className="w-full">
       <Watchlist
         initialStocks={watchlistStocks}
+        marketFund={await marketFundPromise}
         news={watchlistNews}
         userId={userId!}
       />

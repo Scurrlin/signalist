@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
 import { fetchJSON, searchStocksWithStatus } from './finnhub.actions';
 import { getServerSession } from '@/lib/better-auth/session';
+import { MARKET_FUND } from '@/lib/constants';
 import { getTradingViewSymbol, getUsListing, waitForListing } from '@/lib/us-listings';
 
 const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL;
@@ -154,6 +155,15 @@ export async function updateWatchlistNewsPreference(symbol: string, newsEnabled:
     console.error('updateWatchlistNewsPreference error:', err);
     return { success: false, error: 'Failed to update news preference' };
   }
+}
+
+/** The S&P 500 fund's price. Without one, it still has a name and a chart. */
+export async function getMarketFund(): Promise<WatchlistQuote> {
+  const url = `${FINNHUB_BASE_URL}/quote?symbol=${MARKET_FUND.symbol}&token=${process.env.FINNHUB_API_KEY}`;
+  const quote = await fetchJSON<QuoteData>(url, 60).catch(() => null);
+  const currentPrice = toPositiveNumber(quote?.c);
+
+  return { ...MARKET_FUND, currentPrice, changePercent: currentPrice && toNumber(quote?.dp) };
 }
 
 export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {

@@ -468,21 +468,26 @@
   /* Beside the chart, the list fits four columns of stats and a scrollbar, and stats opening and closing in it
      would make Chrome's scroll anchoring move the whole page. */
   .watchlist-panel {
-    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:[overflow-anchor:none] lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
+    @apply grid grid-cols-1 overflow-hidden rounded-xl border border-gray-600 bg-gray-800 text-gray-100 tabular-nums lg:[overflow-anchor:none];
+  }
+  /* The list beside the chart. An empty watchlist has only the chart, at full width. */
+  .watchlist-panel-split {
+    @apply lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)];
   }
   /* Beside the chart, the list is as tall as the chart's side and scrolls. Below that, it sits under the chart. */
   .watchlist-list {
     @apply order-1 p-2 lg:order-none lg:flex lg:h-0 lg:min-h-full lg:flex-col lg:overflow-y-auto lg:border-r lg:border-gray-700;
   }
-  .watchlist-empty {
-    @apply rounded-xl border border-gray-600 bg-gray-800 px-4 pt-10 pb-6 text-center text-gray-100;
-  }
   .watchlist-item {
     @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-3 rounded p-2 text-left leading-6 transition-colors hover:bg-gray-700/60;
   }
+  /* The S&P 500, above the stocks */
+  .watchlist-market {
+    @apply shrink-0 rounded transition-colors duration-200 has-aria-[current=true]:bg-gray-700;
+  }
   /* On a short list, the selected stock's stats spread out to fill the space left over. */
   .watchlist-stocks {
-    @apply flex shrink-0 grow flex-col;
+    @apply flex shrink-0 flex-col transition-[flex-grow] duration-200 has-aria-[current=true]:grow;
   }
   .watchlist-stock {
     @apply flex shrink-0 flex-col rounded transition-[flex-grow,background-color] duration-200 has-aria-[current=true]:grow has-aria-[current=true]:bg-gray-700;
@@ -568,7 +573,7 @@
   }
   /* On phones, scrolls sideways to the card's edges when the pills don't fit. Wraps on wider screens. */
   .watchlist-news-pills {
-    @apply flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
+    @apply mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
   }
   /* A gray button that turns blue while its stock's news is on */
   .watchlist-news-pill {

@@ -15,6 +15,7 @@ interface WatchlistNewsProps {
 }
 
 const ARTICLE_LIMIT = 12;
+const MARKET_ARTICLE_LIMIT = 6;
 
 const formatAge = (timestamp: number) => {
   const hours = Math.floor((Date.now() / 1000 - timestamp) / 3600);
@@ -24,25 +25,33 @@ const formatAge = (timestamp: number) => {
   return `${Math.floor(hours / 24)}d ago`;
 };
 
-/** The same for the same stocks, whatever their order. */
-const getSymbolKey = (stocks: StockWithData[]) => stocks.map((stock) => stock.symbol).sort().join();
+const getNewsStocks = (stocks: StockWithData[]) => stocks.filter((stock) => stock.newsEnabled !== false);
+
+/** Which news a watchlist gets: the same for the same stocks, whatever their order. */
+const getNewsKey = (stocks: StockWithData[]) =>
+  stocks.length === 0 ? 'market' : getNewsStocks(stocks).map((stock) => stock.symbol).sort().join();
+
+/** An empty watchlist gets general market news. */
+const loadNews = async (stocks: StockWithData[]) => {
+  if (stocks.length === 0) return getNews([], MARKET_ARTICLE_LIMIT);
+
+  const symbols = getNewsStocks(stocks).map((stock) => stock.symbol);
+  return symbols.length > 0 ? getNews(symbols, ARTICLE_LIMIT) : [];
+};
 
 export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onToggle }: WatchlistNewsProps) {
-  const newsStocks = stocks.filter((stock) => stock.newsEnabled !== false);
-  // The stories on screen and the stocks they were loaded for. Only the refresh button changes them.
-  const [news, setNews] = useState({ stocks: newsStocks, articles: initialNews });
+  // The stories on screen and the watchlist they were loaded for. Only the refresh button changes them.
+  const [news, setNews] = useState({ stocks, articles: initialNews });
   const [isLoading, setIsLoading] = useState(false);
 
-  const hasChanges = getSymbolKey(newsStocks) !== getSymbolKey(news.stocks);
+  const hasChanges = getNewsKey(stocks) !== getNewsKey(news.stocks);
+  const isAllOff = stocks.length > 0 && getNewsStocks(stocks).length === 0;
 
   const handleRefresh = async () => {
     setIsLoading(true);
 
     try {
-      const articles = newsStocks.length > 0
-        ? await getNews(newsStocks.map((stock) => stock.symbol), ARTICLE_LIMIT)
-        : [];
-      setNews({ stocks: newsStocks, articles });
+      setNews({ stocks, articles: await loadNews(stocks) });
     } catch {
       // The id keeps repeated failures to one toast.
       toast.error('Failed to load news', { id: 'watchlist-news' });
@@ -61,7 +70,7 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
   return (
     <section className="watchlist-news">
       <div className="watchlist-news-header">
-        <div className="mb-3 flex items-center gap-2.5 px-4">
+        <div className="flex items-center gap-2.5 px-4">
           <h2 className="text-lg font-semibold md:text-xl">News</h2>
           <button
             type="button"
@@ -75,20 +84,22 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
             <RefreshCw className="size-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
-          {stocks.map((stock) => (
-            <button
-              key={stock.symbol}
-              type="button"
-              onClick={() => onToggle(stock)}
-              disabled={isLoading || updatingSymbol === stock.symbol}
-              aria-pressed={stock.newsEnabled !== false}
-              className="watchlist-news-pill btn"
-            >
-              {stock.symbol}
-            </button>
-          ))}
-        </div>
+        {stocks.length > 0 && (
+          <div className="watchlist-news-pills" role="group" aria-label="Stocks shown in news">
+            {stocks.map((stock) => (
+              <button
+                key={stock.symbol}
+                type="button"
+                onClick={() => onToggle(stock)}
+                disabled={isLoading || updatingSymbol === stock.symbol}
+                aria-pressed={stock.newsEnabled !== false}
+                className="watchlist-news-pill btn"
+              >
+                {stock.symbol}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {articles.length > 0 ? (
@@ -125,11 +136,11 @@ export default function WatchlistNews({ stocks, initialNews, updatingSymbol, onT
         </div>
       ) : (
         <div className="watchlist-news-empty">
-          {newsStocks.length === 0
+          {isAllOff
             ? 'No News is Good News'
             : hasChanges
               ? 'Refresh to load news.'
-              : 'No watchlist news is available right now.'}
+              : 'No news is available right now.'}
         </div>
       )}
     </section>

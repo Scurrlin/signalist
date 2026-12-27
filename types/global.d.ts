@@ -135,6 +135,9 @@ declare global {
         newsEnabled?: boolean;
     };
 
+    /** What a watchlist row and the chart beside it show. */
+    type WatchlistQuote = Pick<StockWithData, 'symbol' | 'tradingViewSymbol' | 'company' | 'currentPrice' | 'changePercent'>;
+
     /** What Undo needs to put a removed stock back as it was. */
     type RemovedStock = Pick<StockWithData, 'symbol' | 'company' | 'addedAt' | 'newsEnabled'>;
 

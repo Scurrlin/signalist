@@ -16,6 +16,8 @@ import WatchlistNews from './WatchlistNews';
 
 interface WatchlistProps {
   initialStocks: StockWithData[];
+  /** The S&P 500, shown above the stocks and charted first. */
+  marketFund: WatchlistQuote;
   news: MarketNewsArticle[];
   userId: string;
 }
@@ -120,7 +122,7 @@ const scrollIntoView = (element: HTMLElement | null) => {
   element?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
 };
 
-const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
+const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) => {
   const [stocks, setStocks] = useState(initialStocks);
   const [removingSymbol, setRemovingSymbol] = useState<string | null>(null);
   const [updatingNewsSymbol, setUpdatingNewsSymbol] = useState<string | null>(null);
@@ -137,8 +139,11 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     setStocks(initialStocks);
   }
 
-  const selectedStock: StockWithData | undefined =
-    stocks.find((stock) => stock.symbol === selectedSymbol) ?? stocks[0];
+  const isEmpty = stocks.length === 0;
+  // Someone who adds the fund to their own list has its full entry there instead.
+  const hasOwnMarketFund = stocks.some((stock) => stock.symbol === marketFund.symbol);
+  const selectedStock: WatchlistQuote =
+    stocks.find((stock) => stock.symbol === selectedSymbol) ?? (hasOwnMarketFund ? stocks[0] : marketFund);
   const suggestions = SUGGESTED_STOCKS
     .filter(({ symbol }) => !stocks.some((stock) => stock.symbol === symbol))
     .slice(0, Math.max(0, MIN_ROWS - stocks.length));
@@ -236,6 +241,24 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     setAddingSymbol(null);
   };
 
+  const renderItem = (stock: WatchlistQuote) => (
+    <button
+      type="button"
+      onClick={() => handleSelect(stock.symbol)}
+      aria-current={stock.symbol === selectedStock.symbol}
+      className="watchlist-item"
+    >
+      <span className="min-w-0">
+        <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} />
+        <span className="watchlist-item-company">{stock.company}</span>
+      </span>
+      <span className="text-right">
+        <span className="block font-medium">{renderNumber(stock.currentPrice, formatPrice)}</span>
+        <span className="block text-[13px] leading-5">{renderPercent(stock.changePercent, 2)}</span>
+      </span>
+    </button>
+  );
+
   const renderSuggestions = () => suggestions.length > 0 && (
     <>
       <h3 className="px-2 pt-4 pb-1 text-[13px] text-gray-500">Popular</h3>
@@ -273,27 +296,16 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
           />
         </div>
 
-        {selectedStock ? (
-          <div className="watchlist-panel">
+        {isEmpty && <p className="-mt-2 mb-5 text-gray-500">Add a stock to follow its price and news.</p>}
+
+        <div className={cn('watchlist-panel', !isEmpty && 'watchlist-panel-split')}>
+          {!isEmpty && (
             <div className="watchlist-list scrollbar-hide-default">
+              {!hasOwnMarketFund && <div className="watchlist-market">{renderItem(marketFund)}</div>}
               <ul className="watchlist-stocks">
                 {stocks.map((stock) => (
                   <li key={stock.symbol} className="watchlist-stock">
-                    <button
-                      type="button"
-                      onClick={() => handleSelect(stock.symbol)}
-                      aria-current={stock.symbol === selectedStock.symbol}
-                      className="watchlist-item"
-                    >
-                      <span className="min-w-0">
-                        <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} />
-                        <span className="watchlist-item-company">{stock.company}</span>
-                      </span>
-                      <span className="text-right">
-                        <span className="block font-medium">{renderNumber(stock.currentPrice, formatPrice)}</span>
-                        <span className="block text-[13px] leading-5">{renderPercent(stock.changePercent, 2)}</span>
-                      </span>
-                    </button>
+                    {renderItem(stock)}
                     {/* Always here, so one stock's stats can close as the next one's open. */}
                     <div
                       className="watchlist-stats"
@@ -338,67 +350,58 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
               </ul>
               {renderSuggestions()}
             </div>
+          )}
 
-            <div ref={chartRef} className="watchlist-details">
-              <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">
-                <h2 className="min-w-0">
-                  <Link
-                    href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
-                    className="watchlist-company"
-                    title={selectedStock.company}
-                  >
-                    <span className="truncate">{selectedStock.company}</span>
-                    <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  </Link>
-                </h2>
-                <p>{renderNumber(selectedStock.currentPrice, formatPrice)}</p>
-              </div>
+          <div ref={chartRef} className="watchlist-details">
+            <div className="flex items-center justify-between gap-4 text-lg font-semibold md:text-xl">
+              <h2 className="min-w-0">
+                <Link
+                  href={`/stocks/${encodeURIComponent(selectedStock.symbol)}`}
+                  className="watchlist-company"
+                  title={selectedStock.company}
+                >
+                  <span className="truncate">{selectedStock.company}</span>
+                  <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                </Link>
+              </h2>
+              <p>{renderNumber(selectedStock.currentPrice, formatPrice)}</p>
+            </div>
 
-              <div className="watchlist-chart">
-                <TradingViewWidget
-                  widget="tv-mini-chart"
-                  options={{
-                    ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
-                    'time-frame': timeFrame,
-                    'chart-only': true, // The company and price are above it
-                  }}
-                  className="market-overview-widget h-full"
-                />
-              </div>
+            <div className="watchlist-chart">
+              <TradingViewWidget
+                widget="tv-mini-chart"
+                options={{
+                  ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
+                  'time-frame': timeFrame,
+                  'chart-only': true, // The company and price are above it
+                }}
+                className="market-overview-widget h-full"
+              />
+            </div>
 
-              <div className="watchlist-time-frames" role="group" aria-label="Chart time range">
-                {TIME_FRAMES.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setTimeFrame(value)}
-                    aria-pressed={value === timeFrame}
-                    className="watchlist-time-frame"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+            <div className="watchlist-time-frames" role="group" aria-label="Chart time range">
+              {TIME_FRAMES.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setTimeFrame(value)}
+                  aria-pressed={value === timeFrame}
+                  className="watchlist-time-frame"
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
-        ) : (
-          <div className="watchlist-empty">
-            <h2 className="text-xl font-semibold text-gray-100">Your watchlist is empty</h2>
-            <p className="mt-1 text-gray-500">Add a stock to follow its price and news.</p>
-            <div className="mx-auto mt-4 max-w-sm text-left">{renderSuggestions()}</div>
-          </div>
-        )}
+        </div>
       </section>
 
-      {/* Stays mounted while the list is empty, so the first stock added counts as a change to refresh. */}
-      <div hidden={stocks.length === 0}>
-        <WatchlistNews
-          stocks={stocks}
-          initialNews={news}
-          updatingSymbol={updatingNewsSymbol}
-          onToggle={(stock) => void handleNewsToggle(stock)}
-        />
-      </div>
+      <WatchlistNews
+        stocks={stocks}
+        initialNews={news}
+        updatingSymbol={updatingNewsSymbol}
+        onToggle={(stock) => void handleNewsToggle(stock)}
+      />
     </div>
   );
 };
