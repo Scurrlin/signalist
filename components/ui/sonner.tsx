@@ -16,7 +16,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       style={
         {
           fontFamily: "inherit",
-          "--normal-bg": "var(--color-gray-800)",
+          "--normal-bg": "var(--color-gray-700)",
           "--normal-text": "var(--color-gray-100)",
           "--normal-border": "var(--color-gray-600)",
         } as React.CSSProperties

@@ -82,7 +82,6 @@ declare global {
     type QuoteData = {
         c?: number;
         dp?: number;
-        t?: number;
     };
 
     type ProfileData = {
@@ -103,11 +102,6 @@ declare global {
         addedAt: Date;
         currentPrice?: number;
         changePercent?: number;
-        /** When the price was last updated, in seconds. */
-        priceTime?: number;
-        fiveDayReturn?: number;
-        yearToDateReturn?: number;
-        oneYearReturn?: number;
         yearLow?: number;
         yearHigh?: number;
         /** In millions. */

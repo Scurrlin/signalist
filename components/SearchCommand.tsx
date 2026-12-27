@@ -161,7 +161,7 @@ export default function SearchCommand({
 
     if (result.success || (!wasAdded && result.error === 'Stock already in watchlist')) {
       onWatchlistToggle?.(stock, !wasAdded);
-      toast.success(wasAdded ? 'Removed from watchlist' : 'Added to watchlist');
+      toast.success(`${wasAdded ? 'Removed' : 'Added'} ${symbol}`);
       if (!wasAdded && pathname?.startsWith('/watchlist')) {
         router.refresh();
       }

@@ -34,7 +34,7 @@ export default function StockDetailsClient({
         : await removeFromWatchlist(sym);
 
       if (result.success) {
-        toast.success(isAdded ? 'Added to watchlist' : 'Removed from watchlist');
+        toast.success(`${isAdded ? 'Added' : 'Removed'} ${sym}`);
       } else {
         // Revert on error
         setInWatchlist(!isAdded);

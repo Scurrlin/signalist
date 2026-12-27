@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
-import { ArrowDown, ArrowUp, Newspaper } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import SearchCommand from './SearchCommand';
-import StockLogo from './StockLogo';
 import WatchlistNews from './WatchlistNews';
 
 interface WatchlistProps {
@@ -61,13 +60,13 @@ type Column = {
   label: string;
   /** Hides the column on screens too narrow for it. */
   className?: string;
-  getValue: (stock: StockWithData) => number | undefined;
+  getValue: (stock: StockWithData) => string | number | undefined;
   render: (stock: StockWithData) => ReactNode;
 };
 
-const TODAY: Column = {
-  key: 'today',
-  label: 'Today',
+const CHANGE: Column = {
+  key: 'change',
+  label: 'Change',
   className: 'hidden md:table-cell',
   getValue: (stock) => stock.changePercent,
   render: (stock) => renderPercent(stock.changePercent),
@@ -86,28 +85,28 @@ const PRICE: Column = {
 };
 
 const COLUMNS: Column[] = [
+  {
+    key: 'symbol',
+    label: 'Symbol',
+    className: 'watchlist-symbol',
+    getValue: (stock) => stock.symbol,
+    render: (stock) => stock.symbol,
+  },
   PRICE,
-  TODAY,
+  CHANGE,
   {
-    key: 'fiveDay',
-    label: '5D',
-    className: 'hidden lg:table-cell',
-    getValue: (stock) => stock.fiveDayReturn,
-    render: (stock) => renderPercent(stock.fiveDayReturn),
-  },
-  {
-    key: 'yearToDate',
-    label: 'YTD',
-    className: 'hidden lg:table-cell',
-    getValue: (stock) => stock.yearToDateReturn,
-    render: (stock) => renderPercent(stock.yearToDateReturn),
-  },
-  {
-    key: 'oneYear',
-    label: '1Y',
+    key: 'marketCap',
+    label: 'Market Cap',
     className: 'hidden md:table-cell',
-    getValue: (stock) => stock.oneYearReturn,
-    render: (stock) => renderPercent(stock.oneYearReturn),
+    getValue: (stock) => stock.marketCap,
+    render: (stock) => renderNumber(stock.marketCap, formatMarketCap),
+  },
+  {
+    key: 'peRatio',
+    label: 'P/E Ratio',
+    className: 'hidden md:table-cell',
+    getValue: (stock) => stock.peRatio,
+    render: (stock) => renderNumber(stock.peRatio, (value) => value.toFixed(1)),
   },
   {
     key: 'range',
@@ -115,20 +114,6 @@ const COLUMNS: Column[] = [
     className: 'hidden lg:table-cell',
     getValue: getRangePosition,
     render: renderRange,
-  },
-  {
-    key: 'marketCap',
-    label: 'Market cap',
-    className: 'hidden xl:table-cell',
-    getValue: (stock) => stock.marketCap,
-    render: (stock) => renderNumber(stock.marketCap, formatMarketCap),
-  },
-  {
-    key: 'peRatio',
-    label: 'P/E',
-    className: 'hidden xl:table-cell',
-    getValue: (stock) => stock.peRatio,
-    render: (stock) => renderNumber(stock.peRatio, (value) => value.toFixed(1)),
   },
 ];
 
@@ -138,34 +123,21 @@ type SortState = { key: string; direction: 'asc' | 'desc' };
 
 const sortStocks = (stocks: StockWithData[], { key, direction }: SortState) => {
   const multiplier = direction === 'asc' ? 1 : -1;
-  const getValue = COLUMNS.find((column) => column.key === key)?.getValue;
+  const column = COLUMNS.find((item) => item.key === key);
+  const getValue = (stock: StockWithData) => (column ? column.getValue(stock) : stock.company);
 
   return [...stocks].sort((a, b) => {
-    if (!getValue) return a.company.localeCompare(b.company) * multiplier;
-
     const aValue = getValue(a);
     const bValue = getValue(b);
     // Stocks without a value go last in both directions.
     if (aValue === undefined || bValue === undefined) {
       return Number(aValue === undefined) - Number(bValue === undefined);
     }
+    if (typeof aValue === 'string' || typeof bValue === 'string') {
+      return String(aValue).localeCompare(String(bValue)) * multiplier;
+    }
     return (aValue - bValue) * multiplier;
   });
-};
-
-/** "5 stocks · 4 up, 1 down · Prices from Dec 24" */
-const getSummary = (stocks: StockWithData[]) => {
-  const up = stocks.filter((stock) => (stock.changePercent ?? 0) > 0).length;
-  const down = stocks.filter((stock) => (stock.changePercent ?? 0) < 0).length;
-  const priceTime = Math.max(0, ...stocks.map((stock) => stock.priceTime ?? 0));
-  const parts = [`${stocks.length} ${stocks.length === 1 ? 'stock' : 'stocks'}`, `${up} up, ${down} down`];
-
-  if (priceTime) {
-    const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-    parts.push(`Prices from ${date.format(new Date(priceTime * 1000))}`);
-  }
-
-  return parts.join(' · ');
 };
 
 const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
@@ -185,8 +157,8 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
   const handleSort = (key: string) => {
     setSortState((prev) => {
       if (prev?.key === key) return { key, direction: prev.direction === 'desc' ? 'asc' : 'desc' };
-      // Names start at A, numbers at the highest.
-      return { key, direction: key === COMPANY_KEY ? 'asc' : 'desc' };
+      // Names and symbols start at A, numbers at the highest.
+      return { key, direction: key === COMPANY_KEY || key === 'symbol' ? 'asc' : 'desc' };
     });
   };
 
@@ -304,22 +276,23 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
     <div className="flex w-full flex-col gap-10">
       <section>
         <div className="watchlist-header">
-          <div>
-            <h1 className="watchlist-title">Watchlist</h1>
-            <p className="mt-1 text-sm text-gray-500">{getSummary(stocks)}</p>
-          </div>
+          <h1 className="watchlist-title">Watchlist</h1>
           <div className="flex shrink-0 items-center gap-2">
-            {sortState && (
-              <button type="button" onClick={() => setSortState(null)} className="watchlist-reset-btn">
-                Reset
-              </button>
-            )}
             <SearchCommand
               label="Add Stock"
               userId={userId}
               watchlistSymbols={stocks.map((stock) => stock.symbol)}
               onWatchlistToggle={handleSearchWatchlistToggle}
             />
+            <button
+              type="button"
+              onClick={() => setSortState(null)}
+              disabled={!sortState}
+              className="search-btn watchlist-reset-btn"
+              title="Reset order"
+            >
+              Reset
+            </button>
           </div>
         </div>
 
@@ -331,60 +304,56 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
                 {COLUMNS.map((column) => (
                   <th key={column.key} className={column.className} aria-sort={getAriaSort(column.key)}>
                     {renderSortButton(column.key, column.label)}
-                    {/* On phones, today's change sits under the price, so its sort button joins the price's. */}
+                    {/* On phones, the change sits under the price, so its sort button joins the price's. */}
                     {column === PRICE && (
-                      <span className="ml-2 md:hidden">{renderSortButton(TODAY.key, TODAY.label)}</span>
+                      <span className="ml-2 md:hidden">{renderSortButton(CHANGE.key, CHANGE.label)}</span>
                     )}
                   </th>
                 ))}
+                <th className="watchlist-news-cell">News</th>
                 <th>
-                  <span className="sr-only">News and remove</span>
+                  <span className="sr-only">Remove</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {sortedStocks.map((stock) => {
-                const { symbol, company, logo } = stock;
-                const isNewsOn = stock.newsEnabled !== false;
+                const { symbol, company } = stock;
 
                 return (
                   <tr key={symbol}>
                     <td>
                       <Link href={`/stocks/${encodeURIComponent(symbol)}`} className="watchlist-company">
-                        <StockLogo symbol={symbol} logo={logo} size={32} />
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium" title={company}>{company}</span>
-                          <span className="block text-[13px] text-gray-500">{symbol}</span>
-                        </span>
+                        <span className="block truncate font-medium" title={company}>{company}</span>
+                        <span className="mt-0.5 block text-[13px] text-gray-500 md:hidden">{symbol}</span>
                       </Link>
                     </td>
                     {COLUMNS.map((column) => (
                       <td key={column.key} className={column.className}>{column.render(stock)}</td>
                     ))}
-                    <td>
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => void handleNewsToggle(stock)}
+                    <td className="watchlist-news-cell">
+                      <label className="inline-flex cursor-pointer p-2.5">
+                        <input
+                          type="checkbox"
+                          checked={stock.newsEnabled !== false}
+                          onChange={() => void handleNewsToggle(stock)}
                           disabled={updatingNewsSymbol === symbol}
-                          aria-pressed={isNewsOn}
-                          className={cn('watchlist-icon-btn', isNewsOn && 'watchlist-icon-btn-active')}
-                          title={isNewsOn ? 'Hide from news' : 'Show in news'}
+                          className="watchlist-news-checkbox"
                           aria-label={`Show ${symbol} in news`}
-                        >
-                          <Newspaper className="h-[18px] w-[18px]" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleRemove(stock)}
-                          disabled={removingSymbol === symbol}
-                          className="watchlist-icon-btn watchlist-icon-btn-active"
-                          title="Remove from watchlist"
-                          aria-label={`Remove ${symbol} from watchlist`}
-                        >
-                          <span className="watchlist-star" aria-hidden="true" />
-                        </button>
-                      </div>
+                        />
+                      </label>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => void handleRemove(stock)}
+                        disabled={removingSymbol === symbol}
+                        className="watchlist-remove-btn"
+                        title="Remove from watchlist"
+                        aria-label={`Remove ${symbol} from watchlist`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     </td>
                   </tr>
                 );
@@ -394,7 +363,10 @@ const Watchlist = ({ initialStocks, news, userId }: WatchlistProps) => {
         </div>
       </section>
 
-      <WatchlistNews stocks={stocks.filter((stock) => stock.newsEnabled !== false)} initialNews={news} />
+      <WatchlistNews
+        symbols={stocks.filter((stock) => stock.newsEnabled !== false).map((stock) => stock.symbol)}
+        initialNews={news}
+      />
     </div>
   );
 };
