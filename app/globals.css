@@ -152,6 +152,11 @@
   html {
     @apply bg-gray-900;
   }
+  /* Next.js only scrolls a new page to the top if the page's start is out of view. This is where pages start (the header,
+     then 40px of padding), so any scroll at all counts. Not on sign-in and sign-up, which have no header. */
+  html:has(.header) {
+    scroll-padding-top: calc(70px + 2.5rem);
+  }
   body {
     @apply bg-gray-900 text-foreground;
   }
@@ -474,7 +479,14 @@
   }
   /* Fills the page's 40px top padding, under the sticky header, so nothing moves when the first stock is added. */
   .watchlist-prompt {
-    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center text-sm text-gray-100;
+    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center gap-2 text-sm text-gray-100 max-[374px]:text-[13px];
+  }
+  /* A star on each side, in the text's color */
+  .watchlist-prompt::before,
+  .watchlist-prompt::after {
+    @apply size-3.5 shrink-0 bg-current content-[''];
+    mask: url('/assets/icons/star.svg') center / contain no-repeat;
+    -webkit-mask: url('/assets/icons/star.svg') center / contain no-repeat;
   }
   /* Beside the chart, the list fits four columns of stats and a scrollbar, and stats opening and closing in it
      would make Chrome's scroll anchoring move the whole page. */
@@ -502,8 +514,9 @@
   .watchlist-item-company {
     @apply block truncate text-[13px] leading-5 text-gray-500;
   }
+  /* Scrolled to on smaller screens, it stops right under the header (see scroll-padding-top above). */
   .watchlist-details {
-    @apply min-w-0 scroll-mt-[70px] p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-3;
+    @apply min-w-0 -scroll-mt-10 p-4 pb-2 lg:px-6 lg:pt-4 lg:pb-3;
   }
   .watchlist-company {
     @apply flex items-center gap-1 transition-colors hover:text-blue-600;
