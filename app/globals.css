@@ -467,10 +467,14 @@
     -webkit-mask: url('/assets/icons/star.svg') center / contain no-repeat;
   }
   .watchlist-header {
-    @apply mb-5 flex items-center justify-between gap-4;
+    @apply relative mb-5 flex items-center justify-between gap-4;
   }
   .watchlist-title {
     @apply text-2xl font-semibold text-gray-100 max-[374px]:text-xl;
+  }
+  /* Fills the page's 40px top padding, under the sticky header, so nothing moves when the first stock is added. */
+  .watchlist-prompt {
+    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center text-sm text-gray-100;
   }
   /* Beside the chart, the list fits four columns of stats and a scrollbar, and stats opening and closing in it
      would make Chrome's scroll anchoring move the whole page. */

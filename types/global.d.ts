@@ -150,7 +150,6 @@ declare global {
     type MarketNewsArticle = {
         id: number;
         headline: string;
-        summary: string;
         source: string;
         url: string;
         datetime: number;
@@ -162,7 +161,6 @@ declare global {
     type RawNewsArticle = {
         id: number;
         headline?: string;
-        summary?: string;
         source?: string;
         url?: string;
         datetime?: number;

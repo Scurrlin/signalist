@@ -261,36 +261,36 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   );
 
   const renderSuggestions = () => suggestions.length > 0 && (
-    <>
-      {isEmpty && (
-        <h3 className="px-2 pt-4 pb-2 leading-6 text-gray-100 max-[374px]:text-[15px]">Add a stock to follow its price and news</h3>
-      )}
-      <ul aria-label="Suggested stocks">
-        {suggestions.map((stock, index) => (
-          <li key={stock.symbol} className={cn(index >= MIN_ROWS && 'max-lg:hidden')}>
-            <button
-              type="button"
-              onClick={() => void handleAddSuggested(stock)}
-              disabled={addingSymbol !== null || isRefreshing}
-              className="watchlist-item items-center text-gray-500 hover:text-gray-100"
-              aria-label={`Add ${stock.name} to watchlist`}
-            >
-              <span className="min-w-0">
-                <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} />
-                <span className="watchlist-item-company">{stock.name}</span>
-              </span>
-              <Plus className="-mr-1 h-5 w-5" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul
+      aria-label="Suggested stocks"
+      // In an empty watchlist, the rows spread out to the bottom of the chart.
+      className={cn(isEmpty && 'lg:flex lg:grow lg:flex-col lg:justify-evenly')}
+    >
+      {suggestions.map((stock, index) => (
+        <li key={stock.symbol} className={cn(index >= MIN_ROWS && 'max-lg:hidden')}>
+          <button
+            type="button"
+            onClick={() => void handleAddSuggested(stock)}
+            disabled={addingSymbol !== null || isRefreshing}
+            className="watchlist-item items-center text-gray-500 hover:text-gray-100"
+            aria-label={`Add ${stock.name} to watchlist`}
+          >
+            <span className="min-w-0">
+              <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} />
+              <span className="watchlist-item-company">{stock.name}</span>
+            </span>
+            <Plus className="-mr-1 h-5 w-5" aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 
   return (
     <div className="flex w-full flex-col gap-10">
       <section>
         <div className="watchlist-header">
+          {isEmpty && <p className="watchlist-prompt">Add a stock to follow its price and news</p>}
           <h1 className="watchlist-title">Watchlist</h1>
           <SearchCommand
             userId={userId}

@@ -28,7 +28,7 @@ const getSafeHttpUrl = (url?: string) => {
   }
 };
 
-// Decode the HTML entities Finnhub emits in headline/summary text so they
+// Decode the HTML entities Finnhub emits in headlines so they
 // render as readable characters when interpolated into JSX (which never
 // decodes entities itself). Covers numeric (&#39;), hex (&#x27;), and the
 // handful of named entities seen in practice.
@@ -58,18 +58,9 @@ const decodeHtmlEntities = (input: string): string =>
     return NAMED_HTML_ENTITIES[entity.toLowerCase()] ?? match;
   });
 
-// Articles whose source is Finnhub itself tend to be auto-generated press
-// releases / earnings-call transcripts that are near-duplicates of articles
-// from real outlets (Benzinga, Yahoo, SeekingAlpha, etc.), so drop them all
-// at the validation step. Case-insensitive and trimmed to be robust to any
-// formatting quirks in the upstream feed.
-const BLOCKED_SOURCES = new Set(['finnhub']);
-
-// Check for required article fields and filter out low-substance sources.
+// Check for the article fields the news feed needs.
 export const validateArticle = (article: RawNewsArticle) =>
     !!article.headline
-    && !BLOCKED_SOURCES.has((article.source ?? '').trim().toLowerCase())
-    && !!article.summary
     && !!getSafeHttpUrl(article.url)
     && !!article.datetime;
 
@@ -80,17 +71,10 @@ export const formatArticle = (
     index: number = 0
 ) => {
   const headline = decodeHtmlEntities(article.headline!.trim());
-  const decodedSummary = decodeHtmlEntities(article.summary!.trim());
-  const summaryLimit = isCompanyNews ? 200 : 150;
-  const summary =
-      decodedSummary.length > summaryLimit
-          ? decodedSummary.substring(0, summaryLimit).trimEnd() + '...'
-          : decodedSummary;
 
   return {
     id: isCompanyNews ? Date.now() + Math.random() : article.id + index,
     headline,
-    summary,
     source: article.source || (isCompanyNews ? 'Company News' : 'Market News'),
     url: getSafeHttpUrl(article.url)!,
     datetime: article.datetime!,
