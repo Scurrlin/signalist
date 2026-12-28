@@ -479,7 +479,7 @@
   }
   /* Fills the page's 40px top padding, under the sticky header, so nothing moves when the first stock is added. */
   .watchlist-prompt {
-    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center gap-2 text-sm text-gray-100 max-[374px]:text-[13px];
+    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center gap-2 text-sm font-semibold text-gray-100 max-[374px]:gap-1 max-[374px]:text-[13px];
   }
   /* A star on each side, in the text's color */
   .watchlist-prompt::before,
