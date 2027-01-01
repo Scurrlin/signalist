@@ -97,6 +97,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
   if (!ctx) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0, height = 0, frame = 0, last = 0, clock = 0;
+  let compact = false;
   let visible = false, paused = false;
   let palette = themes.QQQ;
   const hues = [...palette];
@@ -110,7 +111,6 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
 
   function draw(time: number) {
     if (!width || !height || !visible || document.hidden) return;
-    const compact = height < 400;
     const still = motion.matches || paused;
     if (!still) frame = requestAnimationFrame(draw);
     if (!still && time - last < (compact ? 31 : 15)) return;
@@ -125,10 +125,10 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     }
     hues.forEach((hue, i) => { hues[i] = still ? palette[i] : hue + (palette[i] - hue) * follow; });
 
-    // Leave room for the arcs around the rim and for the quote and fund controls.
-    const cx = width * (compact ? 0.72 : 0.5);
-    const cy = compact ? height * 0.5 - 9 : height * 0.58;
-    const r = compact ? Math.min(width * 0.19, height * 0.5 - 57) : Math.min(width * 0.37, height * 0.345 - 65);
+    // On mobile the canvas is centered between the quote and the fund buttons.
+    const cx = width * 0.5;
+    const cy = height * (compact ? 0.5 : 0.58);
+    const r = Math.min(width * 0.37, compact ? height * 0.3 : height * 0.345 - 65);
     const pitch = 0.32;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const up = Math.sin(pitch), front = Math.cos(pitch);
@@ -292,7 +292,8 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const spacing = height < 400 ? 2 : 1;
+    compact = window.matchMedia('(width < 48rem)').matches;
+    const spacing = compact ? 2 : 1;
     if (step !== spacing) {
       step = spacing;
       dots = continents(step);

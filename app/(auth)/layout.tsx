@@ -12,17 +12,17 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
 
     return (
         <main className="auth-layout">
-            <section className="auth-hero" aria-label="Market today">
-                <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42}
-                    alt="TradingView" className="auth-tv-logo" />
-                <MarketPreview funds={getMarketFunds()} />
-            </section>
-
             <section className="auth-form-section scrollbar-hide-default">
                 <div className="auth-form-panel">
                     <BrandLogo className="auth-logo" />
                     {children}
                 </div>
+            </section>
+
+            <section className="auth-hero" aria-label="Market today">
+                <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42}
+                    alt="TradingView" className="auth-tv-logo" />
+                <MarketPreview funds={getMarketFunds()} />
             </section>
         </main>
     )
