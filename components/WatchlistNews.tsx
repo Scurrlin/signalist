@@ -2,7 +2,7 @@
 
 import { use, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight, Newspaper, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { getNews } from '@/lib/actions/finnhub.actions';
 import TickerTag from './TickerTag';
@@ -43,24 +43,29 @@ const loadNews = async (stocks: StockWithData[]) => {
 
 type Story = MarketNewsArticle & { stock?: StockWithData };
 
-function NewsStory({ article, lead = false }: { article: Story; lead?: boolean }) {
-  const { stock, image, headline, summary, source, datetime, url } = article;
+function LeadPhoto({ image }: { image?: string }) {
   const [failed, setFailed] = useState(false);
 
   return (
+    <div className="news-photo">
+      <Image
+        src={image && !failed ? image : '/assets/images/market-globe.jpg'}
+        alt=""
+        fill
+        unoptimized
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function NewsStory({ article, lead = false }: { article: Story; lead?: boolean }) {
+  const { stock, image, headline, summary, source, datetime, url } = article;
+
+  return (
     <a href={url} target="_blank" rel="noopener noreferrer" className={lead ? 'news-item news-lead' : 'news-item'}>
-      {image && !failed ? (
-        <div className="news-photo">
-          <Image src={image} alt="" fill unoptimized referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-        </div>
-      ) : lead && (
-        <div className="news-photo news-placeholder" aria-hidden="true">
-          <div className="flex items-center gap-4">
-            <Newspaper className="size-10" strokeWidth={1.25} />
-            <span className="text-3xl font-semibold tracking-tight">{stock?.symbol ?? 'Markets'}</span>
-          </div>
-        </div>
-      )}
+      {lead && <LeadPhoto key={image} image={image} />}
       <div className="min-w-0 grow">
         <div className="news-meta">
           {stock && <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} size="small" />}
@@ -72,7 +77,7 @@ function NewsStory({ article, lead = false }: { article: Story; lead?: boolean }
           <ArrowUpRight className="ml-auto size-4 shrink-0" aria-hidden="true" />
         </div>
         <h3 className="news-title">{headline}</h3>
-        {summary && <p className="news-summary">{summary}</p>}
+        {lead && summary && <p className="news-summary">{summary}</p>}
       </div>
     </a>
   );
@@ -101,11 +106,8 @@ export default function WatchlistNews({ stocks, initialStocks, initialNews, upda
 
   // A stock removed from the watchlist keeps its stories until the next refresh.
   // General market news, which fills out a short list, isn't tied to a stock.
-  // Only show the first copy of a repeated thumbnail.
-  const photos = news.articles.map(article => article.image);
-  const articles = news.articles.map((article, index) => ({
+  const articles = news.articles.map(article => ({
     ...article,
-    image: photos.indexOf(article.image) === index ? article.image : undefined,
     stock: [...stocks, ...news.stocks].find((stock) => stock.symbol === article.related),
   }));
 
@@ -151,19 +153,8 @@ export default function WatchlistNews({ stocks, initialStocks, initialNews, upda
 
       {lead ? (
         <div className="watchlist-news-stories">
-          <div className="news-feature">
-            <NewsStory article={lead} key={lead.url} lead />
-            {rest.length > 0 && (
-              <div className="news-briefs">
-                {rest.slice(0, 3).map(article => <NewsStory key={article.url} article={article} />)}
-              </div>
-            )}
-          </div>
-          {rest.length > 3 && (
-            <div className="news-more">
-              {rest.slice(3).map(article => <NewsStory key={article.url} article={article} />)}
-            </div>
-          )}
+          <NewsStory article={lead} key={lead.url} lead />
+          {rest.map(article => <NewsStory key={article.url} article={article} />)}
         </div>
       ) : (
         <div className="watchlist-news-empty">

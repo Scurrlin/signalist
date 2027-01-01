@@ -12,6 +12,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
     getStockDetails(symbol), getServerSession(), getCurrentWatchlistSymbols(),
   ]);
   const { company, tradingViewSymbol, isUnavailable, isFund } = details;
+  const isSaved = saved.includes(symbol);
 
   return (
     <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
@@ -19,8 +20,9 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
             <h1 className="min-w-0 text-xl font-semibold tracking-tight text-gray-100 md:text-2xl">{company}</h1>
-            {session?.user?.id && (!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={company}
-              saved={saved.includes(symbol)} />}
+            {(!isUnavailable || isSaved) && (
+              <WatchlistButton symbol={symbol} company={company} saved={isSaved} guest={!session?.user?.id} />
+            )}
           </div>
 
           {isUnavailable ? (

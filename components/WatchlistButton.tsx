@@ -12,9 +12,10 @@ type Props = {
   symbol: string;
   company: string;
   saved: boolean;
+  guest: boolean;
 };
 
-export default function WatchlistButton({ symbol, company, saved }: Props) {
+export default function WatchlistButton({ symbol, company, saved, guest }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useOptimistic(saved);
@@ -23,6 +24,13 @@ export default function WatchlistButton({ symbol, company, saved }: Props) {
   const label = selected ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`;
 
   const toggle = () => {
+    if (guest) {
+      toast.info('Watchlists require a free account', {
+        action: { label: 'Sign up', onClick: () => router.push('/sign-up') },
+      });
+      return;
+    }
+
     setJustAdded(!selected);
     startTransition(async () => {
       setSelected(!selected);

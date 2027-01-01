@@ -614,30 +614,27 @@
     @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-transparent aria-pressed:bg-blue-600 aria-pressed:hover:bg-blue-600/85;
   }
   .watchlist-news-stories {
-    @apply px-4 md:px-5;
+    @apply grid grid-cols-1 gap-x-10 px-4 md:px-5 lg:grid-cols-2;
   }
-  .news-feature, .news-more {
-    @apply grid gap-x-10 lg:grid-cols-2;
-  }
-  .news-briefs {
-    @apply grid min-w-0 divide-y divide-gray-600 border-t border-gray-600 lg:auto-rows-fr lg:border-t-0;
-  }
-  .news-more > .news-item {
+  .news-item + .news-item {
     @apply border-t border-gray-600;
   }
+  .news-lead + .news-item {
+    @apply lg:border-t-0;
+  }
   .news-item {
-    @apply flex min-w-0 flex-row-reverse items-center gap-3 py-4 md:gap-5 md:py-5;
+    @apply flex min-w-0 items-center py-4 md:py-5;
   }
+  .news-lead {
+    @apply flex-col items-stretch gap-3 md:gap-5 lg:row-span-5;
+  }
+  .news-lead:only-child { @apply lg:col-span-2 lg:flex-row lg:items-center; }
   .news-photo {
-    @apply relative aspect-square w-20 shrink-0 self-start overflow-hidden rounded-lg bg-gray-700 sm:aspect-[4/3] sm:w-[25%] sm:max-w-40 sm:self-center;
+    @apply relative aspect-[2/1] w-full shrink-0 overflow-hidden rounded-lg bg-gray-700 lg:grow;
   }
+  .news-lead:only-child .news-photo { @apply lg:w-2/5 lg:grow-0; }
   .news-photo img {
     @apply object-cover motion-safe:transition-transform motion-safe:duration-500;
-  }
-  .news-placeholder {
-    @apply grid place-items-center text-signal-light;
-    background: radial-gradient(ellipse at 70% 120%, #433393, transparent 70%),
-      linear-gradient(130deg, #153761, #141829);
   }
   .news-item:hover img { transform: scale(1.04); }
   .news-meta {
@@ -646,20 +643,10 @@
   .news-title {
     @apply line-clamp-3 text-[15px] leading-snug font-semibold tracking-tight text-gray-100 transition-colors md:text-[17px];
   }
-  .news-summary {
-    @apply mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-400;
-  }
-  .news-item:has(.news-photo):not(.news-lead) .news-summary { @apply max-sm:hidden; }
-  .news-lead {
-    @apply flex-col items-stretch;
-  }
-  .news-lead:only-child { @apply lg:col-span-2 lg:flex-row lg:items-center; }
-  .news-lead .news-photo {
-    @apply aspect-[2/1] w-full max-w-none lg:grow;
-  }
-  .news-lead:only-child .news-photo { @apply lg:w-2/5; }
   .news-lead .news-title { @apply line-clamp-none text-xl text-balance md:text-2xl xl:text-[28px]; }
-  .news-lead .news-summary { @apply mt-2 line-clamp-3 md:text-base; }
+  .news-summary {
+    @apply mt-2 line-clamp-3 text-sm leading-relaxed text-gray-400 md:text-base;
+  }
   .news-item:hover .news-title, .news-item:hover .news-meta svg { @apply text-signal-light; }
   .watchlist-news-empty {
     @apply px-5 py-8 text-center text-gray-500;
