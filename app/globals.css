@@ -498,7 +498,8 @@
     @apply text-2xl font-semibold tracking-tight text-gray-100 max-[374px]:text-xl;
   }
   .watchlist-prompt {
-    @apply my-2 flex shrink-0 items-center gap-3 rounded-lg border border-signal-light/15 px-3 py-3 leading-5;
+    @apply my-2 flex shrink-0 items-center gap-[9px] rounded-lg border border-signal-light/15 p-3 text-[13px] font-medium leading-5 tracking-[-.006em];
+    @apply max-[360px]:gap-1.5 max-[360px]:px-2 max-[360px]:text-xs/5 max-[360px]:tracking-[-.015em];
     background: linear-gradient(110deg, #223c714d, #48397140);
   }
   .watchlist-prompt + ul .watchlist-item {

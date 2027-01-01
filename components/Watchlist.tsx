@@ -303,13 +303,10 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
             {isEmpty ? (
               <>
                 <div className="watchlist-market">{renderItem(marketFund)}</div>
-                <div className="watchlist-prompt">
-                  <ListPlus className="size-6 shrink-0 text-signal-light" aria-hidden="true" />
-                  <div>
-                    <h2 className="text-sm font-semibold">Build your watchlist</h2>
-                    <p className="text-[13px] text-gray-400">Pick a stock below or search by ticker.</p>
-                  </div>
-                </div>
+                <p className="watchlist-prompt">
+                  <ListPlus className="size-5 shrink-0 text-signal-light max-[360px]:size-[17px] max-[320px]:hidden" aria-hidden="true" />
+                  Add a stock to follow its price and news
+                </p>
               </>
             ) : (
               <ul className="watchlist-stocks">
