@@ -2,22 +2,22 @@
 
 import { Suspense, use, useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { createMarketSurface } from '@/lib/market-surface';
+import { createMarketGlobe } from '@/lib/market-globe';
 import { Change, price } from './Quote';
 
 /** The canvas and form are independent of the quote request. */
 export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<ReturnType<typeof createMarketSurface>>(undefined);
+  const scene = useRef<ReturnType<typeof createMarketGlobe>>(undefined);
   const [paused, setPaused] = useState(false);
-  const [fund, setFund] = useState<MarketFund>();
+  const [symbol, setSymbol] = useState('QQQ');
 
   useEffect(() => {
-    scene.current = createMarketSurface(canvas.current!);
+    scene.current = createMarketGlobe(canvas.current!);
     return () => scene.current?.stop();
   }, []);
 
-  useEffect(() => { scene.current?.select(fund); }, [fund]);
+  useEffect(() => { scene.current?.select(symbol); }, [symbol]);
   useEffect(() => { scene.current?.pause(paused); }, [paused]);
 
   return (
@@ -32,20 +32,20 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
         {paused ? <Play size={15} /> : <Pause size={15} />}
       </button>
       <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
-        <MarketQuotes pending={funds} onSelect={setFund} />
+        <MarketQuotes pending={funds} onSelect={setSymbol} />
       </Suspense>
     </>
   );
 }
 
-function MarketQuotes({ pending, onSelect }: { pending: Promise<MarketFund[]>; onSelect: (fund: MarketFund) => void }) {
+function MarketQuotes({ pending, onSelect }: { pending: Promise<MarketFund[]>; onSelect: (symbol: string) => void }) {
   const funds = use(pending);
   const [symbol, setSymbol] = useState<string>();
   const selected = funds.find(f => f.symbol === symbol) ?? funds.find(f => f.symbol === 'QQQ' && f.price)
     ?? funds.find(f => f.price) ?? funds[0];
 
   useEffect(() => {
-    if (selected) onSelect(selected);
+    if (selected) onSelect(selected.symbol);
   }, [selected, onSelect]);
 
   if (!selected) return null;

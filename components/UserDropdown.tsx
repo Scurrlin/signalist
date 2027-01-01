@@ -142,14 +142,14 @@ const UserDropdown = ({
                     ref={triggerRef}
                     variant="ghost"
                     aria-label={`Account menu for ${user.name}`}
-                    className="group h-10 max-w-full cursor-pointer bg-transparent! px-3!"
+                    className="group h-10 max-w-full cursor-pointer gap-3 bg-transparent! px-3!"
                 >
-                    <Avatar className="size-8 lg:size-9">
-                        <AvatarFallback className="bg-[#202439] text-sm font-bold text-signal-light hover:bg-gray-600">
+                    <Avatar className="size-8 ring-1 ring-white/10">
+                        <AvatarFallback className="bg-blue-600 text-sm font-bold text-gray-100">
                             {user.name[0].toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
-                    <span className="hidden max-w-[13vw] truncate text-base font-medium text-gray-400 group-hover:text-signal-light md:block">
+                    <span className="hidden max-w-[13vw] truncate text-base font-medium text-gray-400 transition-colors group-hover:text-blue-600 md:block">
                         {user.name}
                     </span>
                 </Button>
@@ -187,13 +187,17 @@ const UserDropdown = ({
                         <DropdownMenuItem asChild className="user-menu-item">
                             <Link href="/sign-in"><LogIn aria-hidden />Sign in</Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="user-menu-separator" />
-                        {children}
+                        <div className="lg:hidden">
+                            <DropdownMenuSeparator className="user-menu-separator" />
+                            {children}
+                        </div>
                     </>
                 ) : (
                     <>
-                        {children}
-                        <DropdownMenuSeparator className="user-menu-separator" />
+                        <div className="lg:hidden">
+                            {children}
+                            <DropdownMenuSeparator className="user-menu-separator" />
+                        </div>
                         <DropdownMenuItem onClick={handleSignOut} className="user-menu-item">
                             <LogOut aria-hidden="true" />
                             <span>Log Out</span>

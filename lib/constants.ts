@@ -1,5 +1,3 @@
-export const DEFAULT_SYMBOL = 'NVDA';
-
 export const EMAIL_VALIDATION = {
     required: 'Email is required',
     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email address' },

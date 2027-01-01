@@ -124,10 +124,6 @@
   --color-blue-600: #5862FF;
   --color-red-500: #FF495B;
 
-  /* The light, left to right: waves, the logo's $, and the current page. Nothing else. */
-  --color-signal-blue: #38BDF8;
-  --color-signal-violet: #5862FF;
-  --color-signal-purple: #B14CFF;
   --color-signal-light: #b1b6ff;
   --color-gain: #29dfb3;
   --color-loss: #ff697c;
@@ -227,18 +223,17 @@
     @apply flex h-full items-center justify-center lg:grid lg:w-[min(62vw,650px)] lg:grid-cols-[minmax(0,1fr)_180px_minmax(0,1fr)] lg:gap-8;
   }
   .header-brand { @apply flex items-center justify-center; }
-  .header-brand .brand-logo-text { @apply text-[36px]; }
-  .header-nav-group { @apply hidden h-full items-stretch gap-8 lg:flex; }
-  .header-nav .tab-link {
-    @apply text-base font-medium text-gray-400 hover:text-white focus-visible:-outline-offset-2;
+  .header-brand .brand-logo-text {
+    @apply bg-none text-[36px] leading-none font-black tracking-normal text-white;
   }
-  .tab-link {
-    @apply relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap text-[13px] text-gray-500 transition-colors hover:text-white sm:text-[15px];
+  .header-nav-group { @apply hidden h-full items-center gap-8 lg:flex; }
+  .header-nav-link {
+    @apply cursor-pointer whitespace-nowrap text-base font-medium text-gray-100 transition-colors hover:text-blue-600;
   }
-  .tab-link:is([aria-current],[aria-pressed=true],[aria-expanded=true]) { @apply text-white; }
-  .tab-link:is([aria-current],[aria-pressed=true],[aria-expanded=true])::after {
-    content: '';
-    @apply absolute inset-x-0 -bottom-px h-0.5 bg-linear-to-r from-signal-blue via-signal-violet to-signal-purple;
+  /* Search has a full-height hit area. Keep the focus outline around its label. */
+  button.header-nav-link { @apply h-full focus-visible:outline-none; }
+  button.header-nav-link:focus-visible span {
+    @apply rounded-[3px] outline-2 outline-offset-2;
   }
   .icon-btn {
     @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-gray-700 hover:text-signal-light disabled:cursor-wait;
@@ -246,11 +241,6 @@
   .panel {
     @apply min-w-0 overflow-hidden rounded-[14px] border border-gray-600 bg-gray-800;
   }
-  .panel-heading { @apply text-base font-semibold tracking-tight lg:text-lg; }
-  .panel-bar {
-    @apply flex h-[56px] shrink-0 items-center justify-between gap-3 border-b border-gray-600 px-4 lg:px-5;
-  }
-  .panel-bar .icon-btn { @apply -mr-2; }
   .home-section { @apply grid w-full grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-3; }
   .dashboard-title {
     @apply mb-5 flex h-8 items-center justify-between gap-2 text-2xl font-semibold tracking-tight sm:gap-4;
@@ -259,7 +249,6 @@
   .heatmap button {
     @apply h-7 w-9 cursor-pointer rounded-lg text-xs font-medium text-gray-500 transition-colors hover:text-white aria-pressed:bg-[#323764] aria-pressed:text-white sm:w-11 sm:text-[13px];
   }
-  .sparkline { @apply block w-full overflow-visible; }
   .user-menu-overlay {
     @apply fixed inset-0 z-40 bg-black/5 backdrop-blur-lg;
   }
@@ -451,73 +440,8 @@
   .watchlist-news-pill:focus-visible,
   .watchlist-news-refresh:focus-visible,
   .search-item-row :focus-visible { outline-offset: -2px; }
-  .page-heading {
-    @apply mb-5 flex items-center justify-between gap-3;
-  }
-  .page-heading h1 {
-    @apply text-2xl font-semibold tracking-tight;
-  }
-  .page-heading p { @apply mt-1.5 text-[13px] text-gray-500 sm:mt-2 sm:text-base; }
-  .page-heading .btn {
-    @apply h-[42px] gap-2 rounded-[10px] px-3 text-[13px] font-semibold sm:h-[46px] sm:px-4 sm:text-sm;
-  }
-  .stock-card { @apply relative rounded-[12px] transition-colors hover:border-[#484f79] sm:rounded-[14px]; }
-  .card-link {
-    @apply flex h-full min-h-[clamp(146px,20svh,206px)] flex-col justify-between gap-2 p-2.5 text-[13px] tabular-nums focus-visible:-outline-offset-2 sm:min-h-[clamp(218px,29svh,330px)] sm:gap-3 sm:p-5 sm:text-sm xl:p-6;
-  }
-  .card-name {
-    @apply flex min-w-0 flex-col pr-6 text-[11px] text-gray-500 sm:flex-row sm:items-baseline sm:gap-2.5 sm:pr-8 sm:text-sm;
-  }
-  .card-name h2 { @apply truncate text-sm font-bold tracking-tight text-gray-100 sm:text-xl; }
-  .card-price { @apply flex flex-wrap items-baseline gap-x-1.5 text-[11px] sm:gap-x-3 sm:text-sm lg:text-base; }
-  .card-price strong { @apply text-base leading-tight font-normal tracking-tight sm:text-[26px] xl:text-[30px]; }
-  .stock-card .sparkline { @apply mt-auto h-[clamp(40px,6svh,70px)] sm:h-[clamp(52px,8svh,115px)]; }
-  .view-research { @apply hidden items-center gap-1.5 text-sm text-signal-light sm:flex; }
-  .card-star { @apply absolute top-0 right-0 sm:top-3.5 sm:right-3.5; }
-  .card-star svg { @apply max-sm:size-4; }
-  .card-star[aria-pressed=true] { @apply text-signal-light; }
-  .market-footer {
-    @apply mt-4 flex items-center justify-between gap-2 text-[10px] text-gray-500 sm:text-[13px];
-  }
-  .market-footer a { @apply inline-flex items-center gap-1 hover:text-white; }
-  .research-grid {
-    @apply grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.92fr)_minmax(342px,1fr)] lg:gap-5;
-    --research-height: clamp(450px, 64svh, 800px);
-  }
-  .panel-tabs { @apply flex h-full items-stretch gap-5 sm:gap-7; }
-  .stories {
-    @apply px-4 sm:px-5 lg:overflow-y-auto;
-    @variant lg { height: calc(var(--research-height) - 58px); }
-  }
-  .story {
-    @apply flex items-center justify-between gap-3 border-b border-gray-600 py-6 text-sm last:border-0 hover:text-signal-light sm:text-base;
-    min-height: 110px;
-    @variant lg { min-height: 25%; }
-  }
-  .story svg { @apply shrink-0 text-gray-500; }
-  .story-meta { @apply mb-1.5 flex items-center gap-2 text-xs text-gray-500 sm:text-sm; }
-  .story-meta strong { @apply font-semibold text-signal-light; }
-  .news-sidebar { @apply hidden gap-4 lg:grid lg:gap-5; }
-  .news-sidebar .card-link {
-    padding: 0;
-    padding-bottom: 18px;
-    gap: 16px;
-    min-height: calc(var(--research-height) - 206px);
-  }
-  .news-sidebar .card-link > * { margin-inline: 20px; }
-  .news-sidebar .card-name { @apply m-0 h-[56px] items-center border-b border-gray-600 pl-5; }
-  .news-sidebar .card-star { @apply top-2 right-2.5; }
-  .news-sidebar .sparkline { width: calc(100% - 40px); height: clamp(60px, 11svh, 165px); }
-  .news-stocks { @apply grid max-h-[126px] grid-cols-3 gap-2 overflow-y-auto p-3; }
-  .news-stocks a {
-    @apply truncate rounded-md border border-transparent bg-[#151927] px-1.5 py-2.5 text-center text-sm font-semibold hover:bg-gray-700 aria-[current=page]:border-signal-light aria-[current=page]:text-signal-light;
-  }
   @media (width < 375px) {
-    .page-heading { @apply gap-1; }
     .hero-value { @apply text-[28px]; }
-    .page-heading .btn { @apply gap-1 px-2 text-xs; }
-    .card-price { @apply text-[10px]; }
-    .card-price strong { @apply text-sm; }
     .dashboard-title { @apply text-xl; }
   }
   .watchlist-header {

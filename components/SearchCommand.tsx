@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
-import {ChevronDown, CornerDownLeft, Loader2, Plus, Star, TrendingUp} from "lucide-react";
+import {CornerDownLeft, Loader2, Plus, Star, TrendingUp} from "lucide-react";
 import Link from "next/link";
 import {searchStocksWithStatus} from "@/lib/actions/finnhub.actions";
 import { addToWatchlist, getSearchDefaults, removeFromWatchlist } from "@/lib/actions/watchlist.actions";
@@ -209,15 +209,10 @@ export default function SearchCommand({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        aria-label={renderAs === 'header' ? 'Search stocks' : renderAs === 'news' ? `Change stock, currently ${label}` : label}
+        aria-label={renderAs === 'header' ? 'Search stocks' : label}
         aria-haspopup="dialog"
-        className={{ header: 'tab-link', icon: 'icon-btn', button: 'btn btn-primary',
-          news: 'btn news-picker' }[renderAs]}>
-        {renderAs === 'header' ? 'Search' : renderAs === 'news' ? <>
-          {label}<ChevronDown size={18} aria-hidden />
-        </> : <>
-          <Plus size={19} aria-hidden />{renderAs !== 'icon' && label}
-        </>}
+        className={renderAs === 'header' ? 'header-nav-link' : 'btn btn-primary'}>
+        {renderAs === 'header' ? <span>Search</span> : <><Plus size={19} aria-hidden />{label}</>}
       </button>
       <CommandDialog title="Search stocks" description="Find a US stock or ETF by name or symbol" open={open} onOpenChange={setOpen} className="search-dialog" overlayClassName="search-dialog-overlay">
         <div className="search-field">
@@ -269,7 +264,7 @@ export default function SearchCommand({
                     <li key={stock.symbol} className="search-item">
                       <div className="search-item-row">
                         <Link
-                          href={`${renderAs === 'news' ? '/news?symbol=' : '/stocks/'}${encodeURIComponent(stock.symbol)}`}
+                          href={`/stocks/${encodeURIComponent(stock.symbol)}`}
                           onClick={handleSelectStock}
                           className="search-item-link"
                         >

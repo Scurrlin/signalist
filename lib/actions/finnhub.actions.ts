@@ -69,7 +69,7 @@ const OLDER_NEWS_DAYS = 30;
 const MARKET_NEWS_SYMBOL = 'SPY';
 
 /** News for the given stocks. A short list is filled with their older stories, then with general market news. */
-export async function getNews(symbols: string[] = [], limit = 8, fillWithMarket = true): Promise<MarketNewsArticle[]> {
+export async function getNews(symbols: string[] = [], limit = 8): Promise<MarketNewsArticle[]> {
   try {
     const ip = await getClientIp();
     if (!checkRateLimit(`getNews:${ip}`, 30, 60_000)) {
@@ -125,7 +125,7 @@ export async function getNews(symbols: string[] = [], limit = 8, fillWithMarket 
       collected.sort((a, b) => b.datetime - a.datetime);
     }
 
-    if (collected.length < limit && (cleanSymbols.length === 0 || fillWithMarket)) {
+    if (collected.length < limit) {
       const marketNews = await fetchCompanyNews(MARKET_NEWS_SYMBOL, RECENT_NEWS_DAYS).catch((e) => {
         // The stocks' own stories are still worth showing.
         if (collected.length === 0) throw e;

@@ -17,7 +17,7 @@ interface TradingViewWidgetProps {
 
 const TradingViewWidget = ({ title, widget, options, className }: TradingViewWidgetProps) => {
     const router = useRouter();
-    const openResearch = (event: CustomEvent<{ context?: { symbol?: string } }>) => {
+    const openStock = (event: CustomEvent<{ context?: { symbol?: string } }>) => {
         const symbol = event.detail.context?.symbol?.split(':').pop();
         if (!symbol) return;
         event.preventDefault();
@@ -30,7 +30,7 @@ const TradingViewWidget = ({ title, widget, options, className }: TradingViewWid
                 <script async type="module" src={`https://widgets.tradingview-widget.com/w/en/${widget}.js`} />
                 {/* The widget can add classes before React hydrates it. */}
                 {createElement(widget, {
-                    theme: 'dark', ...options, 'ontv-link-open': openResearch, suppressHydrationWarning: true,
+                    theme: 'dark', ...options, 'ontv-link-open': openStock, suppressHydrationWarning: true,
                 })}
             </div>
         </div>

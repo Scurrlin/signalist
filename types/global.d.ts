@@ -32,7 +32,7 @@ declare global {
     };
 
     type SearchCommandProps = {
-        renderAs?: 'button' | 'header' | 'icon' | 'news';
+        renderAs?: 'button' | 'header';
         externalOpen?: boolean;
         onExternalOpenChange?: (open: boolean) => void;
         watchlistSymbols?: string[];
@@ -92,8 +92,6 @@ declare global {
         changePercent?: number;
         /** Like "Dec 31". */
         date?: string;
-        /** The past year's heights, from 0 to 1 (see price-curve.ts). */
-        curve: number[] | null;
     };
 
     type ProfileData = {
@@ -116,16 +114,6 @@ declare global {
 
     type FinancialsData = {
         metric?: { [key: string]: number | undefined };
-    };
-
-    type StockSnapshot = {
-        symbol: string;
-        company: string;
-        currentPrice?: number;
-        quotedAt?: number;
-        change?: number;
-        changePercent?: number;
-        curve: number[] | null;
     };
 
     type StockWithData = {

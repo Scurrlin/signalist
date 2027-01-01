@@ -1,7 +1,7 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import { Plus, Star, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { addToWatchlist, removeFromWatchlist } from '@/lib/actions/watchlist.actions';
@@ -12,10 +12,9 @@ type Props = {
   symbol: string;
   company: string;
   saved: boolean;
-  compact?: boolean;
 };
 
-export default function WatchlistButton({ symbol, company, saved, compact }: Props) {
+export default function WatchlistButton({ symbol, company, saved }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useOptimistic(saved);
@@ -40,13 +39,11 @@ export default function WatchlistButton({ symbol, company, saved, compact }: Pro
 
   return (
     <button type="button"
-      className={compact ? 'icon-btn card-star' : cn('btn', !selected && 'btn-primary', selected && !justAdded && 'btn-danger')}
+      className={cn('btn', !selected && 'btn-primary', selected && !justAdded && 'btn-danger')}
       onPointerLeave={() => setJustAdded(false)}
       onClick={toggle} aria-pressed={selected} title={label} aria-label={label} disabled={pending}>
-      {compact ? <Star size={19} fill={selected ? 'currentColor' : 'none'} aria-hidden /> : <>
-        {selected ? <Trash2 size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
-        <span>{selected ? 'Remove' : 'Add'}<span className="max-sm:hidden">{selected ? ' from' : ' to'} watchlist</span></span>
-      </>}
+      {selected ? <Trash2 size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
+      <span>{selected ? 'Remove' : 'Add'}<span className="max-sm:hidden">{selected ? ' from' : ' to'} watchlist</span></span>
     </button>
   );
 }

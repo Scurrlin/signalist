@@ -1,5 +1,4 @@
 import { MARKET_FUNDS } from '@/lib/constants';
-import { getPricePoints, sampleCurve } from '@/lib/price-curve';
 
 export async function fetchJSON<T>(url: string, revalidateSeconds?: number): Promise<T> {
   const options: RequestInit & { next?: { revalidate?: number } } = revalidateSeconds
@@ -51,30 +50,15 @@ export const getMetrics = (symbol: string) =>
     (await fetchJSON<FinancialsData>(`${getUrl('/stock/metric', symbol)}&metric=all`)).metric
   );
 
-/** The line is a smoothed estimate from return milestones, never invented daily candles. */
-export async function getSnapshot(symbol: string, company: string): Promise<StockSnapshot> {
-  const [quote, metrics] = await Promise.all([
-    getQuote(symbol).catch(() => null),
-    getMetrics(symbol).catch(() => undefined),
-  ]);
-  if (!quote?.c || quote.c <= 0) return { symbol, company, curve: null };
-  return {
-    symbol, company, currentPrice: quote.c, quotedAt: quote.t,
-    change: quote.d ?? undefined,
-    changePercent: quote.dp ?? undefined,
-    curve: sampleCurve(getPricePoints(quote, metrics)),
-  };
-}
-
 export function getMarketFunds(): Promise<MarketFund[]> {
   return Promise.all(MARKET_FUNDS.map(async ({ symbol, label }) => {
-    const stock = await getSnapshot(symbol, label);
+    const quote = await getQuote(symbol).catch(() => null);
+    if (!quote?.c || quote.c <= 0) return { symbol, label };
     return {
-      symbol, label, price: stock.currentPrice, change: stock.change, changePercent: stock.changePercent,
-      date: stock.quotedAt ? new Date(stock.quotedAt * 1000).toLocaleDateString('en-US', {
+      symbol, label, price: quote.c, change: quote.d ?? undefined, changePercent: quote.dp ?? undefined,
+      date: quote.t ? new Date(quote.t * 1000).toLocaleDateString('en-US', {
         month: 'short', day: 'numeric', timeZone: 'America/New_York',
       }) : undefined,
-      curve: stock.curve,
     };
   }));
 }
