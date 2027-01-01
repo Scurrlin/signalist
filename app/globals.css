@@ -278,14 +278,19 @@
   .auth-hero {
     @apply relative isolate overflow-hidden tabular-nums;
     height: clamp(218px, 33svh, 340px);
-    --hero-x: max(1.5rem, env(safe-area-inset-left));
+    --hero-x: max(1.5rem, (100% - 32rem) / 2, env(safe-area-inset-left));
     --hero-top: max(1.25rem, env(safe-area-inset-top));
     background: radial-gradient(ellipse at 54% 60%, #171b44, #0a0c1b 56%, #070912 90%);
     @variant md {
+      container-type: inline-size;
       height: 100%;
       min-height: 610px;
       --hero-x: clamp(2rem, 4.6vw, 6rem);
       --hero-top: clamp(2.25rem, 6svh, 5rem);
+      /* Match the canvas in market-globe.ts and leave the same gap on each side of the globe. */
+      --globe-center: 58%;
+      --globe-radius: min(37cqw, 34.5% - 65px);
+      --globe-gap: 4%;
     }
   }
   .auth-tv-logo {
@@ -306,7 +311,7 @@
     }
   }
   .market-info {
-    --card-width: min(248px, 100% - 24px);
+    --card-width: min(264px, 100% - 24px);
     @apply absolute rounded-xl border border-white/15 px-4 py-3 text-gray-100 shadow-xl shadow-black/30 backdrop-blur-xl;
     width: var(--card-width);
     left: clamp(12px, var(--pin-x) - var(--card-width) / 2, 100% - var(--card-width) - 12px);
@@ -329,9 +334,9 @@
     right: var(--hero-x);
   }
   .hero-quote {
-    @apply absolute left-[var(--hero-x)] text-gray-400 md:inset-x-0 md:top-[10%] md:text-center;
+    @apply absolute left-[var(--hero-x)] text-gray-400 md:inset-x-0 md:text-center;
     @media (width < 48rem) { top: calc(50% - 3rem); }
-    @media (width >= 48rem) and (aspect-ratio < 1) { top: 20%; }
+    @variant md { bottom: calc(100% - var(--globe-center) + var(--globe-radius) + var(--globe-gap)); }
   }
   .hero-index {
     @apply text-xs md:text-base lg:text-lg;
@@ -347,10 +352,8 @@
   }
   .hero-date { @apply hidden text-sm md:inline; }
   .hero-funds {
-    @apply absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1 md:bottom-[5%] md:gap-1;
-  }
-  @media (width >= 48rem) and (aspect-ratio < 1) {
-    .hero-funds { bottom: 14%; }
+    @apply absolute left-1/2 flex -translate-x-1/2 items-center whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1 max-md:bottom-3 md:gap-1;
+    @variant md { top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap)); }
   }
   .hero-fund-button {
     @apply h-9 cursor-pointer rounded-full border border-transparent px-3 text-xs text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white md:h-10 md:px-4 md:text-sm lg:px-5 lg:text-base;
@@ -361,10 +364,10 @@
     @variant md { padding-inline: 5vw; }
   }
   .auth-form-panel {
-    @apply mx-auto my-auto w-full max-w-[420px] pt-5 pb-7 md:py-12;
+    @apply mx-auto my-auto w-full max-w-[420px] py-4 md:py-8;
   }
   .auth-form {
-    @apply flex flex-col gap-3.5 md:gap-5;
+    @apply flex flex-col gap-4 md:gap-5;
   }
   .auth-form .btn {
     @apply h-12 w-full rounded-[10px] text-sm font-semibold md:h-[52px] md:text-base;
@@ -377,16 +380,16 @@
     box-shadow: 0 5px 22px #6245ff37;
   }
   .auth-divider {
-    @apply flex items-center gap-4 text-xs text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600 md:text-sm;
+    @apply -my-1 flex items-center gap-4 text-xs text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600 md:text-sm;
   }
   .form-title {
-    @apply mb-5 text-center text-lg font-medium leading-tight tracking-tight text-gray-400 md:mb-9 md:text-2xl;
+    @apply mb-5 text-center text-lg font-medium leading-tight tracking-tight text-gray-400 md:mb-8 md:text-2xl;
   }
   .form-label {
     @apply text-[13px] font-normal text-gray-100 md:text-[15px];
   }
   .auth-form .form-input {
-    @apply h-12 rounded-[10px] border-[#32384d] bg-gray-800! px-3.5 text-base text-white placeholder:text-gray-500 focus:border-[#959aff] focus:ring-2 focus:ring-blue-600/20 md:h-[52px];
+    @apply h-12 rounded-[10px] border-[#32384d] bg-gray-800! px-4 text-base text-white placeholder:text-gray-500 focus:border-[#959aff] focus:ring-2 focus:ring-blue-600/20 md:h-[52px];
   }
   .auth-form .form-input#password { @apply pr-12; }
   .form-reveal {
@@ -396,11 +399,11 @@
     @apply font-semibold text-signal-light hover:underline;
   }
   @media (max-height: 735px) and (width < 48rem) {
-    .auth-form-panel { @apply py-4; }
     .auth-form { @apply gap-3; }
+    .auth-divider { @apply my-0; }
     .auth-form-panel .auth-logo { @apply mb-1 text-[36px]; }
     .form-title { @apply mb-3; }
-    .auth-form .btn, .auth-form .form-input { @apply h-[46px]; }
+    .auth-form .btn, .auth-form .form-input { @apply h-11; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .tradingview-widget-container > :defined:not(script) {

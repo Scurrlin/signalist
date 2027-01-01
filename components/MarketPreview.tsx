@@ -80,6 +80,10 @@ function MarketInfo({ pin }: { pin: MarketPin }) {
     return () => window.clearTimeout(timer);
   }, [now]);
 
+  const timeParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: market.timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  }).formatToParts(now);
+
   return (
     <div
       id="market-info"
@@ -92,12 +96,16 @@ function MarketInfo({ pin }: { pin: MarketPin }) {
         <strong className="text-base font-semibold tracking-tight">{city}</strong>
         <span className="text-xs font-semibold tracking-wider text-[hsl(var(--pin-hue)_100%_81%)]">{market.code}</span>
       </div>
-      <p className="mt-0.5 text-[13px] text-gray-400">{market.exchange}</p>
-      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+      <p className="mt-1 text-[13px] text-gray-400">{market.exchange}</p>
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
         <span className="flex items-center gap-1.5 text-gray-500"><Clock3 size={14} aria-hidden />Local time</span>
-        <time dateTime={now.toISOString()}>{now.toLocaleTimeString('en-US', {
-          timeZone: market.timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-        })}</time>
+        <time dateTime={now.toISOString()} className="whitespace-nowrap">
+          {timeParts.map(({ type, value }) => type === 'timeZoneName' ? (
+            <span key={type} className="text-gray-400">
+              <span aria-hidden className="mx-0.5 text-gray-500">•</span> {value}
+            </span>
+          ) : value)}
+        </time>
       </div>
     </div>
   );
