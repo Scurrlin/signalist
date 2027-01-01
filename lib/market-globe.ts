@@ -37,27 +37,37 @@ function continents(step: number) {
   return dots;
 }
 
+function market(lat: number, lon: number, code: string, exchange: string, timeZone: string) {
+  return { ...point(lat, lon), code, exchange, timeZone };
+}
+
 const markets = {
-  'New York': point(40.71, -74.01),
-  Chicago: point(41.88, -87.63),
-  'San Francisco': point(37.77, -122.42),
-  'Mexico City': point(19.43, -99.13),
-  'São Paulo': point(-23.55, -46.63),
-  London: point(51.51, -0.12),
-  Frankfurt: point(50.11, 8.68),
-  Johannesburg: point(-26.2, 28.04),
-  Dubai: point(25.2, 55.27),
-  Mumbai: point(18.93, 72.83),
-  Singapore: point(1.28, 103.85),
-  'Hong Kong': point(22.3, 114.17),
-  Tokyo: point(35.68, 139.69),
-  Sydney: point(-33.87, 151.21),
+  'New York': market(40.71, -74.01, 'NYSE', 'New York Stock Exchange', 'America/New_York'),
+  Chicago: market(41.88, -87.63, 'CBOE', 'Cboe Options Exchange', 'America/Chicago'),
+  'San Francisco': market(37.77, -122.42, 'ARCA', 'NYSE Arca Options', 'America/Los_Angeles'),
+  'Mexico City': market(19.43, -99.13, 'BMV', 'Bolsa Mexicana de Valores', 'America/Mexico_City'),
+  'São Paulo': market(-23.55, -46.63, 'B3', 'Brasil, Bolsa, Balcão', 'America/Sao_Paulo'),
+  London: market(51.51, -0.12, 'LSE', 'London Stock Exchange', 'Europe/London'),
+  Frankfurt: market(50.11, 8.68, 'FWB', 'Frankfurt Stock Exchange', 'Europe/Berlin'),
+  Johannesburg: market(-26.2, 28.04, 'JSE', 'Johannesburg Stock Exchange', 'Africa/Johannesburg'),
+  Dubai: market(25.2, 55.27, 'DFM', 'Dubai Financial Market', 'Asia/Dubai'),
+  Mumbai: market(18.93, 72.83, 'NSE', 'National Stock Exchange of India', 'Asia/Kolkata'),
+  Singapore: market(1.28, 103.85, 'SGX', 'Singapore Exchange', 'Asia/Singapore'),
+  'Hong Kong': market(22.3, 114.17, 'HKEX', 'Hong Kong Stock Exchange', 'Asia/Hong_Kong'),
+  Tokyo: market(35.68, 139.69, 'TSE', 'Tokyo Stock Exchange', 'Asia/Tokyo'),
+  Sydney: market(-33.87, 151.21, 'ASX', 'Australian Securities Exchange', 'Australia/Sydney'),
 };
 type City = keyof typeof markets;
 const cities = Object.keys(markets) as City[];
-const labels = new Set<City>([
-  'New York', 'San Francisco', 'São Paulo', 'London', 'Johannesburg', 'Mumbai', 'Singapore', 'Tokyo', 'Sydney',
-]);
+
+export type MarketPin = {
+  city: City;
+  market: typeof markets[City];
+  x: number;
+  y: number;
+  above: boolean;
+  hue: number;
+};
 
 // Lift the route above the sphere along the great circle between two markets.
 function route(from: City, to: City) {
@@ -82,10 +92,9 @@ const routes = [
   route('Sydney', 'San Francisco'), route('San Francisco', 'New York'), route('Chicago', 'Mexico City'),
 ];
 
-export function createMarketGlobe(canvas: HTMLCanvasElement) {
+export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: MarketPin | null) => void) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const panel = canvas.parentElement!;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0, height = 0, frame = 0, last = 0, clock = 0;
   let visible = false, paused = false;
@@ -93,8 +102,11 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
   const hues = [...palette];
   let dots: Point[] = [];
   let step = 0;
-  let turn = 0, tilt = 0;
-  const target = { x: 0, y: 0 };
+  let yaw = -43 * rad, speed = 1;
+  let inspected: City | undefined;
+  let pending: City | undefined;
+  let hoverTimer: number;
+  const pins = new Map<City, Point & { pulse: number; hue: number; above: boolean }>();
 
   function draw(time: number) {
     if (!width || !height || !visible || document.hidden) return;
@@ -107,8 +119,9 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     const follow = 1 - Math.exp(-4 * dt);
     if (!still) {
       clock += dt;
-      turn += (target.x - turn) * follow;
-      tilt += (target.y - tilt) * follow;
+      // Settle the rotation while reading a card. The light trails keep their own clock.
+      speed += ((inspected ? 0 : 1) - speed) * (1 - Math.exp(-10 * dt));
+      yaw += dt * 0.103 * speed;
     }
     hues.forEach((hue, i) => { hues[i] = still ? palette[i] : hue + (palette[i] - hue) * follow; });
 
@@ -116,8 +129,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     const cx = width * (compact ? 0.72 : 0.5);
     const cy = compact ? height * 0.5 - 9 : height * 0.58;
     const r = compact ? Math.min(width * 0.19, height * 0.5 - 57) : Math.min(width * 0.37, height * 0.345 - 65);
-    const yaw = -43 * rad + clock * 0.103 + turn * 0.44;
-    const pitch = 0.32 - tilt * 0.24;
+    const pitch = 0.32;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const up = Math.sin(pitch), front = Math.cos(pitch);
 
@@ -192,7 +204,11 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     ctx.fill();
 
     // The lights illustrate connections, independent of trading hours or prices.
-    const pins = new Map(cities.map(city => [city, { ...project(markets[city]), pulse: 0 }]));
+    for (const city of cities) {
+      const p = project(markets[city]);
+      const hue = hues[0] + (hues[2] - hues[0]) * clamp(0.5 + (p.x - cx) / r);
+      pins.set(city, { ...p, pulse: 0, hue, above: p.y > cy });
+    }
     routes.forEach(({ from, to, path, at }, i) => {
       const start = pins.get(from)!, end = pins.get(to)!;
       const fade = clamp(Math.min(start.z, end.z) * 5);
@@ -233,34 +249,22 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     });
 
     const unit = compact ? 0.55 : Math.min(1.25, r / 200);
-    for (const [name, { x, y, z, pulse }] of pins) {
+    for (const [city, { x, y, z, pulse, hue }] of pins) {
       if (z <= 0) continue;
-      const fade = clamp(z * 6);
-      const hue = hues[0] + (hues[2] - hues[0]) * clamp(0.5 + (x - cx) / r);
+      const active = city === inspected;
+      const fade = clamp(z * 6) * (inspected && !active ? 0.65 : 1);
       ctx.globalAlpha = fade;
-      glow(x, y, unit * (17 + pulse * 22), hue, 0.85);
+      glow(x, y, unit * (active ? 36 : 17 + pulse * 22), hue, 0.85);
       ctx.fillStyle = '#fff';
       disc(x, y, unit * (3 + pulse * 1.7));
       ctx.strokeStyle = '#fff';
-      ctx.globalAlpha = fade * (0.55 + pulse * 0.45);
+      ctx.globalAlpha = fade * (active ? 1 : 0.55 + pulse * 0.45);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(x, y, (6 + pulse * 7) * unit, 0, circle);
+      ctx.arc(x, y, (active ? 10 : 6 + pulse * 7) * unit, 0, circle);
       ctx.stroke();
-
-      if (compact || !labels.has(name) || z < 0.43) continue;
-      ctx.globalAlpha = clamp((z - 0.43) * 5);
-      ctx.font = `500 ${Math.max(11, Math.min(15, r * 0.058))}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 3;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#080e29bb';
-      // Keep the longest US label clear of Mexico City as the coast turns away.
-      const labelX = name === 'San Francisco' ? x - 25 : x;
-      const labelY = y + Math.max(23, 25 * unit);
-      ctx.strokeText(name, labelX, labelY);
-      ctx.fillText(name, labelX, labelY);
     }
+
     ctx.globalAlpha = 1;
   }
 
@@ -268,7 +272,20 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(frame);
     if (visible && !document.hidden) frame = requestAnimationFrame(draw);
   };
+  const cancelHover = () => {
+    if (!pending) return;
+    window.clearTimeout(hoverTimer);
+    pending = undefined;
+  };
+  const inspect = (city?: City) => {
+    cancelHover();
+    if (inspected === city) return;
+    inspected = city;
+    onInspect(city ? { city, market: markets[city], ...pins.get(city)! } : null);
+    schedule();
+  };
   const size = new ResizeObserver(() => {
+    inspect();
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1800000 / (width * height || 1)));
@@ -286,21 +303,39 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
     visible = entry.isIntersecting;
     schedule();
   });
-  const move = (event: PointerEvent) => {
-    if (motion.matches || event.pointerType === 'touch') return;
-    const box = canvas.getBoundingClientRect();
-    target.x = (event.clientX - box.left) / box.width - 0.5;
-    target.y = (event.clientY - box.top) / box.height - 0.5;
-  };
-  const leave = () => Object.assign(target, { x: 0, y: 0 });
   size.observe(canvas);
   visibility.observe(canvas);
-  panel.addEventListener('pointermove', move);
-  panel.addEventListener('pointerleave', leave);
   motion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
 
   return {
+    hover(x: number, y: number) {
+      let nearest: City | undefined;
+      let distance = 20;
+      for (const [city, pin] of pins) {
+        if (pin.z < 0.05) continue;
+        const d = Math.hypot(pin.x - x, pin.y - y);
+        if (d < distance) {
+          nearest = city;
+          distance = d;
+        }
+      }
+      // Passing through on the way to a form field or index should leave the globe alone.
+      if (!nearest) return inspect();
+      if (nearest === pending) return;
+      cancelHover();
+      if (nearest === inspected) return;
+      pending = nearest;
+      hoverTimer = window.setTimeout(() => inspect(nearest), 120);
+    },
+    step(direction: number) {
+      const visibleCities = cities.filter(city => pins.get(city)?.z >= 0.05)
+        .sort((a, b) => pins.get(a).x - pins.get(b).x);
+      if (!visibleCities.length) return;
+      const index = inspected ? visibleCities.indexOf(inspected) : direction > 0 ? -1 : 0;
+      inspect(visibleCities[(index + direction + visibleCities.length) % visibleCities.length]);
+    },
+    clear() { inspect(); },
     select(symbol: string) {
       palette = themes[symbol] ?? themes.QQQ;
       schedule();
@@ -310,11 +345,10 @@ export function createMarketGlobe(canvas: HTMLCanvasElement) {
       schedule();
     },
     stop() {
+      cancelHover();
       cancelAnimationFrame(frame);
       size.disconnect();
       visibility.disconnect();
-      panel.removeEventListener('pointermove', move);
-      panel.removeEventListener('pointerleave', leave);
       motion.removeEventListener('change', schedule);
       document.removeEventListener('visibilitychange', schedule);
     },

@@ -299,6 +299,30 @@
   .hero-surface {
     @apply pointer-events-none absolute inset-0 size-full;
   }
+  .hero-inspector {
+    @apply absolute inset-0 hidden focus-visible:-outline-offset-4;
+    @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+      display: block;
+    }
+  }
+  .market-info {
+    --card-width: min(248px, 100% - 24px);
+    @apply absolute rounded-xl border border-white/15 px-4 py-3 text-gray-100 shadow-xl shadow-black/30 backdrop-blur-xl;
+    width: var(--card-width);
+    left: clamp(12px, var(--pin-x) - var(--card-width) / 2, 100% - var(--card-width) - 12px);
+    background:
+      radial-gradient(ellipse 68% 95% at 50% var(--glow-y, 0%), hsl(var(--pin-hue) 95% 60% / 18%), transparent),
+      linear-gradient(115deg, #121d38ed, #101226f5 65%);
+    transform: translateY(16px);
+    &[data-above=true] {
+      --glow-y: 100%;
+      transform: translateY(calc(-100% - 16px));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 160ms ease-out;
+      @starting-style { opacity: 0; }
+    }
+  }
   .hero-playback {
     @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
     top: calc(var(--hero-top) - 0.25rem);

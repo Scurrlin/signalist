@@ -1,28 +1,62 @@
 'use client';
 
-import { Suspense, use, useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
-import { createMarketGlobe } from '@/lib/market-globe';
+import { type CSSProperties, Suspense, use, useEffect, useRef, useState } from 'react';
+import { Clock3, Pause, Play } from 'lucide-react';
+import { createMarketGlobe, type MarketPin } from '@/lib/market-globe';
 import { Change, price } from './Quote';
 
 /** The canvas and form are independent of the quote request. */
 export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReturnType<typeof createMarketGlobe>>(undefined);
+  const [pin, setPin] = useState<MarketPin | null>(null);
   const [paused, setPaused] = useState(false);
   const [symbol, setSymbol] = useState('QQQ');
 
   useEffect(() => {
-    scene.current = createMarketGlobe(canvas.current!);
+    scene.current = createMarketGlobe(canvas.current!, setPin);
     return () => scene.current?.stop();
   }, []);
 
   useEffect(() => { scene.current?.select(symbol); }, [symbol]);
   useEffect(() => { scene.current?.pause(paused); }, [paused]);
 
+  useEffect(() => {
+    if (!pin) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') scene.current?.clear();
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [pin]);
+
   return (
     <>
       <canvas ref={canvas} className="hero-surface" aria-hidden="true" />
+      <div
+        className="hero-inspector"
+        role="group"
+        tabIndex={0}
+        aria-label="Globe markets. Use the left and right arrow keys to explore visible exchanges."
+        aria-describedby={pin ? 'market-info' : undefined}
+        onPointerMove={event => {
+          if (event.pointerType === 'touch' || event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          scene.current?.hover(event.clientX - rect.left, event.clientY - rect.top);
+        }}
+        onPointerLeave={() => scene.current?.clear()}
+        onFocus={event => {
+          if (event.currentTarget.matches(':focus-visible')) scene.current?.step(1);
+        }}
+        onBlur={() => scene.current?.clear()}
+        onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          scene.current?.step(event.key === 'ArrowLeft' ? -1 : 1);
+        }}
+      >
+        {pin && <MarketInfo key={pin.city} pin={pin} />}
+      </div>
       <button
         type="button"
         className="hero-playback"
@@ -35,6 +69,37 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
         <MarketQuotes pending={funds} onSelect={setSymbol} />
       </Suspense>
     </>
+  );
+}
+
+function MarketInfo({ pin }: { pin: MarketPin }) {
+  const { city, market, x, y, above, hue } = pin;
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(new Date()), 60000 - Date.now() % 60000);
+    return () => window.clearTimeout(timer);
+  }, [now]);
+
+  return (
+    <div
+      id="market-info"
+      role="tooltip"
+      className="market-info"
+      data-above={above}
+      style={{ '--pin-x': `${x}px`, '--pin-hue': hue, top: y } as CSSProperties}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <strong className="text-base font-semibold tracking-tight">{city}</strong>
+        <span className="text-xs font-semibold tracking-wider text-[hsl(var(--pin-hue)_100%_81%)]">{market.code}</span>
+      </div>
+      <p className="mt-0.5 text-[13px] text-gray-400">{market.exchange}</p>
+      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+        <span className="flex items-center gap-1.5 text-gray-500"><Clock3 size={14} aria-hidden />Local time</span>
+        <time dateTime={now.toISOString()}>{now.toLocaleTimeString('en-US', {
+          timeZone: market.timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+        })}</time>
+      </div>
+    </div>
   );
 }
 
