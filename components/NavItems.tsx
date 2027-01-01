@@ -1,33 +1,45 @@
-'use client';
-
 import Link from 'next/link';
-import { useParams, usePathname, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import { DEFAULT_SYMBOL } from '@/lib/constants';
+import { BookOpen, ChartCandlestick, LayoutDashboard, Newspaper, Search, Star } from 'lucide-react';
+import { DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu';
 
-export default function NavItems() {
-  const path = usePathname();
-  const { symbol } = useParams<{ symbol?: string }>();
-  const query = useSearchParams();
-  // The shared header stays mounted while the user visits Markets or Watchlist.
-  const [lastStock, setLastStock] = useState(DEFAULT_SYMBOL);
-  const selected = symbol ?? (path === '/news' ? query.get('symbol') : null);
-  if (selected && lastStock !== selected) setLastStock(selected);
-  const ticker = encodeURIComponent(lastStock);
-  const links = [
-    ['Markets', '/', path === '/'],
-    ['Watchlist', '/watchlist', path === '/watchlist'],
-    ['Research', `/stocks/${ticker}`, path.startsWith('/stocks/')],
-    ['News', `/news?symbol=${ticker}`, path === '/news'],
-  ] as const;
+type NavItemsProps = {
+  ticker: string;
+  docs?: string;
+  onSearch: () => void;
+};
 
+/** The original compact navigation, plus the selected stock's research and news. */
+export default function NavItems({ ticker, docs, onSearch }: NavItemsProps) {
+  const symbol = encodeURIComponent(ticker);
   return (
-    <nav className="header-nav" aria-label="Primary navigation">
-      {links.map(([label, href, active]) =>
-        <Link className="tab-link" key={label} href={href} aria-current={active ? 'page' : undefined}>
-          {label}
-        </Link>
-      )}
-    </nav>
+    <>
+      <div className="lg:hidden">
+        {docs && <>
+          <DropdownMenuItem asChild className="user-menu-item">
+            <a href={docs} target="_blank" rel="noopener noreferrer"><BookOpen aria-hidden />Docs</a>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator className="user-menu-separator" />
+        </>}
+        <DropdownMenuItem asChild className="user-menu-item">
+          <Link href="/"><LayoutDashboard aria-hidden />Overview</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="user-menu-separator" />
+        <DropdownMenuItem onSelect={onSearch} className="user-menu-item">
+          <Search aria-hidden />Search
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="user-menu-separator" />
+        <DropdownMenuItem asChild className="user-menu-item">
+          <Link href="/watchlist"><Star aria-hidden />Watchlist</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="user-menu-separator" />
+      </div>
+      <DropdownMenuItem asChild className="user-menu-item">
+        <Link href={`/stocks/${symbol}`}><ChartCandlestick aria-hidden />Research</Link>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator className="user-menu-separator" />
+      <DropdownMenuItem asChild className="user-menu-item">
+        <Link href={`/news?symbol=${symbol}`}><Newspaper aria-hidden />News</Link>
+      </DropdownMenuItem>
+    </>
   );
 }

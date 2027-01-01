@@ -20,8 +20,8 @@ export function Change({ percent, amount }: { percent?: number; amount?: number 
   );
 }
 
-export function Sparkline({ curve, change, market = false }: {
-  curve: number[] | null; change?: number; market?: boolean;
+export function Sparkline({ curve, change }: {
+  curve: number[] | null; change?: number;
 }) {
   const id = useId();
   if (!curve) return <span className="sparkline" />;
@@ -30,20 +30,14 @@ export function Sparkline({ curve, change, market = false }: {
     <svg className={cn('sparkline', change < 0 ? 'quote-down' : 'quote-up')}
       aria-label="Estimated one-year price trend" role="img" viewBox="0 0 1000 100" preserveAspectRatio="none">
       <defs>
-        <linearGradient id={id} x2={market ? '100%' : '0%'} y2={market ? '0%' : '100%'}>
-          {market ? <>
-            <stop stopColor="#47c6ff" />
-            <stop offset=".5" stopColor="#9695ff" />
-            <stop offset="1" stopColor="#eeafff" />
-          </> : <>
-            <stop stopColor="currentColor" stopOpacity=".23" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </>}
+        <linearGradient id={id} x2="0%" y2="100%">
+          <stop stopColor="currentColor" stopOpacity=".23" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </linearGradient>
       </defs>
-      {!market && <path d={line + 'L1000 105H0Z'} fill={`url(#${id})`} />}
-      <path d={line} fill="none" stroke={market ? `url(#${id})` : 'currentColor'}
-        strokeWidth={market ? 2 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={line + 'L1000 105H0Z'} fill={`url(#${id})`} />
+      <path d={line} fill="none" stroke="currentColor"
+        strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

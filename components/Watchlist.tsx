@@ -9,6 +9,8 @@ import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { showRemovedToast, toFailedResult } from '@/lib/watchlist-toasts';
 import { toast } from 'sonner';
+import SearchCommand from './SearchCommand';
+import Waveform from './Waveform';
 import TickerTag from './TickerTag';
 import TradingViewWidget from './TradingViewWidget';
 import WatchlistNews from './WatchlistNews';
@@ -18,7 +20,7 @@ interface WatchlistProps {
   /** The S&P 500, shown in place of stocks while the watchlist is empty. */
   marketFund: WatchlistQuote;
   news: MarketNewsArticle[];
-  userId: string;
+  userId?: string;
 }
 
 const formatMarketCap = (millions: number) => {
@@ -210,6 +212,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   };
 
   const addStock = (symbol: string, company: string, tradingViewSymbol?: string) => {
+    if (!userId) return;
     setStocks((prev) =>
       prev.some((item) => item.symbol === symbol)
         ? prev
@@ -217,7 +220,21 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
     );
   };
 
+  const handleSearchWatchlistToggle = (stock: StockWithWatchlistStatus, isAdded: boolean) => {
+    const symbol = stock.symbol.toUpperCase();
+
+    if (isAdded) addStock(symbol, stock.name || symbol);
+    else setStocks((prev) => prev.filter((item) => item.symbol !== symbol));
+  };
+
   const handleAddSuggested = async ({ symbol, name, tradingViewSymbol }: (typeof SUGGESTED_STOCKS)[number]) => {
+    if (!userId) {
+      toast.info('Watchlists require a free account', {
+        action: { label: 'Sign up', onClick: () => router.push('/sign-up') },
+      });
+      return;
+    }
+
     setAddingSymbol(symbol);
 
     const result = await addToWatchlist(symbol, name).catch(toFailedResult);
@@ -281,6 +298,17 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   return (
     <div className="flex w-full flex-col gap-10">
       <section>
+        <div className="watchlist-header">
+          {isEmpty && <p className="watchlist-prompt">Add a stock to follow its price and news</p>}
+          <h1 className="watchlist-title">Watchlist</h1>
+          <Waveform />
+          <SearchCommand
+            userId={userId}
+            watchlistSymbols={stocks.map((stock) => stock.symbol)}
+            onWatchlistToggle={handleSearchWatchlistToggle}
+          />
+        </div>
+
         <div className="watchlist-panel">
           <div className="watchlist-list scrollbar-hide-default">
             {isEmpty ? (

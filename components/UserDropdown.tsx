@@ -30,7 +30,9 @@ type UserMenuPlacement = {
 const UserDropdown = ({
     user,
     isGuest = false,
+    children,
 }: {
+    children: React.ReactNode;
     user: User;
     isGuest?: boolean;
 }) => {
@@ -140,13 +142,16 @@ const UserDropdown = ({
                     ref={triggerRef}
                     variant="ghost"
                     aria-label={`Account menu for ${user.name}`}
-                    className="size-10 cursor-pointer rounded-full bg-transparent! p-0!"
+                    className="group h-10 max-w-full cursor-pointer bg-transparent! px-3!"
                 >
                     <Avatar className="size-8 lg:size-9">
                         <AvatarFallback className="bg-[#202439] text-sm font-bold text-signal-light hover:bg-gray-600">
                             {user.name[0].toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
+                    <span className="hidden max-w-[13vw] truncate text-base font-medium text-gray-400 group-hover:text-signal-light md:block">
+                        {user.name}
+                    </span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -182,12 +187,12 @@ const UserDropdown = ({
                         <DropdownMenuItem asChild className="user-menu-item">
                             <Link href="/sign-in"><LogIn aria-hidden />Sign in</Link>
                         </DropdownMenuItem>
+                        <DropdownMenuSeparator className="user-menu-separator" />
+                        {children}
                     </>
                 ) : (
                     <>
-                        <DropdownMenuItem asChild className="user-menu-item">
-                            <a href="https://www.tradingview.com/widget-docs/getting-started" target="_blank" rel="noopener noreferrer">TradingView docs</a>
-                        </DropdownMenuItem>
+                        {children}
                         <DropdownMenuSeparator className="user-menu-separator" />
                         <DropdownMenuItem onClick={handleSignOut} className="user-menu-item">
                             <LogOut aria-hidden="true" />

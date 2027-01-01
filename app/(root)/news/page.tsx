@@ -8,6 +8,7 @@ import { DEFAULT_SYMBOL, SUGGESTED_STOCKS } from '@/lib/constants';
 import { getNews } from '@/lib/actions/finnhub.actions';
 import { getSavedStocks } from '@/lib/actions/watchlist.actions';
 import { getServerSession } from '@/lib/better-auth/session';
+import { getSnapshot } from '@/lib/finnhub';
 import { getStockDetails } from '@/lib/stock-details';
 
 function age(timestamp: number) {
@@ -25,11 +26,12 @@ export default async function News({ searchParams }: { searchParams: Promise<New
   const symbol = typeof params.symbol === 'string' && params.symbol.trim()
     ? params.symbol.trim().toUpperCase() : DEFAULT_SYMBOL;
   const all = params.feed === 'all';
-  const [session, saved, details, stories] = await Promise.all([
-    getServerSession(), getSavedStocks(), getStockDetails(symbol),
+  const [session, saved, details, snapshot, stories] = await Promise.all([
+    getServerSession(), getSavedStocks(), getStockDetails(symbol), getSnapshot(symbol, symbol),
     getNews(all ? [] : [symbol], 12, false).catch(() => null),
   ]);
-  const { stock, tradingViewSymbol, exchange } = details;
+  const { company, tradingViewSymbol, exchange } = details;
+  const stock = { ...snapshot, company };
   const userId = session?.user?.id;
   const href = `/news?symbol=${encodeURIComponent(symbol)}`;
   const choices = saved.length ? saved : SUGGESTED_STOCKS.slice(0, 6);

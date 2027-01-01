@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
-import {ChevronDown, CornerDownLeft, Loader2, Plus, Search, Star, TrendingUp} from "lucide-react";
+import {ChevronDown, CornerDownLeft, Loader2, Plus, Star, TrendingUp} from "lucide-react";
 import Link from "next/link";
 import {searchStocksWithStatus} from "@/lib/actions/finnhub.actions";
 import { addToWatchlist, getSearchDefaults, removeFromWatchlist } from "@/lib/actions/watchlist.actions";
@@ -16,8 +16,14 @@ export default function SearchCommand({
   renderAs = 'button',
   label = 'Add stock',
   userId,
+  externalOpen,
+  onExternalOpenChange,
+  watchlistSymbols,
+  onWatchlistToggle,
 }: SearchCommandProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen ?? internalOpen;
+  const setOpen = onExternalOpenChange ?? setInternalOpen;
   const [searchTerm, setSearchTerm] = useState("")
   const [submittedQuery, setSubmittedQuery] = useState("")
   const [loading, setLoading] = useState(false)
@@ -25,7 +31,7 @@ export default function SearchCommand({
   const [popularStocks, setPopularStocks] = useState<StockWithWatchlistStatus[] | null>(null);
   const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>([]);
   const [updatingSymbol, setUpdatingSymbol] = useState<string | null>(null);
-  const [trackedSymbols, setTrackedSymbols] = useState<Set<string>>(() => new Set());
+  const [trackedSymbols, setTrackedSymbols] = useState<Set<string>>(() => toSymbolSet(watchlistSymbols ?? []));
   const router = useRouter();
 
   const trimmedSearchTerm = searchTerm.trim();
@@ -34,6 +40,15 @@ export default function SearchCommand({
   const displayStocks = isSearchMode ? stocks : (popularStocks ?? []).slice(0, 10);
   const isLoadingList = loading || (!isSearchMode && popularStocks === null);
   const resultCount = displayStocks.length;
+
+  // The watchlist page passes its live symbols; everywhere else they come from getSearchDefaults.
+  const hasExternalSymbols = watchlistSymbols !== undefined;
+
+  const [prevWatchlistSymbols, setPrevWatchlistSymbols] = useState(watchlistSymbols);
+  if (watchlistSymbols !== prevWatchlistSymbols) {
+    setPrevWatchlistSymbols(watchlistSymbols);
+    if (watchlistSymbols) setTrackedSymbols(toSymbolSet(watchlistSymbols));
+  }
 
   useEffect(() => {
     if (renderAs !== 'header') return;
@@ -46,7 +61,7 @@ export default function SearchCommand({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [renderAs]);
+  }, [renderAs, setOpen]);
 
   // Load popular stocks and the user's watchlist each time the dialog opens, so no page render waits on them.
   useEffect(() => {
@@ -58,7 +73,7 @@ export default function SearchCommand({
       .then((defaults) => {
         if (cancelled) return;
         setPopularStocks(defaults.stocks);
-        setTrackedSymbols(toSymbolSet(defaults.watchlistSymbols));
+        if (!hasExternalSymbols) setTrackedSymbols(toSymbolSet(defaults.watchlistSymbols));
       })
       .catch(() => {
         if (!cancelled) setPopularStocks(prev => prev ?? []);
@@ -67,7 +82,7 @@ export default function SearchCommand({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, hasExternalSymbols]);
 
   // An iPhone's keyboard covers the page without resizing it, and can slide it up. This keeps the dialog in the part still showing.
   useEffect(() => {
@@ -179,9 +194,11 @@ export default function SearchCommand({
     ).catch(toFailedResult);
 
     if (result.success || (!wasAdded && result.error === 'Stock already in watchlist')) {
+      onWatchlistToggle?.(stock, !wasAdded);
       if (result.removed) {
         showRemovedToast(result.removed, () => {
           setTrackedSymbols(prev => new Set(prev).add(symbol));
+          onWatchlistToggle?.(stock, true);
           router.refresh();
         });
       } else {
@@ -205,13 +222,11 @@ export default function SearchCommand({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        aria-label={renderAs === 'header' ? 'Search stocks' : renderAs === 'news' || renderAs === 'research' ? `Change stock, currently ${label}` : label}
+        aria-label={renderAs === 'header' ? 'Search stocks' : renderAs === 'news' ? `Change stock, currently ${label}` : label}
         aria-haspopup="dialog"
-        className={{ header: 'header-search', icon: 'icon-btn', button: 'btn btn-primary add-stock',
-          research: 'symbol-picker', news: 'btn news-picker' }[renderAs]}>
-        {renderAs === 'header' ? <>
-          <Search size={19} aria-hidden /><span>Search stocks</span><kbd>/</kbd>
-        </> : renderAs === 'research' || renderAs === 'news' ? <>
+        className={{ header: 'tab-link', icon: 'icon-btn', button: 'btn btn-primary',
+          news: 'btn news-picker' }[renderAs]}>
+        {renderAs === 'header' ? 'Search' : renderAs === 'news' ? <>
           {label}<ChevronDown size={18} aria-hidden />
         </> : <>
           <Plus size={19} aria-hidden />{renderAs !== 'icon' && label}

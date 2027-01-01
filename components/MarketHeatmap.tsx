@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Waveform from './Waveform';
 import TradingViewWidget from './TradingViewWidget';
 import { HEATMAP_OPTIONS } from '@/lib/constants';
 
@@ -9,9 +10,10 @@ const periods = { '1D': 'change', '1W': 'Perf.W', '1M': 'Perf.1M' };
 export default function MarketHeatmap() {
   const [period, setPeriod] = useState('1D');
   return (
-    <section className="panel heatmap">
-      <header>
-        <h2 className="panel-heading">Market heatmap</h2>
+    <section className="heatmap xl:col-span-2">
+      <header className="dashboard-title">
+        <h2>Stock Heatmap</h2>
+        <Waveform />
         <div role="group" aria-label="Heatmap period">
           {Object.keys(periods).map(label =>
             <button key={label} type="button" aria-pressed={label === period} onClick={() => setPeriod(label)}>
@@ -19,7 +21,7 @@ export default function MarketHeatmap() {
             </button>)}
         </div>
       </header>
-      <TradingViewWidget widget="tv-heatmap" options={{ ...HEATMAP_OPTIONS, 'block-color': periods[period] }} className="h-full" />
+      <TradingViewWidget widget="tv-heatmap" options={{ ...HEATMAP_OPTIONS, 'block-color': periods[period] }} className="h-[600px]" />
     </section>
   );
 }

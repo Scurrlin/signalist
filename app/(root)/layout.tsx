@@ -24,7 +24,7 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
         <div className="min-h-svh text-gray-100">
             <Header user={user} />
 
-            <main className="app-shell pb-6">
+            <main className="container py-10">
                 {children}
             </main>
         </div>

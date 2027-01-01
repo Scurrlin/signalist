@@ -32,7 +32,11 @@ declare global {
     };
 
     type SearchCommandProps = {
-        renderAs?: 'button' | 'header' | 'icon' | 'research' | 'news';
+        renderAs?: 'button' | 'header' | 'icon' | 'news';
+        externalOpen?: boolean;
+        onExternalOpenChange?: (open: boolean) => void;
+        watchlistSymbols?: string[];
+        onWatchlistToggle?: (stock: StockWithWatchlistStatus, isAdded: boolean) => void;
         label?: string;
         userId?: string;
     };

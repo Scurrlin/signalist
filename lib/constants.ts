@@ -32,6 +32,11 @@ export const MARKET_DATA_OPTIONS = {
     'symbol-sectors': MARKET_SECTORS,
 };
 
+export const STOCK_NEWS_OPTIONS = (symbol: string) => ({
+    symbol,
+    'news-type': 'all', // "top-stories" is empty for many stocks
+});
+
 export const MINI_CHART_OPTIONS = (symbol: string) => ({
     symbol,
     'time-frame': '12M',

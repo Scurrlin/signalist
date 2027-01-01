@@ -1,53 +1,78 @@
+import { ArrowUpRight } from 'lucide-react';
+import TradingViewWidget from '@/components/TradingViewWidget';
 import StockDetailsClient from '@/components/StockDetailsClient';
-import MarketFooter from '@/components/MarketFooter';
 import Waveform from '@/components/Waveform';
-import { Change, price } from '@/components/Quote';
 import WatchlistButton from '@/components/WatchlistButton';
-import SearchCommand from '@/components/SearchCommand';
 import { getServerSession } from '@/lib/better-auth/session';
 import { getCurrentWatchlistSymbols } from '@/lib/actions/watchlist.actions';
 import { getStockDetails } from '@/lib/stock-details';
+import { FINANCIALS_OPTIONS, MINI_CHART_OPTIONS, STOCK_NEWS_OPTIONS, TECHNICAL_ANALYSIS_OPTIONS } from '@/lib/constants';
 
 export default async function StockDetails({ params }: StockDetailsPageProps) {
   const symbol = (await params).symbol.toUpperCase();
   const [details, session, saved] = await Promise.all([
     getStockDetails(symbol), getServerSession(), getCurrentWatchlistSymbols(),
   ]);
-  const { stock, profile, exchange, tradingViewSymbol, isUnavailable, isFund } = details;
-  const userId = session?.user?.id;
+  const { company, profile, exchange, tradingViewSymbol, isUnavailable, isFund } = details;
+  const website = profile?.weburl;
+  const facts = [
+    ['Symbol', symbol], ['Exchange', exchange], ['Industry', profile?.finnhubIndustry],
+    ['Country', profile?.country], ['Currency', profile?.currency], ['IPO date', profile?.ipo],
+  ];
 
   return (
-    <>
-      <div className="page-heading">
-        <Waveform />
-        <div className="min-w-0">
-          <h1 className="research-title">
-            <SearchCommand renderAs="research" label={symbol} userId={userId} />
-            <span className="truncate" title={stock.company}>{stock.company}</span>
-          </h1>
-          <div className="research-price">
-            {stock.currentPrice && <>
-              <strong>{price(stock.currentPrice)}</strong>
-              <Change percent={stock.changePercent} amount={stock.change} />
-            </>}
-            <span className={stock.currentPrice ? 'max-sm:hidden' : undefined}>
-              {[exchange, profile?.currency ?? 'USD'].filter(Boolean).join(' · ')}
-            </span>
+    <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
+      <section className="flex w-full flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="stock-heading flex items-center justify-between gap-4">
+            <h1 className="min-w-0 text-xl font-semibold tracking-tight text-gray-100 md:text-2xl">{company}</h1>
+            <Waveform />
+            {(!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={company}
+              saved={saved.includes(symbol)} guest={!session?.user} />}
           </div>
+
+          {isUnavailable ? (
+            <div className="panel grid min-h-[440px] place-content-center gap-2 px-5 text-center">
+              <h2 className="text-xl font-semibold">{symbol} isn&apos;t available</h2>
+              <p className="text-gray-400">Charts and data cover stocks and ETFs listed in the US.</p>
+            </div>
+          ) : (
+            <>
+              <TradingViewWidget widget="tv-mini-chart" options={MINI_CHART_OPTIONS(tradingViewSymbol)} className="h-[280px]" />
+              <StockDetailsClient tradingViewSymbol={tradingViewSymbol} />
+            </>
+          )}
         </div>
-        {(!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={stock.company}
-          saved={saved.includes(symbol)} guest={!userId} />}
-      </div>
-      {isUnavailable ? (
-        <section className="panel grid min-h-[400px] place-content-center gap-2 p-6 text-center">
-          <h2 className="text-xl font-semibold">{symbol} isn&apos;t available</h2>
-          <p className="text-gray-400">Charts and data cover stocks and ETFs listed in the US.</p>
-        </section>
-      ) : (
-        <StockDetailsClient key={symbol} symbol={symbol} company={stock.company} exchange={exchange} profile={profile}
-          tradingViewSymbol={tradingViewSymbol} isFund={isFund} />
-      )}
-      <MarketFooter symbol={tradingViewSymbol} charts />
-    </>
+
+        {!isUnavailable && (
+          <div className="grid w-full grid-cols-1 gap-6 min-[1025px]:grid-cols-2">
+            {/* ETFs have no news here and only two sections of financials. */}
+            {!isFund && (
+              <TradingViewWidget widget="tv-news-feed" options={STOCK_NEWS_OPTIONS(tradingViewSymbol)}
+                className="h-[496px] min-[1025px]:h-[460px]" />
+            )}
+            <div className="max-[1025px]:order-first">
+              <TradingViewWidget widget="tv-technical-analysis" options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
+                className="h-[460px]" />
+            </div>
+            <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
+              <TradingViewWidget widget="tv-fundamental-data" options={FINANCIALS_OPTIONS(tradingViewSymbol)}
+                className={isFund ? 'h-[460px]' : 'h-[1760px] @min-[600px]:h-[960px]'} />
+            </div>
+          </div>
+        )}
+
+        {profile && !isUnavailable && (
+          <details className="panel">
+            <summary className="cursor-pointer p-4 font-semibold sm:px-6">Company profile</summary>
+            <div className="stock-profile">
+              <dl>{facts.map(([name, value]) => value && <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+              {website && /^https?:\/\//i.test(website) && <a className="footer-link inline-flex items-center gap-1"
+                href={website} target="_blank" rel="noopener noreferrer">Company website <ArrowUpRight size={16} /></a>}
+            </div>
+          </details>
+        )}
+      </section>
+    </div>
   );
 }
