@@ -1,62 +1,51 @@
-"use client";
-import { useState } from "react";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+'use client';
 
-const WatchlistButton = ({
-  symbol,
-  isInWatchlist,
-  onWatchlistChange,
-  isGuest = false,
-}: WatchlistButtonProps) => {
-  const [isLoading, setIsLoading] = useState(false);
-  // Until the pointer leaves, a stock just added doesn't turn the button red.
-  const [isJustAdded, setIsJustAdded] = useState(false);
+import { useOptimistic, useTransition } from 'react';
+import { Star } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { addToWatchlist, removeFromWatchlist } from '@/lib/actions/watchlist.actions';
+import { showRemovedToast, toFailedResult } from '@/lib/watchlist-toasts';
+
+type Props = {
+  symbol: string;
+  company: string;
+  saved: boolean;
+  guest: boolean;
+  compact?: boolean;
+};
+
+export default function WatchlistButton({ symbol, company, saved, guest, compact }: Props) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [selected, setSelected] = useOptimistic(saved);
+  const label = selected ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`;
 
-  const handleClick = async () => {
-    if (isGuest) {
-      toast.info(<>Watchlists require <br className="toast-break" />a free account</>, {
-        action: {
-          label: 'Sign Up',
-          onClick: () => router.push('/sign-up'),
-        },
+  const toggle = () => {
+    if (guest) {
+      toast.info('Watchlists require a free account', {
+        action: { label: 'Sign up', onClick: () => router.push('/sign-up') },
       });
       return;
     }
-
-    if (isLoading) return;
-    if (!onWatchlistChange) return;
-
-    const next = !isInWatchlist;
-    setIsLoading(true);
-    setIsJustAdded(next);
-
-    try {
-      await onWatchlistChange(symbol, next);
-    } finally {
-      setIsLoading(false);
-    }
+    startTransition(async () => {
+      setSelected(!selected);
+      const result = await (selected ? removeFromWatchlist(symbol) : addToWatchlist(symbol, company)).catch(toFailedResult);
+      if (!result.success) {
+        toast.error(result.error || 'Failed to update watchlist');
+        return;
+      }
+      if (result.removed) showRemovedToast(result.removed, () => router.refresh());
+      else toast.success(`Added ${symbol}`);
+      router.refresh();
+    });
   };
 
   return (
-    <button
-      type="button"
-      className={cn("btn", !isInWatchlist && "btn-primary", isInWatchlist && !isJustAdded && "btn-danger")}
-      onClick={handleClick}
-      onPointerLeave={() => setIsJustAdded(false)}
-      disabled={isLoading}
-    >
-      {isInWatchlist ? <Trash2 className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-      {/* Phones show just "Add" or "Remove", which leaves room for the company's name. */}
-      <span>
-        {isInWatchlist ? "Remove" : "Add"}
-        <span className="max-sm:sr-only">{isInWatchlist ? " from watchlist" : " to watchlist"}</span>
-      </span>
+    <button type="button" className={compact ? 'icon-btn card-star' : 'btn save-btn'}
+      onClick={toggle} aria-pressed={selected} title={label} aria-label={label} disabled={pending}>
+      <Star size={19} fill={selected ? 'currentColor' : 'none'} aria-hidden />
+      {!compact && <span className="max-sm:sr-only">{selected ? 'Saved' : 'Save'}</span>}
     </button>
   );
-};
-
-export default WatchlistButton;
+}

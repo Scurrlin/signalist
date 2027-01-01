@@ -2,6 +2,7 @@
 
 import { getDateRange, validateArticle, formatArticle } from '@/lib/utils';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
+import { fetchJSON } from '@/lib/finnhub';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { searchUsListings } from '@/lib/us-listings';
 
@@ -22,21 +23,6 @@ type StockSearchResponse =
     reason?: 'rate-limit' | 'config' | 'fetch';
   };
 
-async function fetchJSON<T>(url: string, revalidateSeconds?: number): Promise<T> {
-  const options: RequestInit & { next?: { revalidate?: number } } = revalidateSeconds
-    ? { cache: 'force-cache', next: { revalidate: revalidateSeconds } }
-    : { cache: 'no-store' };
-
-  const res = await fetch(url, options);
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Fetch failed ${res.status}: ${text}`);
-  }
-  return (await res.json()) as T;
-}
-
-export { fetchJSON };
-
 export async function getStockProfile(symbol: string): Promise<ProfileData | null> {
   try {
     const token = process.env.FINNHUB_API_KEY;
@@ -49,7 +35,7 @@ export async function getStockProfile(symbol: string): Promise<ProfileData | nul
       return null;
     }
 
-    const url = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(trimmed)}&token=${token}`;
+    const url = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(trimmed)}`;
     return await fetchJSON<ProfileData>(url, 3600);
   } catch (err) {
     console.error('getStockProfile error:', err);
@@ -83,7 +69,7 @@ const OLDER_NEWS_DAYS = 30;
 const MARKET_NEWS_SYMBOL = 'SPY';
 
 /** News for the given stocks. A short list is filled with their older stories, then with general market news. */
-export async function getNews(symbols: string[] = [], limit = 8): Promise<MarketNewsArticle[]> {
+export async function getNews(symbols: string[] = [], limit = 8, fillWithMarket = true): Promise<MarketNewsArticle[]> {
   try {
     const ip = await getClientIp();
     if (!checkRateLimit(`getNews:${ip}`, 30, 60_000)) {
@@ -101,7 +87,7 @@ export async function getNews(symbols: string[] = [], limit = 8): Promise<Market
 
     const fetchCompanyNews = async (symbol: string, days: number) => {
       const { from, to } = getDateRange(days);
-      const url = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}&token=${token}`;
+      const url = `${FINNHUB_BASE_URL}/company-news?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}`;
       return getUniqueNewsArticles((await fetchJSON<RawNewsArticle[]>(url, 300)) || []);
     };
 
@@ -139,7 +125,7 @@ export async function getNews(symbols: string[] = [], limit = 8): Promise<Market
       collected.sort((a, b) => b.datetime - a.datetime);
     }
 
-    if (collected.length < limit) {
+    if (collected.length < limit && (cleanSymbols.length === 0 || fillWithMarket)) {
       const marketNews = await fetchCompanyNews(MARKET_NEWS_SYMBOL, RECENT_NEWS_DAYS).catch((e) => {
         // The stocks' own stories are still worth showing.
         if (collected.length === 0) throw e;
@@ -195,7 +181,7 @@ export async function searchStocksWithStatus(query?: string): Promise<StockSearc
       const profiles = await Promise.all(
         top.map(async (sym) => {
           try {
-            const url = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(sym)}&token=${token}`;
+            const url = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(sym)}`;
             // Revalidate every hour
             const profile = await fetchJSON<StockProfile>(url, 3600);
             return { sym, profile };

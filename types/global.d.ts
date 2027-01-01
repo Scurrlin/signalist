@@ -20,6 +20,7 @@ declare global {
         register: UseFormRegister;
         error?: FieldError;
         validation?: RegisterOptions;
+        autoComplete?: string;
         disabled?: boolean;
         value?: string;
     };
@@ -31,15 +32,9 @@ declare global {
     };
 
     type SearchCommandProps = {
-        renderAs?: 'button' | 'text' | 'hidden';
+        renderAs?: 'button' | 'header' | 'icon' | 'research' | 'news';
         label?: string;
-        onSearchOpen?: () => void;
-        externalOpen?: boolean;
-        onExternalOpenChange?: (open: boolean) => void;
         userId?: string;
-        isGuest?: boolean;
-        watchlistSymbols?: string[];
-        onWatchlistToggle?: (stock: StockWithWatchlistStatus, isAdded: boolean) => void;
     };
 
     type User = {
@@ -72,16 +67,29 @@ declare global {
         }>;
     };
 
-    type WatchlistButtonProps = {
-        symbol: string;
-        isInWatchlist: boolean;
-        onWatchlistChange?: (symbol: string, isAdded: boolean) => Promise<void>;
-        isGuest?: boolean;
+    type QuoteData = {
+        /** The latest price. */
+        c?: number;
+        /** The day's change, in percent. */
+        dp?: number;
+        d?: number;
+        /** The previous close. */
+        pc?: number;
+        /** When the price is from, in seconds. */
+        t?: number;
     };
 
-    type QuoteData = {
-        c?: number;
-        dp?: number;
+    type MarketFund = {
+        symbol: string;
+        /** The index it follows. */
+        label: string;
+        price?: number;
+        change?: number;
+        changePercent?: number;
+        /** Like "Dec 31". */
+        date?: string;
+        /** The past year's heights, from 0 to 1 (see price-curve.ts). */
+        curve: number[] | null;
     };
 
     type ProfileData = {
@@ -89,7 +97,13 @@ declare global {
         exchange?: string;
         logo?: string;
         currency?: string;
+        /** In millions, like the shares. */
         marketCapitalization?: number;
+        shareOutstanding?: number;
+        country?: string;
+        weburl?: string;
+        ipo?: string;
+        finnhubIndustry?: string;
     };
 
     type EarningsData = {
@@ -97,7 +111,17 @@ declare global {
     };
 
     type FinancialsData = {
-        metric?: { [key: string]: number };
+        metric?: { [key: string]: number | undefined };
+    };
+
+    type StockSnapshot = {
+        symbol: string;
+        company: string;
+        currentPrice?: number;
+        quotedAt?: number;
+        change?: number;
+        changePercent?: number;
+        curve: number[] | null;
     };
 
     type StockWithData = {

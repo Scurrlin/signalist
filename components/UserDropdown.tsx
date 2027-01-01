@@ -14,10 +14,8 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {useRouter} from "next/navigation";
 import {Button} from "@/components/ui/button";
-import NavItems from "@/components/NavItems";
 import {deleteAccount, signOut} from "@/lib/actions/auth.actions";
 import Link from "next/link";
-import SearchCommand from "@/components/SearchCommand";
 import { toast } from "sonner";
 
 const SEARCH_DIALOG_SM_BREAKPOINT = 640;
@@ -39,7 +37,6 @@ const UserDropdown = ({
     const router = useRouter();
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
     const [menuPlacement, setMenuPlacement] = useState<UserMenuPlacement>({
@@ -100,11 +97,6 @@ const UserDropdown = ({
         }
     };
 
-    const handleOpenSearch = () => {
-        setDropdownOpen(false);
-        setSearchOpen(true);
-    };
-
     const handleDropdownOpenChange = (open: boolean) => {
         if (!open && isDeletingAccount) return;
 
@@ -147,19 +139,14 @@ const UserDropdown = ({
                 <Button
                     ref={triggerRef}
                     variant="ghost"
-                    className="group flex cursor-pointer items-center gap-3 text-gray-400 hover:bg-transparent! dark:hover:bg-transparent! focus-visible:outline-none data-[state=open]:bg-transparent!"
+                    aria-label={`Account menu for ${user.name}`}
+                    className="size-10 cursor-pointer rounded-full bg-transparent! p-0!"
                 >
-                    {/* The button is padded for the pointer, so the focus box goes on what's inside */}
-                    <span className="flex items-center gap-3 rounded-[3px] outline-offset-2 outline-gray-100 group-focus-visible:outline-2">
-                        <Avatar className="h-8 w-8 ring-1 ring-white/10">
-                            <AvatarFallback className="bg-blue-600 text-gray-100 text-sm font-bold">
-                                {user.name[0]}
-                            </AvatarFallback>
-                        </Avatar>
-                        <span className="hidden md:inline text-base font-medium text-gray-400 transition-colors group-hover:text-blue-600">
-                            {user.name}
-                        </span>
-                    </span>
+                    <Avatar className="size-8 lg:size-9">
+                        <AvatarFallback className="bg-[#202439] text-sm font-bold text-signal-light hover:bg-gray-600">
+                            {user.name[0].toUpperCase()}
+                        </AvatarFallback>
+                    </Avatar>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -186,64 +173,22 @@ const UserDropdown = ({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="user-menu-separator"/>
                 
-                {/* Guest users see Sign Up and Sign In options */}
                 {isGuest ? (
                     <>
-                        {/* Wide screens: Show only Sign Up and Sign In */}
-                        <div className="hidden space-y-1 lg:block">
-                            <DropdownMenuItem asChild className="user-menu-item">
-                                <Link href="/sign-up" className="w-full">
-                                    <UserPlus aria-hidden="true" />
-                                    Sign Up
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="user-menu-separator"/>
-                            <DropdownMenuItem asChild className="user-menu-item">
-                                <Link href="/sign-in" className="w-full">
-                                    <LogIn aria-hidden="true" />
-                                    Sign In
-                                </Link>
-                            </DropdownMenuItem>
-                        </div>
-                        
-                        {/* Compact header: Show auth actions plus collapsed nav links */}
-                        <div className="lg:hidden">
-                            <DropdownMenuItem asChild className="user-menu-item">
-                                <Link href="/sign-up" className="w-full">
-                                    <UserPlus aria-hidden="true" />
-                                    Sign Up
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="user-menu-separator"/>
-                            <DropdownMenuItem asChild className="user-menu-item">
-                                <Link href="/sign-in" className="w-full">
-                                    <LogIn aria-hidden="true" />
-                                    Sign In
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="user-menu-separator"/>
-                            <nav>
-                                <NavItems
-                                    isGuest={true}
-                                    inDropdown={true}
-                                    onOpenSearch={handleOpenSearch}
-                                />
-                            </nav>
-                        </div>
+                        <DropdownMenuItem asChild className="user-menu-item">
+                            <Link href="/sign-up"><UserPlus aria-hidden />Sign up</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="user-menu-separator" />
+                        <DropdownMenuItem asChild className="user-menu-item">
+                            <Link href="/sign-in"><LogIn aria-hidden />Sign in</Link>
+                        </DropdownMenuItem>
                     </>
                 ) : (
-                    <nav className="lg:hidden">
-                        <NavItems
-                            isGuest={false}
-                            inDropdown={true}
-                            onOpenSearch={handleOpenSearch}
-                            userId={user.id}
-                        />
-                    </nav>
-                )}
-                {!isGuest && (
                     <>
-                        <DropdownMenuSeparator className="user-menu-separator lg:hidden" />
+                        <DropdownMenuItem asChild className="user-menu-item">
+                            <a href="https://www.tradingview.com/widget-docs/getting-started" target="_blank" rel="noopener noreferrer">TradingView docs</a>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="user-menu-separator" />
                         <DropdownMenuItem onClick={handleSignOut} className="user-menu-item">
                             <LogOut aria-hidden="true" />
                             <span>Log Out</span>
@@ -297,13 +242,6 @@ const UserDropdown = ({
             </DropdownMenuContent>
         </DropdownMenu>
         
-        <SearchCommand 
-            renderAs="hidden"
-            externalOpen={searchOpen}
-            onExternalOpenChange={setSearchOpen}
-            userId={isGuest ? undefined : user.id}
-            isGuest={isGuest}
-        />
     </>
     )
 }

@@ -2,7 +2,8 @@
 
 import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
-import { fetchJSON, searchStocksWithStatus } from './finnhub.actions';
+import { searchStocksWithStatus } from './finnhub.actions';
+import { fetchJSON, getMetrics, getQuote } from '@/lib/finnhub';
 import { getServerSession } from '@/lib/better-auth/session';
 import { MARKET_FUND } from '@/lib/constants';
 import { getTradingViewSymbol, getUsListing, waitForListing } from '@/lib/us-listings';
@@ -30,19 +31,21 @@ const getCurrentUserId = async () => {
   return session?.user?.id;
 };
 
-export async function getCurrentWatchlistSymbols(): Promise<string[]> {
+export async function getSavedStocks(): Promise<{ symbol: string; company: string }[]> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) return [];
-
     await connectToDatabase();
-
-    const items = await Watchlist.find({ userId }, { symbol: 1 }).lean();
-    return items.map((i) => String(i.symbol));
+    const stocks = await Watchlist.find({ userId }, { symbol: 1, company: 1 }).sort({ addedAt: -1 }).lean();
+    return stocks.map(({ symbol, company }) => ({ symbol, company }));
   } catch (err) {
-    console.error('getCurrentWatchlistSymbols error:', err);
+    console.error('getSavedStocks error:', err);
     return [];
   }
+}
+
+export async function getCurrentWatchlistSymbols() {
+  return (await getSavedStocks()).map(stock => stock.symbol);
 }
 
 // Fetched when the search dialog opens, so no page render waits on it.
@@ -159,8 +162,7 @@ export async function updateWatchlistNewsPreference(symbol: string, newsEnabled:
 
 /** The S&P 500 fund's price. Without one, it still has a name and a chart. */
 export async function getMarketFund(): Promise<WatchlistQuote> {
-  const url = `${FINNHUB_BASE_URL}/quote?symbol=${MARKET_FUND.symbol}&token=${process.env.FINNHUB_API_KEY}`;
-  const quote = await fetchJSON<QuoteData>(url, 60).catch(() => null);
+  const quote = await getQuote(MARKET_FUND.symbol).catch(() => null);
   const currentPrice = toPositiveNumber(quote?.c);
 
   return { ...MARKET_FUND, currentPrice, changePercent: currentPrice && toNumber(quote?.dp) };
@@ -197,21 +199,18 @@ export async function getCurrentWatchlistWithData(): Promise<StockWithData[]> {
       items.map(async (item) => {
         try {
           // Fetch quote data, profile, metrics, and the next earnings date.
-          const quoteUrl = `${FINNHUB_BASE_URL}/quote?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
-          const profileUrl = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(item.symbol)}&token=${token}`;
-          const metricsUrl = `${FINNHUB_BASE_URL}/stock/metric?symbol=${encodeURIComponent(item.symbol)}&metric=all&token=${token}`;
-          const earningsUrl = `${FINNHUB_BASE_URL}/calendar/earnings?symbol=${encodeURIComponent(item.symbol)}&from=${today}&to=${earningsEnd}&token=${token}`;
+          const profileUrl = `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(item.symbol)}`;
+          const earningsUrl = `${FINNHUB_BASE_URL}/calendar/earnings?symbol=${encodeURIComponent(item.symbol)}&from=${today}&to=${earningsEnd}`;
           
           const listingPromise = getUsListing(item.symbol);
-          const [quote, profile, financials, earnings] = await Promise.all([
-            fetchJSON<QuoteData>(quoteUrl, 60).catch(() => null),
+          const [quote, profile, metric, earnings] = await Promise.all([
+            getQuote(item.symbol).catch(() => null),
             fetchJSON<ProfileData>(profileUrl, 3600).catch(() => null),
-            fetchJSON<FinancialsData>(metricsUrl, 3600).catch(() => null),
+            getMetrics(item.symbol).catch(() => undefined),
             fetchJSON<EarningsData>(earningsUrl, 86400).catch(() => null),
           ]);
           const listing = await waitForListing(listingPromise, profile?.exchange);
 
-          const metric = financials?.metric;
           const currentPrice = toPositiveNumber(quote?.c);
           const yearLow = toPositiveNumber(metric?.['52WeekLow']);
           const yearHigh = toPositiveNumber(metric?.['52WeekHigh']);

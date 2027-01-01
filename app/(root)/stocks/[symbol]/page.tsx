@@ -1,114 +1,53 @@
-import TradingViewWidget from "@/components/TradingViewWidget";
-import ResponsiveStockChart from "@/components/ResponsiveStockChart";
-import StockDetailsClient from "@/components/StockDetailsClient";
-import {
-  CANDLE_CHART_OPTIONS,
-  FINANCIALS_OPTIONS,
-  MINI_CHART_OPTIONS,
-  STOCK_NEWS_OPTIONS,
-  TECHNICAL_ANALYSIS_OPTIONS,
-} from "@/lib/constants";
-import { cookies } from "next/headers";
-import { getServerSession } from "@/lib/better-auth/session";
-import { getCurrentWatchlistSymbols } from "@/lib/actions/watchlist.actions";
-import { getStockProfile } from "@/lib/actions/finnhub.actions";
-import { getTradingViewSymbol, getUsListing, waitForListing } from "@/lib/us-listings";
+import StockDetailsClient from '@/components/StockDetailsClient';
+import MarketFooter from '@/components/MarketFooter';
+import Waveform from '@/components/Waveform';
+import { Change, price } from '@/components/Quote';
+import WatchlistButton from '@/components/WatchlistButton';
+import SearchCommand from '@/components/SearchCommand';
+import { getServerSession } from '@/lib/better-auth/session';
+import { getCurrentWatchlistSymbols } from '@/lib/actions/watchlist.actions';
+import { getStockDetails } from '@/lib/stock-details';
 
 export default async function StockDetails({ params }: StockDetailsPageProps) {
-  const { symbol } = await params;
-  const upperSymbol = symbol.toUpperCase();
-  const profilePromise = getStockProfile(upperSymbol);
-  const listingPromise = getUsListing(upperSymbol);
-  
-  // Check if user is a guest
-  const cookieStore = await cookies();
-  const guestMode = cookieStore.get('guest_mode');
-  const session = await getServerSession();
-  const isGuest = !session?.user && !!guestMode;
-
-  // Get user's watchlist to check if this stock is in it
-  let isInWatchlist = false;
-  let userId: string | undefined;
-  
-  if (session?.user?.email) {
-    userId = session.user.id;
-    const watchlistSymbols = await getCurrentWatchlistSymbols();
-    isInWatchlist = watchlistSymbols.includes(upperSymbol);
-  }
-
-  const profile = await profilePromise;
-  const listing = await waitForListing(listingPromise, profile?.exchange);
-  const company = profile?.name || listing?.name || upperSymbol;
-  const tradingViewSymbol = getTradingViewSymbol(upperSymbol, listing, profile?.exchange);
-  const isFund = listing?.type === 'ETP';
-  // Foreign listings end in a market code, like 7203.T. TradingView's widgets can't show them.
-  const isUnavailable = listing === null && !profile?.name && upperSymbol.includes('.');
+  const symbol = (await params).symbol.toUpperCase();
+  const [details, session, saved] = await Promise.all([
+    getStockDetails(symbol), getServerSession(), getCurrentWatchlistSymbols(),
+  ]);
+  const { stock, profile, exchange, tradingViewSymbol, isUnavailable, isFund } = details;
+  const userId = session?.user?.id;
 
   return (
-    <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
-      <section className="flex w-full flex-col gap-8">
-        <div className="flex min-w-0 flex-col gap-4">
-          <StockDetailsClient
-            symbol={upperSymbol}
-            company={company}
-            isInWatchlist={isInWatchlist}
-            isGuest={isGuest}
-            isUnavailable={isUnavailable}
-            userId={userId}
-          />
-
-          {isUnavailable ? (
-            <div className="flex min-h-[440px] flex-col items-center justify-center gap-2 rounded-xl border border-gray-600 bg-gray-800 px-5 text-center">
-              <h2 className="text-xl font-bold text-gray-100">{upperSymbol} isn&apos;t available</h2>
-              <p className="text-gray-400">Charts and data cover stocks and ETFs listed in the US.</p>
-            </div>
-          ) : (
-            <>
-              <TradingViewWidget
-                widget="tv-mini-chart"
-                options={MINI_CHART_OPTIONS(tradingViewSymbol)}
-                className="h-[280px]"
-              />
-
-              <ResponsiveStockChart
-                options={CANDLE_CHART_OPTIONS(tradingViewSymbol)}
-                className="h-[600px]"
-              />
-            </>
-          )}
-        </div>
-
-        {!isUnavailable && (
-          <div className="grid w-full grid-cols-1 gap-6 min-[1025px]:grid-cols-2">
-            {/* ETFs have no news here and only two sections of financials, so one short row holds everything. */}
-            {!isFund && (
-              <TradingViewWidget
-                widget="tv-news-feed"
-                options={STOCK_NEWS_OPTIONS(tradingViewSymbol)}
-                className="h-[496px] min-[1025px]:h-[460px]"
-              />
-            )}
-
-            {/* Above the news when stacked, and to its right when side by side. */}
-            <div className="max-[1025px]:order-first">
-              <TradingViewWidget
-                widget="tv-technical-analysis"
-                options={TECHNICAL_ANALYSIS_OPTIONS(tradingViewSymbol)}
-                className="h-[460px]"
-              />
-            </div>
-
-            <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
-              {/* One column of sections until the widget itself is 600px wide, then two. */}
-              <TradingViewWidget
-                widget="tv-fundamental-data"
-                options={FINANCIALS_OPTIONS(tradingViewSymbol)}
-                className={isFund ? 'h-[460px]' : 'h-[1760px] @min-[600px]:h-[960px]'}
-              />
-            </div>
+    <>
+      <div className="page-heading">
+        <Waveform />
+        <div className="min-w-0">
+          <h1 className="research-title">
+            <SearchCommand renderAs="research" label={symbol} userId={userId} />
+            <span className="truncate" title={stock.company}>{stock.company}</span>
+          </h1>
+          <div className="research-price">
+            {stock.currentPrice && <>
+              <strong>{price(stock.currentPrice)}</strong>
+              <Change percent={stock.changePercent} amount={stock.change} />
+            </>}
+            <span className={stock.currentPrice ? 'max-sm:hidden' : undefined}>
+              {[exchange, profile?.currency ?? 'USD'].filter(Boolean).join(' · ')}
+            </span>
           </div>
-        )}
-      </section>
-    </div>
+        </div>
+        {(!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={stock.company}
+          saved={saved.includes(symbol)} guest={!userId} />}
+      </div>
+      {isUnavailable ? (
+        <section className="panel grid min-h-[400px] place-content-center gap-2 p-6 text-center">
+          <h2 className="text-xl font-semibold">{symbol} isn&apos;t available</h2>
+          <p className="text-gray-400">Charts and data cover stocks and ETFs listed in the US.</p>
+        </section>
+      ) : (
+        <StockDetailsClient key={symbol} symbol={symbol} company={stock.company} exchange={exchange} profile={profile}
+          tradingViewSymbol={tradingViewSymbol} isFund={isFund} />
+      )}
+      <MarketFooter symbol={tradingViewSymbol} charts />
+    </>
   );
 }

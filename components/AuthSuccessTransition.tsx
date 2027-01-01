@@ -77,7 +77,7 @@ const AuthSuccessTransition = () => {
     }, [isActive, pathname]);
 
     // Show the sign-in success toast once the new page has rendered and, on smaller
-    // screens, once the black cover has lifted.
+    // screens, once the dark cover has lifted.
     useEffect(() => {
         if (isActive) return;
 
@@ -89,7 +89,7 @@ const AuthSuccessTransition = () => {
         <div
             aria-hidden="true"
             // display: none once faded out, so iOS Safari stops sampling it for the toolbar tint.
-            className={`fixed inset-0 z-[999999] bg-black transition-[opacity,display] transition-discrete duration-150 ${
+            className={`fixed inset-0 z-[999999] bg-gray-900 transition-[opacity,display] transition-discrete duration-150 ${
                 isActive ? 'block pointer-events-auto opacity-100 starting:opacity-0' : 'hidden pointer-events-none opacity-0'
             }`}
         />

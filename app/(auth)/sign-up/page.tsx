@@ -1,10 +1,9 @@
 'use client';
 
 import {useForm} from "react-hook-form";
-import {Button} from "@/components/ui/button";
+import { ArrowRight } from 'lucide-react';
 import InputField from "@/components/forms/InputField";
 import FooterLink from "@/components/forms/FooterLink";
-import TradingViewAttribution from "@/components/forms/TradingViewAttribution";
 import {signUpWithEmail, setGuestMode} from "@/lib/actions/auth.actions";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
@@ -66,12 +65,13 @@ const SignUp = () => {
 
     return (
         <>
-            <h1 className="form-title">$ignalist</h1>
+            <h1 className="form-title">Create account</h1>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
                 <InputField
                     name="fullName"
-                    label="Full Name"
+                    autoComplete="name"
+                    label="Full name"
                     placeholder="John Doe"
                     register={register}
                     error={errors.fullName}
@@ -80,8 +80,10 @@ const SignUp = () => {
 
                 <InputField
                     name="email"
-                    label="Email"
-                    placeholder="your.email@example.com"
+                    autoComplete="email"
+                    label="Email address"
+                    type="email"
+                    placeholder="you@example.com"
                     register={register}
                     error={errors.email}
                     validation={EMAIL_VALIDATION}
@@ -89,39 +91,31 @@ const SignUp = () => {
 
                 <InputField
                     name="password"
+                    autoComplete="new-password"
                     label="Password"
-                    placeholder="Enter a strong password"
+                    placeholder="At least 8 characters"
                     type="password"
                     register={register}
                     error={errors.password}
                     validation={{ required: 'Password is required', minLength: { value: 8, message: 'Password must be at least 8 characters' } }}
                 />
 
-                <Button type="submit" disabled={isSubmitting} className="auth-gradient-btn w-full mt-5">
-                    {isSubmitting ? 'Creating Account...' : 'Create Account'}
-                </Button>
+                <button type="submit" disabled={isSubmitting || isGuestLoading} className="btn btn-primary auth-btn">
+                    {isSubmitting ? 'Creating account…' : 'Create account'}
+                </button>
 
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-gray-700" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-gray-900 px-2 text-gray-500">Or</span>
-                    </div>
-                </div>
-
-                <Button 
-                    type="button" 
+                <div className="auth-divider">or</div>
+                <button
+                    type="button"
                     onClick={handleGuestMode}
-                    disabled={isGuestLoading}
-                    className="auth-gradient-btn w-full"
+                    disabled={isGuestLoading || isSubmitting}
+                    className="btn auth-btn guest-btn"
                 >
-                    {isGuestLoading ? 'Loading...' : 'Continue as Guest'}
-                </Button>
+                    {isGuestLoading ? 'Loading…' : 'Continue as guest'}
+                    <ArrowRight size={17} aria-hidden />
+                </button>
 
                 <FooterLink text="Already have an account?" linkText="Sign in" href="/sign-in" />
-
-                <TradingViewAttribution />
             </form>
         </>
     )

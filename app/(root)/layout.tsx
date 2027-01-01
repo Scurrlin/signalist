@@ -21,13 +21,13 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
     } : undefined;
 
     return (
-        <main className="min-h-screen text-gray-400">
-            <Header user={user} isGuest={!session?.user && !!guestMode} />
+        <div className="min-h-svh text-gray-100">
+            <Header user={user} />
 
-            <div className="container py-10">
+            <main className="app-shell pb-6">
                 {children}
-            </div>
-        </main>
+            </main>
+        </div>
     )
 }
 export default Layout

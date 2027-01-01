@@ -1,9 +1,4 @@
-export const NAV_ITEMS = [
-    { href: 'https://www.tradingview.com/widget-docs/getting-started', label: 'Docs', authOnly: true, external: true },
-    { href: '/', label: 'Overview' },
-    { href: '/search', label: 'Search' },
-    { href: '/watchlist', label: 'Watchlist', authOnly: true },
-];
+export const DEFAULT_SYMBOL = 'NVDA';
 
 export const EMAIL_VALIDATION = {
     required: 'Email is required',
@@ -55,17 +50,19 @@ export const TECHNICAL_ANALYSIS_OPTIONS = (symbol: string) => ({
     'ratings-display-mode': 'gauge-and-stats',
 });
 
-export const STOCK_NEWS_OPTIONS = (symbol: string) => ({
-    symbol,
-    'news-type': 'all', // "top-stories" is empty for many stocks
-});
-
 export const FINANCIALS_OPTIONS = (symbol: string) => ({
     symbol,
 });
 
 // Shown while a watchlist is empty. The S&P 500 index itself isn't in Finnhub's free plan or TradingView's widgets, so this is the fund that tracks it.
 export const MARKET_FUND = { symbol: 'SPY', company: 'S&P 500 ETF', tradingViewSymbol: 'AMEX:SPY' };
+
+// The funds that follow the main US indexes, for the same reason. QQQ follows the Nasdaq 100, not the Nasdaq Composite.
+export const MARKET_FUNDS = [
+    { symbol: 'SPY', label: 'S&P 500' },
+    { symbol: 'QQQ', label: 'Nasdaq 100' },
+    { symbol: 'DIA', label: 'Dow' },
+];
 
 // Offered on short watchlists
 export const SUGGESTED_STOCKS = [

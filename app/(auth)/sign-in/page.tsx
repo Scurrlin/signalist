@@ -1,10 +1,9 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 import InputField from '@/components/forms/InputField';
 import FooterLink from '@/components/forms/FooterLink';
-import TradingViewAttribution from '@/components/forms/TradingViewAttribution';
 import {signInWithEmail, setGuestMode} from "@/lib/actions/auth.actions";
 import {toast} from "sonner";
 import {useRouter} from "next/navigation";
@@ -65,13 +64,15 @@ const SignIn = () => {
 
     return (
         <>
-            <h1 className="form-title">$ignalist</h1>
+            <h1 className="form-title">Welcome back</h1>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
                 <InputField
                     name="email"
-                    label="Email"
-                    placeholder="Enter your email"
+                    autoComplete="email"
+                    label="Email address"
+                    type="email"
+                    placeholder="you@example.com"
                     register={register}
                     error={errors.email}
                     validation={EMAIL_VALIDATION}
@@ -79,39 +80,31 @@ const SignIn = () => {
 
                 <InputField
                     name="password"
+                    autoComplete="current-password"
                     label="Password"
-                    placeholder="Enter your password"
+                    placeholder="••••••••••"
                     type="password"
                     register={register}
                     error={errors.password}
                     validation={{ required: 'Password is required', minLength: { value: 8, message: 'Password must be at least 8 characters' } }}
                 />
 
-                <Button type="submit" disabled={isSubmitting} className="auth-gradient-btn w-full mt-5">
-                    {isSubmitting ? 'Signing In' : 'Sign In'}
-                </Button>
+                <button type="submit" disabled={isSubmitting || isGuestLoading} className="btn btn-primary auth-btn">
+                    {isSubmitting ? 'Signing in…' : 'Sign in'}
+                </button>
 
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-gray-700" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-gray-900 px-2 text-gray-500">Or</span>
-                    </div>
-                </div>
-
-                <Button 
-                    type="button" 
+                <div className="auth-divider">or</div>
+                <button
+                    type="button"
                     onClick={handleGuestMode}
-                    disabled={isGuestLoading}
-                    className="auth-gradient-btn w-full"
+                    disabled={isGuestLoading || isSubmitting}
+                    className="btn auth-btn guest-btn"
                 >
-                    {isGuestLoading ? 'Loading...' : 'Continue as Guest'}
-                </Button>
+                    {isGuestLoading ? 'Loading…' : 'Continue as guest'}
+                    <ArrowRight size={17} aria-hidden />
+                </button>
 
-                <FooterLink text="Don't have an account?" linkText="Create an account" href="/sign-up" />
-
-                <TradingViewAttribution />
+                <FooterLink text="New to Signalist?" linkText="Create account" href="/sign-up" />
             </form>
         </>
     );

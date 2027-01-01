@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner"
 import AuthSuccessTransition from "@/components/AuthSuccessTransition";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -78,7 +78,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.tradingview-widget.com" />
       </head>
       <body
-        className={`${geistSans.variable} font-sans antialiased`}
+        className={`${inter.variable} font-sans antialiased`}
       >
         {/* Not in the head: there it holds up the page until the CSS loads, and TradingView's scripts crash if they run before the body exists. */}
         <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />

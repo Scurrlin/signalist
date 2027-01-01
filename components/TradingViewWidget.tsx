@@ -1,3 +1,6 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { createElement } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -12,15 +15,26 @@ interface TradingViewWidgetProps {
     className?: string;
 }
 
-const TradingViewWidget = ({ title, widget, options, className }: TradingViewWidgetProps) => (
-    <div className="@container w-full">
-        {title && <h3 className="font-semibold text-2xl text-gray-100 mb-5">{title}</h3>}
-        <div className={cn('tradingview-widget-container widget-overlay-frame', className)}>
-            <script async type="module" src={`https://widgets.tradingview-widget.com/w/en/${widget}.js`} />
-            {/* The widget adds its own classes to its tag, sometimes before React loads. */}
-            {createElement(widget, { theme: 'dark', ...options, suppressHydrationWarning: true })}
+const TradingViewWidget = ({ title, widget, options, className }: TradingViewWidgetProps) => {
+    const router = useRouter();
+    const openResearch = (event: CustomEvent<{ context?: { symbol?: string } }>) => {
+        const symbol = event.detail.context?.symbol?.split(':').pop();
+        if (!symbol) return;
+        event.preventDefault();
+        router.push(`/stocks/${encodeURIComponent(symbol)}`);
+    };
+    return (
+        <div className="@container w-full">
+            {title && <h3 className="font-semibold text-2xl text-gray-100 mb-5">{title}</h3>}
+            <div className={cn('tradingview-widget-container widget-overlay-frame', className)}>
+                <script async type="module" src={`https://widgets.tradingview-widget.com/w/en/${widget}.js`} />
+                {/* The widget can add classes before React hydrates it. */}
+                {createElement(widget, {
+                    theme: 'dark', ...options, 'ontv-link-open': openResearch, suppressHydrationWarning: true,
+                })}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 export default TradingViewWidget;

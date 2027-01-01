@@ -1,6 +1,14 @@
-import Image from "next/image";
+import { Suspense } from 'react';
+import Waveform from '@/components/Waveform';
+import BrandLogo from "@/components/BrandLogo";
+import HeroWave from "@/components/HeroWave";
 import {getServerSession} from "@/lib/better-auth/session";
+import {getMarketFunds} from "@/lib/finnhub";
 import {redirect} from "next/navigation";
+
+async function MarketPreview() {
+    return <HeroWave funds={await getMarketFunds()} />;
+}
 
 const Layout = async ({ children }: { children : React.ReactNode }) => {
     const session = await getServerSession()
@@ -9,33 +17,16 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
 
     return (
         <main className="auth-layout">
-            <section className="auth-left-section scrollbar-hide-default">
-                <div className="auth-form-panel">{children}</div>
+            <section className="auth-hero" aria-label="Market today">
+                <BrandLogo className="auth-logo" />
+                <Waveform hero />
+                <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
+                    <MarketPreview />
+                </Suspense>
             </section>
 
-            <section className="auth-right-section">
-                <Image
-                    src="/assets/images/dashboard.jpg"
-                    alt="Signalist dashboard preview"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 55vw, 100vw"
-                    className="auth-dashboard-preview"
-                />
-                <div className="auth-hero-scrim" />
-
-                <div className="auth-hero-content">
-                    <h2 className="auth-hero-title">Look first / Then leap.</h2>
-                    <p className="auth-hero-subtitle">The best trades require research, then commitment.</p>
-                    <Image
-                        src="/assets/icons/TradingView_Logo.svg"
-                        alt=""
-                        width={36}
-                        height={28}
-                        className="auth-hero-tradingview-logo"
-                    />
-                    <p className="auth-hero-note">$0 forever, no credit card needed</p>
-                </div>
+            <section className="auth-form-section scrollbar-hide-default">
+                <div className="auth-form-panel">{children}</div>
             </section>
         </main>
     )

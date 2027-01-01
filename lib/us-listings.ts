@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache';
-import { fetchJSON } from '@/lib/actions/finnhub.actions';
+import { fetchJSON } from '@/lib/finnhub';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
 
 export type UsListing = { symbol: string; name: string; type: string; exchange: string };
@@ -38,7 +38,7 @@ const loadUsListings = unstable_cache(
 
     // One list at a time: Finnhub's free tier rejects some of them when they're all requested at once.
     for (const [mic, exchange] of US_EXCHANGES) {
-      const url = `${process.env.FINNHUB_BASE_URL}/stock/symbol?exchange=US&mic=${mic}&token=${process.env.FINNHUB_API_KEY}`;
+      const url = `${process.env.FINNHUB_BASE_URL}/stock/symbol?exchange=US&mic=${mic}`;
       const stocks = await fetchJSON<{ symbol: string; description?: string; type: string }[]>(url);
 
       for (const { symbol, description, type } of stocks) {
