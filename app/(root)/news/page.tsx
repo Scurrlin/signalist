@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ChartCandlestick, ChevronRight } from 'lucide-react';
-import Waveform from '@/components/Waveform';
 import StockCard from '@/components/StockCard';
 import SearchCommand from '@/components/SearchCommand';
 import MarketFooter from '@/components/MarketFooter';
@@ -39,7 +38,6 @@ export default async function News({ searchParams }: { searchParams: Promise<New
   return (
     <>
       <div className="page-heading">
-        <Waveform />
         <div className="min-w-0">
           <h1>Market news</h1>
           <p className="truncate">{all ? 'All markets' : [stock.company, exchange].filter(Boolean).join(' · ')}</p>

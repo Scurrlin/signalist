@@ -1,14 +1,9 @@
-import { Suspense } from 'react';
-import Waveform from '@/components/Waveform';
+import Image from 'next/image';
 import BrandLogo from "@/components/BrandLogo";
 import HeroWave from "@/components/HeroWave";
 import {getServerSession} from "@/lib/better-auth/session";
 import {getMarketFunds} from "@/lib/finnhub";
 import {redirect} from "next/navigation";
-
-async function MarketPreview() {
-    return <HeroWave funds={await getMarketFunds()} />;
-}
 
 const Layout = async ({ children }: { children : React.ReactNode }) => {
     const session = await getServerSession()
@@ -18,15 +13,16 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
     return (
         <main className="auth-layout">
             <section className="auth-hero" aria-label="Market today">
-                <BrandLogo className="auth-logo" />
-                <Waveform hero />
-                <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
-                    <MarketPreview />
-                </Suspense>
+                <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42}
+                    alt="TradingView" className="auth-tv-logo" />
+                <HeroWave funds={getMarketFunds()} />
             </section>
 
             <section className="auth-form-section scrollbar-hide-default">
-                <div className="auth-form-panel">{children}</div>
+                <div className="auth-form-panel">
+                    <BrandLogo className="auth-logo" />
+                    {children}
+                </div>
             </section>
         </main>
     )

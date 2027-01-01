@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 import { showRemovedToast, toFailedResult } from '@/lib/watchlist-toasts';
 import { toast } from 'sonner';
 import SearchCommand from './SearchCommand';
-import Waveform from './Waveform';
 import TickerTag from './TickerTag';
 import TradingViewWidget from './TradingViewWidget';
 import WatchlistNews from './WatchlistNews';
@@ -301,7 +300,6 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
         <div className="watchlist-header">
           {isEmpty && <p className="watchlist-prompt">Add a stock to follow its price and news</p>}
           <h1 className="watchlist-title">Watchlist</h1>
-          <Waveform />
           <SearchCommand
             userId={userId}
             watchlistSymbols={stocks.map((stock) => stock.symbol)}
@@ -387,7 +385,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
                   'time-frame': timeFrame,
                   'chart-only': true, // The company and price are above it
                 }}
-                className="market-overview-widget h-full"
+                className="h-full"
               />
             </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, use, useEffect, useRef, useState } from 'react';
+import Waveform from './Waveform';
 import { Change, price } from './Quote';
 import { toCurvePath } from '@/lib/price-curve';
 
@@ -11,10 +12,29 @@ const RESTING_CURVE = Array.from({ length: 121 }, (_, i) => 0.5 + 0.4 * Math.sin
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
-/** Switch between the three index trackers without moving the form. */
-const HeroWave = ({ funds }: { funds: MarketFund[] }) => {
-  const [selectedSymbol, setSelectedSymbol] = useState(funds.find(f => f.symbol === 'QQQ' && f.price)?.symbol ?? funds.find(f => f.price)?.symbol ?? funds[0]?.symbol);
-  const selected = funds.find(({ symbol }) => symbol === selectedSymbol);
+/** Start the artwork with the form, even while the quotes are in flight. */
+export default function HeroWave({ funds }: { funds: Promise<MarketFund[]> }) {
+  const [symbol, setSymbol] = useState<string>();
+  return (
+    <>
+      <Waveform symbol={symbol ?? 'QQQ'} />
+      <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
+        <MarketPreview pending={funds} symbol={symbol} onSelect={setSymbol} />
+      </Suspense>
+    </>
+  );
+}
+
+type PreviewProps = {
+  pending: Promise<MarketFund[]>;
+  symbol?: string;
+  onSelect: (symbol: string) => void;
+};
+
+function MarketPreview({ pending, symbol, onSelect }: PreviewProps) {
+  const funds = use(pending);
+  const selected = funds.find(f => f.symbol === symbol) ?? funds.find(f => f.symbol === 'QQQ' && f.price)
+    ?? funds.find(f => f.price) ?? funds[0];
   const curve = selected?.curve ?? RESTING_CURVE;
 
   const lineRef = useRef<SVGPathElement>(null);
@@ -67,7 +87,9 @@ const HeroWave = ({ funds }: { funds: MarketFund[] }) => {
                   <stop offset="1" stopColor="#E9D5FF" />
                 </linearGradient>
               </defs>
-              <path ref={lineRef} d={toCurvePath(initialCurve)} stroke="url(#hero-line)" />
+              <path id="fund-trend" ref={lineRef} d={toCurvePath(initialCurve)} pathLength={1}
+                fill="none" stroke="url(#hero-line)" vectorEffect="non-scaling-stroke" />
+              <use key={selected.symbol} href="#fund-trend" fill="none" strokeWidth={4} className="hero-trace" />
             </svg>
             <span
               ref={dotRef}
@@ -97,8 +119,8 @@ const HeroWave = ({ funds }: { funds: MarketFund[] }) => {
               <button
                 key={symbol}
                 type="button"
-                onClick={() => setSelectedSymbol(symbol)}
-                aria-pressed={symbol === selectedSymbol}
+                onClick={() => onSelect(symbol)}
+                aria-pressed={symbol === selected.symbol}
                 className="hero-fund-button"
               >
                 {label}
@@ -109,6 +131,4 @@ const HeroWave = ({ funds }: { funds: MarketFund[] }) => {
       )}
     </>
   );
-};
-
-export default HeroWave;
+}

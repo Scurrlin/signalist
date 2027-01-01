@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Waveform from './Waveform';
 import TradingViewWidget from './TradingViewWidget';
 import { HEATMAP_OPTIONS } from '@/lib/constants';
 
@@ -13,7 +12,6 @@ export default function MarketHeatmap() {
     <section className="heatmap xl:col-span-2">
       <header className="dashboard-title">
         <h2>Stock Heatmap</h2>
-        <Waveform />
         <div role="group" aria-label="Heatmap period">
           {Object.keys(periods).map(label =>
             <button key={label} type="button" aria-pressed={label === period} onClick={() => setPeriod(label)}>

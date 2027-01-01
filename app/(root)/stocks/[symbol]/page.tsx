@@ -1,7 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import TradingViewWidget from '@/components/TradingViewWidget';
 import StockDetailsClient from '@/components/StockDetailsClient';
-import Waveform from '@/components/Waveform';
 import WatchlistButton from '@/components/WatchlistButton';
 import { getServerSession } from '@/lib/better-auth/session';
 import { getCurrentWatchlistSymbols } from '@/lib/actions/watchlist.actions';
@@ -24,9 +23,8 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
     <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
       <section className="flex w-full flex-col gap-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="stock-heading flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <h1 className="min-w-0 text-xl font-semibold tracking-tight text-gray-100 md:text-2xl">{company}</h1>
-            <Waveform />
             {(!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={company}
               saved={saved.includes(symbol)} guest={!session?.user} />}
           </div>
@@ -56,8 +54,9 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 className="h-[460px]" />
             </div>
             <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
+              {/* Only paired ETF panels share a minimum height. Longer tables grow with their rows. */}
               <TradingViewWidget widget="tv-fundamental-data" options={FINANCIALS_OPTIONS(tradingViewSymbol)}
-                className={isFund ? 'h-[460px]' : 'h-[1760px] @min-[600px]:h-[960px]'} />
+                className={isFund ? 'min-[1025px]:min-h-[460px]' : undefined} />
             </div>
           </div>
         )}

@@ -129,6 +129,8 @@
   --color-signal-violet: #5862FF;
   --color-signal-purple: #B14CFF;
   --color-signal-light: #b1b6ff;
+  --color-gain: #29dfb3;
+  --color-loss: #ff697c;
 }
 
 @layer base {
@@ -253,17 +255,9 @@
   .dashboard-title {
     @apply mb-5 flex h-8 items-center justify-between gap-2 text-2xl font-semibold tracking-tight sm:gap-4;
   }
-  /* Keep one wave in the first row when the panels stack. */
-  .home-section h1 .page-ribbon { @apply lg:hidden; }
-  .heatmap .page-ribbon { @apply max-lg:hidden; }
   .heatmap header div { @apply flex shrink-0 rounded-[10px] bg-gray-800 p-0.5; }
   .heatmap button {
-    @apply h-7 w-9 cursor-pointer rounded-lg text-xs font-medium text-gray-500 transition-colors hover:text-white aria-pressed:bg-[#373a61] aria-pressed:text-white sm:w-11 sm:text-[13px];
-  }
-  /* The artwork fits between the title and controls without displacing the charts. */
-  .dashboard-title .page-ribbon, .watchlist-header .page-ribbon, .stock-heading .page-ribbon {
-    @apply pointer-events-none -my-2 h-12 w-0 min-w-0 flex-1 sm:-my-4 sm:h-16;
-    mask-image: linear-gradient(to right, transparent, black 19%, black 81%, transparent);
+    @apply h-7 w-9 cursor-pointer rounded-lg text-xs font-medium text-gray-500 transition-colors hover:text-white aria-pressed:bg-[#323764] aria-pressed:text-white sm:w-11 sm:text-[13px];
   }
   .sparkline { @apply block w-full overflow-visible; }
   .user-menu-overlay {
@@ -299,8 +293,8 @@
     --hero-x: max(1.5rem, env(safe-area-inset-left));
     --hero-top: max(1.25rem, env(safe-area-inset-top));
     background:
-      radial-gradient(85% 59% at 89% 50%, #5429a957, transparent),
-      radial-gradient(80% 65% at 7% 68%, #0b50ae55, transparent), #090b16;
+      radial-gradient(85% 56% at 91% 46%, #43248b4a, transparent),
+      radial-gradient(75% 55% at 0 64%, #10377b52, transparent), #070914;
     @variant md {
       height: 100%;
       min-height: 610px;
@@ -316,42 +310,35 @@
     background-position: center;
     mask-image: linear-gradient(transparent, #000 48%, transparent 98%);
   }
-  .auth-logo {
-    @apply absolute z-10 text-[25px] md:text-[32px] lg:text-[clamp(34px,3.25vw,50px)];
+  .auth-tv-logo {
+    @apply absolute z-10 h-auto w-8 md:w-12 lg:w-14;
     left: var(--hero-x);
     top: var(--hero-top);
   }
-  .hero-ribbon {
-    @apply pointer-events-none absolute left-0 w-full;
-    top: 33%;
-    height: 65%;
-    mask-image: linear-gradient(transparent, black 20%, black 72%, transparent);
-    @variant md { top: 22%; height: 70%; }
+  .auth-form-panel .auth-logo {
+    @apply mb-5 block text-[32px] md:mb-10 md:text-[clamp(38px,3.4vw,54px)];
   }
-  .hero-veil { mix-blend-mode: screen; }
-  .hero-glow { display: none; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .hero-glow {
-      @apply pointer-events-none absolute -top-48 -left-48 block size-96 rounded-full opacity-0 mix-blend-screen;
-      background: radial-gradient(closest-side, #7665ff42, transparent);
-      transition: opacity .4s, transform .7s cubic-bezier(.14,.7,.25,1);
-    }
-    .auth-hero:hover .hero-glow { opacity: 1; }
+  .hero-ribbon {
+    @apply pointer-events-none absolute inset-0 size-full;
+    mask-image: linear-gradient(transparent, black 20%, black 76%, transparent 98%);
   }
   .hero-curve {
-    @apply pointer-events-none absolute left-0 top-[47%] right-[10%] bottom-[26%] md:top-[45%] md:bottom-[30%];
+    @apply pointer-events-none absolute left-0 top-[44%] right-[10%] bottom-[30%] md:top-[42%] md:bottom-[33%];
   }
   .hero-curve svg {
     @apply absolute inset-0 size-full overflow-visible;
     @media (width < 48rem) { mask-image: linear-gradient(145deg, transparent 33%, black 62%); }
-    filter: drop-shadow(0 0 3px #908aff) drop-shadow(0 0 11px #755dff80);
+    filter: drop-shadow(0 1px 2px #0a1241) drop-shadow(0 0 6px #8092ff);
   }
   .hero-curve path {
-    fill: none;
     stroke-width: 2.25;
     stroke-linecap: round;
     stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
+  }
+  .hero-trace {
+    display: none;
+    stroke-dasharray: .09 1.1;
+    filter: brightness(2);
   }
   .hero-dot {
     @apply absolute left-full size-2 -translate-1/2 rounded-full bg-white md:size-2.5;
@@ -370,7 +357,7 @@
     @apply absolute left-[var(--hero-x)] text-gray-400;
     top: calc(var(--hero-top) + 2.75rem);
     text-shadow: 0 2px 8px #090b13;
-    @variant md { top: 20%; }
+    @variant md { top: 18%; }
     @media (width < 48rem) and (height < 750px) {
       top: calc(var(--hero-top) + 2.1rem);
     }
@@ -397,8 +384,11 @@
     @apply h-9 cursor-pointer rounded-full border border-transparent px-3 text-xs text-gray-400 transition-colors hover:text-white aria-pressed:border-[#41466a] aria-pressed:bg-[#181b30]/95 aria-pressed:text-white md:h-11 md:px-4 md:text-sm lg:text-base;
   }
   @media (width < 48rem) {
-    .hero-ribbon { mask-image: linear-gradient(transparent, black 22%, black 62%, transparent 86%); }
-    .hero-veil { opacity: 0.55; }
+    .hero-ribbon {
+      mask-image: linear-gradient(145deg, transparent 25%, black 55%),
+        linear-gradient(transparent, black 25%, black 68%, transparent 89%);
+      mask-composite: intersect;
+    }
     .hero-dot::before { height: 72px; }
   }
   .auth-form-section {
@@ -426,7 +416,7 @@
     @apply flex items-center gap-4 text-xs text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600 md:text-sm;
   }
   .form-title {
-    @apply mb-5 text-[26px] font-bold leading-tight tracking-[-.045em] text-white md:mb-8 md:text-[clamp(32px,3vw,44px)];
+    @apply mb-4 text-xl font-semibold leading-tight tracking-tight text-white md:mb-6 md:text-[clamp(24px,2vw,32px)];
   }
   .form-label {
     @apply text-[13px] font-normal text-gray-100 md:text-[15px];
@@ -444,16 +434,15 @@
   @media (max-height: 735px) and (width < 48rem) {
     .auth-form-panel { @apply py-4; }
     .auth-form { @apply gap-3; }
-    .form-title { @apply mb-4; }
+    .auth-form-panel .auth-logo { @apply mb-3; }
+    .form-title { @apply mb-3; }
     .auth-form .btn, .auth-form .form-input { @apply h-[46px]; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .hero-curve svg { animation: hero-draw 1.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
     .hero-dot { animation: hero-dot 0.4s 1.15s ease-out both; }
-    .hero-ribbon { animation: wave-drift 11s ease-in-out infinite alternate; }
-    .hero-veil { animation: veil-drift 8s ease-in-out infinite alternate; }
+    .hero-trace { display: block; animation: hero-sweep 1.45s linear both; }
     .hero-dot::after { animation: wave-pulse 3s 1.6s ease-out infinite; }
-    .page-ribbon { animation: hero-dot 0.6s ease-out; }
   }
   /* Sits in the part of the screen the keyboard leaves showing (see SearchCommand.tsx). */
   .search-dialog {
@@ -513,15 +502,10 @@
   .watchlist-news-refresh:focus-visible,
   .search-item-row :focus-visible { outline-offset: -2px; }
   .page-heading {
-    @apply relative isolate -mt-10 flex min-h-[110px] items-center justify-between gap-3 sm:min-h-[132px] lg:min-h-[clamp(144px,18svh,202px)];
-  }
-  .page-heading .page-ribbon {
-    @apply pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[69%] lg:w-3/4;
-    background: radial-gradient(40% 35% at 76% 41%,#7e37ba30,transparent),radial-gradient(40% 38% at 30% 58%,#224c9a33,transparent);
-    mask-image: linear-gradient(to right,transparent,#0006 18%,#000 60%,#000c 88%,transparent);
+    @apply mb-5 flex items-center justify-between gap-3;
   }
   .page-heading h1 {
-    @apply text-[clamp(22px,6.4vw,30px)] leading-tight font-bold tracking-[-.045em] sm:text-[32px] lg:text-[clamp(34px,3.1vw,46px)];
+    @apply text-2xl font-semibold tracking-tight;
   }
   .page-heading p { @apply mt-1.5 text-[13px] text-gray-500 sm:mt-2 sm:text-base; }
   .page-heading .btn {
@@ -650,7 +634,7 @@
     @apply -mx-3 flex;
   }
   .watchlist-time-frame {
-    @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-gray-700;
+    @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-[#323764] aria-pressed:text-white;
   }
   /* The selected stock's stats, which slide open under it. Reduced motion still needs a transition, since its end scrolls them into view. */
   .watchlist-stats {
@@ -687,13 +671,7 @@
   .watchlist-remove-btn {
     @apply -col-end-1 -my-0.5 justify-self-end min-[360px]:col-start-3;
   }
-  /* The same green and red as TradingView's widgets */
-  .watchlist-up {
-    color: #22AB94;
-  }
-  .watchlist-down {
-    color: #F7525F;
-  }
+
   .watchlist-range-track {
     @apply relative h-1 flex-1 rounded-full bg-gray-600;
   }
@@ -740,24 +718,50 @@
   }
 }
 
-/* TradingView widgets. They ignore page styles and read their look from these --tv- settings. */
+/* TradingView's public theme properties are inherited by its web components. */
+.tradingview-widget-container, .ticker-tag {
+  color-scheme: dark;
+  --tv-widget-font-family: var(--font-inter), sans-serif;
+  --tv-widget-background-color: var(--color-gray-800);
+  --tv-widget-border-color: var(--color-gray-600);
+  --tv-widget-attribution-border-color: var(--color-gray-600);
+  --tv-widget-hover-background-color: #1d2238;
+  --tv-widget-selected-border-color: #858eff;
+  --tv-widget-text-color: #f3f4ff;
+  --tv-widget-text-secondary-color: var(--color-gray-400);
+  --tv-widget-text-tertiary-color: var(--color-gray-500);
+  --tv-widget-price-text-color: white;
+  --tv-widget-positive-color: var(--color-gain);
+  --tv-widget-negative-color: var(--color-loss);
+  --tv-widget-accent-color: #8993ff;
+  --tv-widget-accent-text-color: #c3c9ff;
+  --tv-widget-link-color: var(--color-signal-light);
+  --tv-widget-focus-outline-color: var(--color-signal-light);
+  --tv-widget-loader-color: #8993ff;
+  --tv-widget-scrollbar-color: #454d72;
+  --tv-widget-popup-background-color: #181d30;
+  --tv-widget-tooltip-background-color: #262c4b;
+  --tv-widget-tooltip-text-color: white;
+  --tv-widget-legend-background-color: var(--color-gray-800);
+  --tv-widget-legend-text-color: #e5e8ff;
+  --tv-widget-scales-font-color: var(--color-gray-500);
+  --tv-widget-button-quiet-text-color: var(--color-gray-400);
+  --tv-widget-button-quiet-color-hover: #20253d;
+  --tv-widget-button-quiet-color-active: #323764;
+  --tv-widget-button-neutral-color: #262c4b;
+  --tv-widget-button-neutral-color-hover: #333965;
+  --tv-widget-button-neutral-color-active: #3f4883;
+  --tv-widget-button-neutral-text-color: white;
+  --tv-chart-bg-color: var(--color-gray-800);
+  --tv-chart-pane-bg-color: var(--color-gray-800);
+  --tv-widget-chart-grid-color: #20253a;
+}
+
 .tradingview-widget-container {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
-  background-color: var(--color-gray-800);
-  --tv-widget-font-family: var(--font-inter), sans-serif;
-  --tv-widget-background-color: var(--color-gray-800);
-  --tv-widget-border-color: var(--color-gray-800);
-  --tv-widget-text-color: #f3f4ff;
-  --tv-widget-price-text-color: #f3f4ff;
-  --tv-widget-positive-color: #20bf9d;
-  --tv-widget-negative-color: #ef556c;
-  --tv-widget-accent-color: #a7acff;
-  --tv-widget-link-color: #b1b6ff;
-  --tv-chart-bg-color: var(--color-gray-800);
-  --tv-chart-pane-bg-color: var(--color-gray-800);
-  --tv-widget-chart-grid-color: var(--color-gray-700);
+  border-radius: 14px;
+  background: var(--color-gray-800);
 }
 
 .tradingview-widget-container > :not(script) {
@@ -765,14 +769,48 @@
   height: 100%;
 }
 
-/* The same violet line whether the price is up or down */
-.market-overview-widget {
-  --tv-widget-positive-line-color: #8B93FF;
-  --tv-widget-positive-area-top-color: rgba(88, 98, 255, 0.12);
-  --tv-widget-positive-area-bottom-color: rgba(88, 98, 255, 0);
-  --tv-widget-negative-line-color: #8B93FF;
-  --tv-widget-negative-area-top-color: rgba(88, 98, 255, 0.12);
-  --tv-widget-negative-area-bottom-color: rgba(88, 98, 255, 0);
+.tradingview-widget-container ::part(selected-button) {
+  border-radius: 8px;
+  background: #323764;
+  color: white;
+}
+.tradingview-widget-container ::part(unselected-button):hover {
+  background: #20253d;
+  color: white;
+}
+
+/* Price changes keep their direction colors while the area charts share one palette. */
+tv-market-overview, tv-mini-chart {
+  --tv-widget-chart-line-width: 2;
+  --tv-widget-positive-line-color: #94a2ff;
+  --tv-widget-negative-line-color: var(--tv-widget-positive-line-color);
+  --tv-widget-positive-area-top-color: #636aff54;
+  --tv-widget-negative-area-top-color: var(--tv-widget-positive-area-top-color);
+  --tv-widget-positive-area-bottom-color: #715aff00;
+  --tv-widget-negative-area-bottom-color: var(--tv-widget-positive-area-bottom-color);
+}
+
+tv-advanced-chart {
+  --tv-widget-border-color: #1b2032;
+}
+
+tv-technical-analysis {
+  --tv-widget-rating-gauge-track-color: var(--color-gray-600);
+  --tv-widget-rating-gauge-negative-color: var(--color-loss);
+  --tv-widget-rating-gauge-negative-soft-color: #c584af;
+  --tv-widget-rating-gauge-mid-color: var(--color-signal-light);
+  --tv-widget-rating-gauge-positive-soft-color: #60b9ef;
+  --tv-widget-rating-gauge-positive-color: var(--color-gain);
+}
+
+/* The number of financial sections varies by listing and they reflow from one to two columns. */
+.tradingview-widget-container > tv-fundamental-data {
+  height: auto;
+  min-height: inherit;
+  --tv-widget-chart-plot-one: #8892ff;
+  --tv-widget-chart-plot-two: #46cff8;
+  --tv-widget-chart-plot-three: #c18cff;
+  --tv-widget-chart-plot-four: #4bdac4;
 }
 
 /* The watchlist's panel already has a border, so the chart hides its own: the overlay, and
@@ -914,16 +952,13 @@
   from { opacity: 0; }
 }
 
-@keyframes wave-drift {
-  from { transform: scale(1.03,1) translate(-1%, 0); }
-  to { transform: scale(1.09,1.08) translate(3%, -2%); }
+@keyframes hero-sweep {
+  from { stroke-dashoffset: 0.1; opacity: 0; }
+  20%, 80% { opacity: .97; }
+  to { stroke-dashoffset: -1; opacity: 0; }
 }
-.quote-up { color: #29e7bb; }
-.quote-down { color: #ff697c; }
-@keyframes veil-drift {
-  from { transform: scale(1.18, .87) translate(5%, -3%); }
-  to { transform: scale(1.25, 1.04) translate(-8%, -7%); }
-}
+.quote-up, .watchlist-up { color: var(--color-gain); }
+.quote-down, .watchlist-down { color: var(--color-loss); }
 @keyframes wave-pulse {
   0% { opacity: .8; transform: scale(1); }
   70%, 100% { opacity: 0; transform: scale(4); }

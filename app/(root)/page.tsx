@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import MarketHeatmap from '@/components/MarketHeatmap';
 import TradingViewWidget from '@/components/TradingViewWidget';
-import Waveform from '@/components/Waveform';
 import { MARKET_DATA_OPTIONS, MARKET_OVERVIEW_OPTIONS, TOP_STORIES_OPTIONS } from '@/lib/constants';
 import { SITE_URL } from '@/lib/site';
 
@@ -12,9 +11,9 @@ export default function Home() {
     <div className="flex min-h-screen flex-col gap-4 md:gap-10">
       <section className="home-section">
         <div>
-          <h1 className="dashboard-title">Market Overview<Waveform /></h1>
+          <h1 className="dashboard-title">Market Overview</h1>
           <TradingViewWidget widget="tv-market-overview" options={MARKET_OVERVIEW_OPTIONS}
-            className="market-overview-widget h-[600px]" />
+            className="h-[600px]" />
         </div>
         <MarketHeatmap />
       </section>
