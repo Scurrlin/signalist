@@ -2,7 +2,7 @@
 
 A [stock market analysis app](https://signalist.seancurrlin.com/) for tracking markets, researching stocks, and managing a personal watchlist. Built with Next.js, Tailwind CSS, TypeScript, MongoDB, Better Auth, TradingView widgets, and the Finnhub API.
 
-![Signalist dashboard preview](public/assets/images/dashboard.jpg)
+![Signalist globe with glowing arcs connecting stock exchanges around the world](public/assets/images/market-globe.jpg)
 
 ## Features
 
@@ -20,6 +20,8 @@ nvm use
 npm install
 npm run dev
 ```
+
+Run `npm test` to check watchlist news formatting without connecting to MongoDB.
 
 ## Deployment Notes
 

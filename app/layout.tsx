@@ -10,6 +10,14 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const previewImage = {
+  url: "/assets/images/market-globe.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Signalist globe with glowing arcs connecting stock exchanges around the world",
+  type: "image/jpeg",
+};
+
 export const metadata: Metadata = {
   title: "Signalist",
   description: "Track real-time stock prices with personalized watchlists.",
@@ -27,15 +35,7 @@ export const metadata: Metadata = {
     description: "Track real-time stock prices with personalized watchlists.",
     url: SITE_URL,
     siteName: "Signalist",
-    images: [
-      {
-        url: "/assets/images/dashboard.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Signalist Dashboard - Real-time stock tracking interface",
-        type: "image/jpeg",
-      },
-    ],
+    images: [previewImage],
     locale: "en_US",
     type: "website",
   },
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Signalist",
     description: "Track real-time stock prices with personalized watchlists.",
-    images: ["/assets/images/dashboard.jpg"],
+    images: [previewImage],
     creator: "@signalist",
     site: "@signalist",
   },
