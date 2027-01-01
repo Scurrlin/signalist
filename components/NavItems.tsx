@@ -4,17 +4,17 @@ import { DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu';
 
 type NavItemsProps = {
   ticker: string;
-  docs?: string;
+  signedIn: boolean;
+  docs: string;
   onSearch: () => void;
 };
 
-/** The original compact navigation, plus the selected stock's research and news. */
-export default function NavItems({ ticker, docs, onSearch }: NavItemsProps) {
+export default function NavItems({ ticker, signedIn, docs, onSearch }: NavItemsProps) {
   const symbol = encodeURIComponent(ticker);
   return (
     <>
       <div className="lg:hidden">
-        {docs && <>
+        {signedIn && <>
           <DropdownMenuItem asChild className="user-menu-item">
             <a href={docs} target="_blank" rel="noopener noreferrer"><BookOpen aria-hidden />Docs</a>
           </DropdownMenuItem>
@@ -28,10 +28,12 @@ export default function NavItems({ ticker, docs, onSearch }: NavItemsProps) {
           <Search aria-hidden />Search
         </DropdownMenuItem>
         <DropdownMenuSeparator className="user-menu-separator" />
-        <DropdownMenuItem asChild className="user-menu-item">
-          <Link href="/watchlist"><Star aria-hidden />Watchlist</Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator className="user-menu-separator" />
+        {signedIn && <>
+          <DropdownMenuItem asChild className="user-menu-item">
+            <Link href="/watchlist"><Star aria-hidden />Watchlist</Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator className="user-menu-separator" />
+        </>}
       </div>
       <DropdownMenuItem asChild className="user-menu-item">
         <Link href={`/stocks/${symbol}`}><ChartCandlestick aria-hidden />Research</Link>

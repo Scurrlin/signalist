@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, type TransitionEvent, useRef, useState, useTransition } from 'react';
-import { ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { type ReactNode, type TransitionEvent, Suspense, useRef, useState, useTransition } from 'react';
+import { ChevronRight, ListPlus, Plus, Trash2 } from 'lucide-react';
 import { addToWatchlist, removeFromWatchlist, updateWatchlistNewsPreference } from '@/lib/actions/watchlist.actions';
 import { MINI_CHART_OPTIONS, SUGGESTED_STOCKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -18,8 +18,8 @@ interface WatchlistProps {
   initialStocks: StockWithData[];
   /** The S&P 500, shown in place of stocks while the watchlist is empty. */
   marketFund: WatchlistQuote;
-  news: MarketNewsArticle[];
-  userId?: string;
+  news: Promise<MarketNewsArticle[]>;
+  userId: string;
 }
 
 const formatMarketCap = (millions: number) => {
@@ -211,7 +211,6 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   };
 
   const addStock = (symbol: string, company: string, tradingViewSymbol?: string) => {
-    if (!userId) return;
     setStocks((prev) =>
       prev.some((item) => item.symbol === symbol)
         ? prev
@@ -227,13 +226,6 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
   };
 
   const handleAddSuggested = async ({ symbol, name, tradingViewSymbol }: (typeof SUGGESTED_STOCKS)[number]) => {
-    if (!userId) {
-      toast.info('Watchlists require a free account', {
-        action: { label: 'Sign up', onClick: () => router.push('/sign-up') },
-      });
-      return;
-    }
-
     setAddingSymbol(symbol);
 
     const result = await addToWatchlist(symbol, name).catch(toFailedResult);
@@ -287,7 +279,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
               <TickerTag symbol={stock.symbol} tradingViewSymbol={stock.tradingViewSymbol} />
               <span className="watchlist-item-company">{stock.name}</span>
             </span>
-            <Plus className="-mr-1 h-5 w-5" aria-hidden="true" />
+            <Plus className="size-5 text-signal-light" aria-hidden="true" />
           </button>
         </li>
       ))}
@@ -298,7 +290,6 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
     <div className="flex w-full flex-col gap-10">
       <section>
         <div className="watchlist-header">
-          {isEmpty && <p className="watchlist-prompt">Add a stock to follow its price and news</p>}
           <h1 className="watchlist-title">Watchlist</h1>
           <SearchCommand
             userId={userId}
@@ -310,7 +301,16 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
         <div className="watchlist-panel">
           <div className="watchlist-list scrollbar-hide-default">
             {isEmpty ? (
-              <div className="watchlist-market">{renderItem(marketFund)}</div>
+              <>
+                <div className="watchlist-market">{renderItem(marketFund)}</div>
+                <div className="watchlist-prompt">
+                  <ListPlus className="size-6 shrink-0 text-signal-light" aria-hidden="true" />
+                  <div>
+                    <h2 className="text-sm font-semibold">Build your watchlist</h2>
+                    <p className="text-[13px] text-gray-400">Pick a stock below or search by ticker.</p>
+                  </div>
+                </div>
+              </>
             ) : (
               <ul className="watchlist-stocks">
                 {stocks.map((stock) => (
@@ -406,12 +406,15 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
         </div>
       </section>
 
-      <WatchlistNews
-        stocks={stocks}
-        initialNews={news}
-        updatingSymbol={updatingNewsSymbol}
-        onToggle={(stock) => void handleNewsToggle(stock)}
-      />
+      <Suspense fallback={<div className="watchlist-news watchlist-news-empty" role="status">Loading news…</div>}>
+        <WatchlistNews
+          stocks={stocks}
+          initialStocks={initialStocks}
+          initialNews={news}
+          updatingSymbol={updatingNewsSymbol}
+          onToggle={(stock) => void handleNewsToggle(stock)}
+        />
+      </Suspense>
     </div>
   );
 };

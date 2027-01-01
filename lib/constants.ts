@@ -55,8 +55,10 @@ export const TECHNICAL_ANALYSIS_OPTIONS = (symbol: string) => ({
     'ratings-display-mode': 'gauge-and-stats',
 });
 
-export const FINANCIALS_OPTIONS = (symbol: string) => ({
+export const FINANCIALS_OPTIONS = (symbol: string, isFund: boolean) => ({
     symbol,
+    // TradingView's default wide layout puts both ETF sections in the second column.
+    ...(isFund && { columns: JSON.stringify([['price_history', 'dividends']]) }),
 });
 
 // Shown while a watchlist is empty. The S&P 500 index itself isn't in Finnhub's free plan or TradingView's widgets, so this is the fund that tracks it.

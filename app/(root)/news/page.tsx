@@ -80,7 +80,7 @@ export default async function News({ searchParams }: { searchParams: Promise<New
           <section className="panel">
             <div className="panel-bar">
               <h2 className="panel-heading">{saved.length ? 'From your watchlist' : 'Popular stocks'}</h2>
-              <SearchCommand renderAs="icon" userId={userId} />
+              {userId && <SearchCommand renderAs="icon" userId={userId} />}
             </div>
             <div className="news-stocks scrollbar-hide-default">
               {choices.map(item =>

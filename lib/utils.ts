@@ -71,14 +71,18 @@ export const formatArticle = (
     index: number = 0
 ) => {
   const headline = decodeHtmlEntities(article.headline!.trim());
+  const summary = decodeHtmlEntities(article.summary ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const image = getSafeHttpUrl(article.image);
 
   return {
     id: isCompanyNews ? Date.now() + Math.random() : article.id + index,
     headline,
+    summary: summary && summary !== headline ? summary.slice(0, 600) : undefined,
     source: article.source || (isCompanyNews ? 'Company News' : 'Market News'),
     url: getSafeHttpUrl(article.url)!,
     datetime: article.datetime!,
-    image: article.image || '',
+    // The Yahoo Finance masthead is a low-resolution logo, not an article photo.
+    image: image?.startsWith('https://') && !image.startsWith('https://s.yimg.com/rz/') ? image : undefined,
     category: isCompanyNews ? 'company' : article.category || 'general',
     related: isCompanyNews ? symbol! : article.related || '',
   };

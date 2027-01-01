@@ -279,10 +279,9 @@
     @apply focus:bg-red-500/10 focus:text-red-400;
   }
   .brand-logo-text {
-    @apply inline-block text-[26px] font-bold leading-none tracking-[-0.065em] text-white lg:text-[30px];
-  }
-  .brand-logo-sign {
-    @apply bg-linear-to-br from-signal-blue via-signal-violet to-signal-purple bg-clip-text text-transparent;
+    @apply inline-block w-fit bg-clip-text px-[.06em] font-bold leading-[1.19] tracking-[-.065em] text-transparent;
+    background-image: linear-gradient(106deg, #42d4ff 2%, #688dff 35%, #9276ff 66%, #d778ff 99%);
+    @media (forced-colors: active) { color: CanvasText; }
   }
   .auth-layout {
     @apply grid min-h-svh grid-rows-[auto_1fr] md:grid-cols-[52%_48%] md:grid-rows-1 lg:grid-cols-[56%_44%];
@@ -292,9 +291,7 @@
     height: clamp(218px, 33svh, 340px);
     --hero-x: max(1.5rem, env(safe-area-inset-left));
     --hero-top: max(1.25rem, env(safe-area-inset-top));
-    background:
-      radial-gradient(85% 56% at 91% 46%, #43248b4a, transparent),
-      radial-gradient(75% 55% at 0 64%, #10377b52, transparent), #070914;
+    background: radial-gradient(ellipse at 54% 60%, #171b44, #0a0c1b 56%, #070912 90%);
     @variant md {
       height: 100%;
       min-height: 610px;
@@ -302,65 +299,26 @@
       --hero-top: clamp(2.25rem, 6svh, 5rem);
     }
   }
-  .auth-hero::before {
-    content: "";
-    @apply absolute inset-0;
-    background-image: linear-gradient(#969bff12 1px, transparent 1px), linear-gradient(90deg,#969bff12 1px,transparent 1px);
-    background-size: 12.5% 12.5%;
-    background-position: center;
-    mask-image: linear-gradient(transparent, #000 48%, transparent 98%);
-  }
   .auth-tv-logo {
     @apply absolute z-10 h-auto w-8 md:w-12 lg:w-14;
     left: var(--hero-x);
     top: var(--hero-top);
   }
   .auth-form-panel .auth-logo {
-    @apply mb-5 block text-[32px] md:mb-10 md:text-[clamp(38px,3.4vw,54px)];
+    @apply mx-auto mb-2 block text-[40px] md:mb-3 md:text-[clamp(46px,4.1vw,64px)];
   }
-  .hero-ribbon {
+  .hero-surface {
     @apply pointer-events-none absolute inset-0 size-full;
-    mask-image: linear-gradient(transparent, black 20%, black 76%, transparent 98%);
   }
-  .hero-curve {
-    @apply pointer-events-none absolute left-0 top-[44%] right-[10%] bottom-[30%] md:top-[42%] md:bottom-[33%];
-  }
-  .hero-curve svg {
-    @apply absolute inset-0 size-full overflow-visible;
-    @media (width < 48rem) { mask-image: linear-gradient(145deg, transparent 33%, black 62%); }
-    filter: drop-shadow(0 1px 2px #0a1241) drop-shadow(0 0 6px #8092ff);
-  }
-  .hero-curve path {
-    stroke-width: 2.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .hero-trace {
-    display: none;
-    stroke-dasharray: .09 1.1;
-    filter: brightness(2);
-  }
-  .hero-dot {
-    @apply absolute left-full size-2 -translate-1/2 rounded-full bg-white md:size-2.5;
-    box-shadow: 0 0 0 6px #edb3ff42, 0 0 20px 7px #d86eff, 0 0 58px 15px #9b4aff99;
-  }
-  .hero-dot::after {
-    content: "";
-    @apply absolute inset-0 rounded-full border border-white/70;
-  }
-  .hero-dot::before {
-    content: "";
-    @apply absolute left-1/2 top-1/2 h-44 w-px -translate-y-1/2;
-    background: linear-gradient(transparent,#f4c4ff,transparent);
+  .hero-playback {
+    @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
+    top: calc(var(--hero-top) - 0.25rem);
+    right: var(--hero-x);
   }
   .hero-quote {
-    @apply absolute left-[var(--hero-x)] text-gray-400;
-    top: calc(var(--hero-top) + 2.75rem);
-    text-shadow: 0 2px 8px #090b13;
-    @variant md { top: 18%; }
-    @media (width < 48rem) and (height < 750px) {
-      top: calc(var(--hero-top) + 2.1rem);
-    }
+    @apply absolute left-[var(--hero-x)] text-gray-400 md:inset-x-0 md:top-[10%] md:text-center;
+    @media (width < 48rem) { top: calc(50% - 3rem); }
+    @media (width >= 48rem) and (aspect-ratio < 1) { top: 20%; }
   }
   .hero-index {
     @apply text-xs md:text-base lg:text-lg;
@@ -369,27 +327,20 @@
     @apply text-gray-500;
   }
   .hero-value {
-    @apply my-1 text-[32px] leading-[1.14] tracking-[-.05em] text-white md:my-2 md:text-[clamp(48px,5.4vw,96px)];
+    @apply my-1 text-[32px] leading-[1.14] tracking-[-.05em] text-white md:my-2 md:text-[clamp(48px,min(5.4vw,8svh),96px)];
   }
   .hero-change {
-    @apply flex items-baseline gap-3 text-[13px] md:text-base lg:text-lg;
+    @apply flex items-baseline gap-3 text-[13px] md:justify-center md:text-base lg:text-lg;
   }
-  .hero-date {
-    @apply hidden text-xs md:inline md:text-sm;
-  }
+  .hero-date { @apply hidden text-sm md:inline; }
   .hero-funds {
-    @apply absolute bottom-2 left-[var(--hero-x)] flex items-center gap-0.5 md:bottom-[var(--hero-top)] md:gap-2;
+    @apply absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1 md:bottom-[5%] md:gap-1;
+  }
+  @media (width >= 48rem) and (aspect-ratio < 1) {
+    .hero-funds { bottom: 14%; }
   }
   .hero-fund-button {
-    @apply h-9 cursor-pointer rounded-full border border-transparent px-3 text-xs text-gray-400 transition-colors hover:text-white aria-pressed:border-[#41466a] aria-pressed:bg-[#181b30]/95 aria-pressed:text-white md:h-11 md:px-4 md:text-sm lg:text-base;
-  }
-  @media (width < 48rem) {
-    .hero-ribbon {
-      mask-image: linear-gradient(145deg, transparent 25%, black 55%),
-        linear-gradient(transparent, black 25%, black 68%, transparent 89%);
-      mask-composite: intersect;
-    }
-    .hero-dot::before { height: 72px; }
+    @apply h-9 cursor-pointer rounded-full border border-transparent px-3 text-xs text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white md:h-10 md:px-4 md:text-sm lg:px-5 lg:text-base;
   }
   .auth-form-section {
     @apply flex flex-col border-t border-gray-600 px-6 md:border-l md:border-t-0 md:px-[5vw];
@@ -416,7 +367,7 @@
     @apply flex items-center gap-4 text-xs text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600 md:text-sm;
   }
   .form-title {
-    @apply mb-4 text-xl font-semibold leading-tight tracking-tight text-white md:mb-6 md:text-[clamp(24px,2vw,32px)];
+    @apply mb-5 text-center text-lg font-medium leading-tight tracking-tight text-gray-400 md:mb-9 md:text-2xl;
   }
   .form-label {
     @apply text-[13px] font-normal text-gray-100 md:text-[15px];
@@ -434,15 +385,14 @@
   @media (max-height: 735px) and (width < 48rem) {
     .auth-form-panel { @apply py-4; }
     .auth-form { @apply gap-3; }
-    .auth-form-panel .auth-logo { @apply mb-3; }
+    .auth-form-panel .auth-logo { @apply mb-1 text-[36px]; }
     .form-title { @apply mb-3; }
     .auth-form .btn, .auth-form .form-input { @apply h-[46px]; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-curve svg { animation: hero-draw 1.35s cubic-bezier(0.65, 0, 0.35, 1) both; }
-    .hero-dot { animation: hero-dot 0.4s 1.15s ease-out both; }
-    .hero-trace { display: block; animation: hero-sweep 1.45s linear both; }
-    .hero-dot::after { animation: wave-pulse 3s 1.6s ease-out infinite; }
+    .tradingview-widget-container > :defined:not(script) {
+      animation: widget-in 320ms cubic-bezier(.22,.61,.36,1);
+    }
   }
   /* Sits in the part of the screen the keyboard leaves showing (see SearchCommand.tsx). */
   .search-dialog {
@@ -535,10 +485,6 @@
     --research-height: clamp(450px, 64svh, 800px);
   }
   .panel-tabs { @apply flex h-full items-stretch gap-5 sm:gap-7; }
-  .stock-profile { @apply flex flex-col gap-5 p-4 sm:p-6; }
-  .stock-profile dl { @apply grid grid-cols-2 gap-4 sm:grid-cols-3; }
-  .stock-profile dt { @apply text-sm text-gray-500; }
-  .stock-profile dd { @apply mt-1 font-semibold; }
   .stories {
     @apply px-4 sm:px-5 lg:overflow-y-auto;
     @variant lg { height: calc(var(--research-height) - 58px); }
@@ -580,16 +526,12 @@
   .watchlist-title {
     @apply text-2xl font-semibold tracking-tight text-gray-100 max-[374px]:text-xl;
   }
-  /* Fills the page's 40px top padding, under the sticky header, so nothing moves when the first stock is added. */
   .watchlist-prompt {
-    @apply absolute inset-x-0 bottom-full flex h-10 items-center justify-center gap-2 text-center text-sm font-medium text-gray-100 max-[374px]:text-[13px] max-[360px]:gap-1 max-[360px]:text-xs;
+    @apply my-2 flex shrink-0 items-center gap-3 rounded-lg border border-signal-light/15 px-3 py-3 leading-5;
+    background: linear-gradient(110deg, #223c714d, #48397140);
   }
-  /* A star on each side */
-  .watchlist-prompt::before,
-  .watchlist-prompt::after {
-    @apply size-3.5 shrink-0 bg-signal-light content-[''];
-    mask: url('/assets/icons/star.svg') center / contain no-repeat;
-    -webkit-mask: url('/assets/icons/star.svg') center / contain no-repeat;
+  .watchlist-prompt + ul .watchlist-item {
+    @apply lg:py-1;
   }
   /* Beside the chart, the list fits four columns of stats and a scrollbar, and stats opening and closing in it
      would make Chrome's scroll anchoring move the whole page. */
@@ -686,7 +628,10 @@
   }
   /* The padding is a bigger tap area. The margin cancels it out, so the header stays the same height. */
   .watchlist-news-refresh {
-    @apply -m-2 cursor-pointer rounded p-2 transition-colors enabled:hover:text-blue-600 disabled:cursor-not-allowed aria-busy:cursor-wait;
+    @apply -m-2 cursor-pointer rounded p-2 text-signal-light transition-colors enabled:hover:text-white disabled:cursor-not-allowed disabled:text-gray-500 aria-busy:cursor-wait;
+  }
+  .watchlist-news-refresh[aria-busy=true] svg {
+    @apply motion-safe:animate-spin;
   }
   /* On phones, scrolls sideways to the card's edges when the pills don't fit. Wraps on wider screens. */
   .watchlist-news-pills {
@@ -696,23 +641,54 @@
   .watchlist-news-pill {
     @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-transparent aria-pressed:bg-blue-600 aria-pressed:hover:bg-blue-600/85;
   }
-  /* The look of TradingView's Top Stories */
   .watchlist-news-stories {
-    @apply grid grid-cols-1 py-2 md:grid-cols-2 lg:grid-cols-3;
+    @apply px-4 md:px-5;
+  }
+  .news-feature, .news-more {
+    @apply grid gap-x-10 lg:grid-cols-2;
+  }
+  .news-briefs {
+    @apply grid min-w-0 divide-y divide-gray-600 border-t border-gray-600 lg:auto-rows-fr lg:border-t-0;
+  }
+  .news-more > .news-item {
+    @apply border-t border-gray-600;
   }
   .news-item {
-    @apply block min-w-0 rounded px-4 py-3 transition-colors hover:bg-gray-700/60;
+    @apply flex min-w-0 flex-row-reverse items-center gap-3 py-4 md:gap-5 md:py-5;
   }
+  .news-photo {
+    @apply relative aspect-square w-20 shrink-0 self-start overflow-hidden rounded-lg bg-gray-700 sm:aspect-[4/3] sm:w-[25%] sm:max-w-40 sm:self-center;
+  }
+  .news-photo img {
+    @apply object-cover motion-safe:transition-transform motion-safe:duration-500;
+  }
+  .news-placeholder {
+    @apply grid place-items-center text-signal-light;
+    background: radial-gradient(ellipse at 70% 120%, #433393, transparent 70%),
+      linear-gradient(130deg, #153761, #141829);
+  }
+  .news-item:hover img { transform: scale(1.04); }
   .news-meta {
-    @apply mb-1.5 flex items-center gap-2 text-sm leading-[18px] text-gray-100;
-  }
-  /* Stands in for a stock's logo on general market news, at the same size */
-  .news-market-icon {
-    @apply -mr-1 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-gray-600;
+    @apply mb-2 flex items-center gap-1.5 text-xs leading-5 text-gray-500 md:gap-2 md:text-[13px];
   }
   .news-title {
-    @apply line-clamp-3 font-medium leading-6 text-gray-100;
+    @apply line-clamp-3 text-[15px] leading-snug font-semibold tracking-tight text-gray-100 transition-colors md:text-[17px];
   }
+  .news-summary {
+    @apply mt-1.5 line-clamp-2 text-sm leading-relaxed text-gray-400;
+  }
+  .news-item:has(.news-photo):not(.news-lead) .news-summary { @apply max-sm:hidden; }
+  .news-lead {
+    @apply flex-col items-stretch;
+  }
+  .news-lead:only-child { @apply lg:col-span-2 lg:flex-row lg:items-center; }
+  .news-lead .news-photo {
+    @apply aspect-[2/1] w-full max-w-none lg:grow;
+  }
+  .news-lead:only-child .news-photo { @apply lg:w-2/5; }
+  .news-lead .news-title { @apply line-clamp-none text-xl text-balance md:text-2xl xl:text-[28px]; }
+  .news-lead .news-summary { @apply mt-2 line-clamp-3 md:text-base; }
+  .news-item:hover .news-title, .news-item:hover .news-meta svg { @apply text-signal-light; }
   .watchlist-news-empty {
     @apply px-5 py-8 text-center text-gray-500;
   }
@@ -803,10 +779,9 @@ tv-technical-analysis {
   --tv-widget-rating-gauge-positive-color: var(--color-gain);
 }
 
-/* The number of financial sections varies by listing and they reflow from one to two columns. */
+/* Fund panels have two groups. Stock panels take the natural height of all available groups. */
 .tradingview-widget-container > tv-fundamental-data {
-  height: auto;
-  min-height: inherit;
+  height: inherit;
   --tv-widget-chart-plot-one: #8892ff;
   --tv-widget-chart-plot-two: #46cff8;
   --tv-widget-chart-plot-three: #c18cff;
@@ -943,23 +918,9 @@ tv-technical-analysis {
   font-weight: 500 !important;
 }
 
-/* The sign-in page's price line, drawn from a year ago to today. The room outside the box is for the line's width. */
-@keyframes hero-draw {
-  from { clip-path: inset(-20px 100% -20px -20px); }
-  to { clip-path: inset(-20px); }
-}
-@keyframes hero-dot {
-  from { opacity: 0; }
+@keyframes widget-in {
+  from { opacity: 0.25; }
 }
 
-@keyframes hero-sweep {
-  from { stroke-dashoffset: 0.1; opacity: 0; }
-  20%, 80% { opacity: .97; }
-  to { stroke-dashoffset: -1; opacity: 0; }
-}
 .quote-up, .watchlist-up { color: var(--color-gain); }
 .quote-down, .watchlist-down { color: var(--color-loss); }
-@keyframes wave-pulse {
-  0% { opacity: .8; transform: scale(1); }
-  70%, 100% { opacity: 0; transform: scale(4); }
-}

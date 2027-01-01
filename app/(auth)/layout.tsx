@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import BrandLogo from "@/components/BrandLogo";
-import HeroWave from "@/components/HeroWave";
+import MarketPreview from "@/components/MarketPreview";
 import {getServerSession} from "@/lib/better-auth/session";
 import {getMarketFunds} from "@/lib/finnhub";
 import {redirect} from "next/navigation";
@@ -15,7 +15,7 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
             <section className="auth-hero" aria-label="Market today">
                 <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42}
                     alt="TradingView" className="auth-tv-logo" />
-                <HeroWave funds={getMarketFunds()} />
+                <MarketPreview funds={getMarketFunds()} />
             </section>
 
             <section className="auth-form-section scrollbar-hide-default">

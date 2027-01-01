@@ -11,8 +11,7 @@ export async function getStockDetails(symbol: string) {
   const exchange = tradingViewSymbol.includes(':') ? tradingViewSymbol.split(':')[0] : undefined;
 
   return {
-    profile, tradingViewSymbol, exchange,
-    company,
+    company, tradingViewSymbol, exchange,
     isFund: listing?.type === 'ETP',
     isUnavailable: listing === null && !profile?.name && symbol.includes('.'),
   };

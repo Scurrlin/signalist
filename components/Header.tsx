@@ -34,12 +34,12 @@ export default function Header({ user }: { user?: User }) {
           <Link href="/" className="header-brand" aria-label="Signalist dashboard"><BrandLogo /></Link>
           <div className="header-nav-group">
             <SearchCommand renderAs="header" userId={user?.id} externalOpen={searchOpen} onExternalOpenChange={setSearchOpen} />
-            <Link href="/watchlist" className="tab-link" aria-current={path === '/watchlist' ? 'page' : undefined}>Watchlist</Link>
+            {user && <Link href="/watchlist" className="tab-link" aria-current={path === '/watchlist' ? 'page' : undefined}>Watchlist</Link>}
           </div>
         </nav>
         <div className="max-w-full justify-self-end">
           <UserDropdown user={user ?? guest} isGuest={!user}>
-            <NavItems ticker={lastStock} docs={user ? docs : undefined} onSearch={() => setSearchOpen(true)} />
+            <NavItems ticker={lastStock} signedIn={!!user} docs={docs} onSearch={() => setSearchOpen(true)} />
           </UserDropdown>
         </div>
       </div>

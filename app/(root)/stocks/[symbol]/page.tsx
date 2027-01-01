@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import TradingViewWidget from '@/components/TradingViewWidget';
 import StockDetailsClient from '@/components/StockDetailsClient';
 import WatchlistButton from '@/components/WatchlistButton';
@@ -12,12 +11,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
   const [details, session, saved] = await Promise.all([
     getStockDetails(symbol), getServerSession(), getCurrentWatchlistSymbols(),
   ]);
-  const { company, profile, exchange, tradingViewSymbol, isUnavailable, isFund } = details;
-  const website = profile?.weburl;
-  const facts = [
-    ['Symbol', symbol], ['Exchange', exchange], ['Industry', profile?.finnhubIndustry],
-    ['Country', profile?.country], ['Currency', profile?.currency], ['IPO date', profile?.ipo],
-  ];
+  const { company, tradingViewSymbol, isUnavailable, isFund } = details;
 
   return (
     <div className="flex min-h-screen px-2 pb-4 md:px-3 md:pb-5 lg:px-4 lg:pb-6">
@@ -25,8 +19,8 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
             <h1 className="min-w-0 text-xl font-semibold tracking-tight text-gray-100 md:text-2xl">{company}</h1>
-            {(!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={company}
-              saved={saved.includes(symbol)} guest={!session?.user} />}
+            {session?.user?.id && (!isUnavailable || saved.includes(symbol)) && <WatchlistButton symbol={symbol} company={company}
+              saved={saved.includes(symbol)} />}
           </div>
 
           {isUnavailable ? (
@@ -54,22 +48,10 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
                 className="h-[460px]" />
             </div>
             <div className={isFund ? undefined : 'min-[1025px]:col-span-2'}>
-              {/* Only paired ETF panels share a minimum height. Longer tables grow with their rows. */}
-              <TradingViewWidget widget="tv-fundamental-data" options={FINANCIALS_OPTIONS(tradingViewSymbol)}
-                className={isFund ? 'min-[1025px]:min-h-[460px]' : undefined} />
+              <TradingViewWidget widget="tv-fundamental-data" options={FINANCIALS_OPTIONS(tradingViewSymbol, isFund)}
+                className={isFund ? 'h-[460px]' : undefined} />
             </div>
           </div>
-        )}
-
-        {profile && !isUnavailable && (
-          <details className="panel">
-            <summary className="cursor-pointer p-4 font-semibold sm:px-6">Company profile</summary>
-            <div className="stock-profile">
-              <dl>{facts.map(([name, value]) => value && <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-              {website && /^https?:\/\//i.test(website) && <a className="footer-link inline-flex items-center gap-1"
-                href={website} target="_blank" rel="noopener noreferrer">Company website <ArrowUpRight size={16} /></a>}
-            </div>
-          </details>
         )}
       </section>
     </div>

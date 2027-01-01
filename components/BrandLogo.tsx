@@ -5,9 +5,7 @@ interface BrandLogoProps {
 }
 
 const BrandLogo = ({ className }: BrandLogoProps) => (
-    <span className={cn("brand-logo-text", className)}>
-        <span className="brand-logo-sign">$</span>ignalist
-    </span>
+    <span className={cn("brand-logo-text", className)} role="img" aria-label="Signalist">$ignalist</span>
 );
 
 export default BrandLogo;

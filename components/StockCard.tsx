@@ -25,7 +25,7 @@ export default function StockCard({ stock, saved, guest }: Props) {
         <Sparkline curve={curve} change={changePercent} />
         <span className="view-research"><ChartCandlestick size={16} aria-hidden />View research</span>
       </Link>
-      <WatchlistButton compact symbol={symbol} company={company} saved={saved} guest={guest} />
+      {!guest && <WatchlistButton compact symbol={symbol} company={company} saved={saved} />}
     </article>
   );
 }

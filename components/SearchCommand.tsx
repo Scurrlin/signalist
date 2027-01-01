@@ -162,19 +162,6 @@ export default function SearchCommand({
     event.preventDefault();
     event.stopPropagation();
 
-    if (!userId) {
-      toast.info(<>Watchlists require <br className="toast-break" />a free account</>, {
-        action: {
-          label: 'Sign Up',
-          onClick: () => {
-            setOpen(false);
-            router.push('/sign-up');
-          },
-        },
-      });
-      return;
-    }
-
     const symbol = stock.symbol.toUpperCase();
     const wasAdded = trackedSymbols.has(symbol);
     const nextSymbols = new Set(trackedSymbols);
@@ -292,7 +279,7 @@ export default function SearchCommand({
                             <div className="text-sm text-gray-500">{stock.symbol} | {stock.type}</div>
                           </div>
                         </Link>
-                        <button
+                        {userId && <button
                           type="button"
                           onClick={(event) => handleToggleWatchlist(event, stock)}
                           disabled={updatingSymbol === stock.symbol}
@@ -302,7 +289,7 @@ export default function SearchCommand({
                           aria-label={action}
                         >
                           <Star size={19} fill={saved ? "currentColor" : "none"} aria-hidden />
-                        </button>
+                        </button>}
                       </div>
                     </li>
                   );
