@@ -287,15 +287,12 @@
     --globe-gap: 4%;
   }
   .auth-tv-logo {
-    @apply absolute z-10;
+    @apply pointer-events-none absolute z-10;
     left: var(--hero-x);
     top: var(--hero-top);
   }
   .auth-tv-wordmark {
-    @apply mx-auto mt-8 flex min-h-11 w-48 max-w-full items-center sm:w-52;
-  }
-  .auth-tv-logo, .auth-tv-wordmark {
-    @apply transition-opacity hover:opacity-80;
+    @apply mx-auto mt-8 flex min-h-11 w-56 max-w-full items-center border-b-2 border-transparent transition-colors hover:border-white focus-visible:border-white sm:w-64;
   }
   .auth-form-panel .auth-logo {
     @apply mx-auto mb-2 block text-5xl sm:text-6xl;
