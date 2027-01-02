@@ -732,9 +732,9 @@
 
 /* Reserve sky blue for the strongest gains on the heatmap. */
 tv-heatmap {
-  --tv-widget-perf-scale-fill-negative-start: #e02a40;
-  --tv-widget-perf-scale-fill-negative-mid: #b32e4d;
-  --tv-widget-perf-scale-fill-negative-end: #803342;
+  --tv-widget-perf-scale-fill-negative-start: #ff4057;
+  --tv-widget-perf-scale-fill-negative-mid: #d52d4d;
+  --tv-widget-perf-scale-fill-negative-end: #943248;
   --tv-widget-perf-scale-fill-neutral: #282d48;
   --tv-widget-perf-scale-fill-positive-start: #2945d0;
   --tv-widget-perf-scale-fill-positive-mid: #145bff;
