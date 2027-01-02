@@ -4,7 +4,6 @@ import { type CSSProperties, Suspense, use, useEffect, useRef, useState } from '
 import { Clock3 } from 'lucide-react';
 import { createMarketGlobe, type MarketPin } from '@/lib/market-globe';
 import { Change, price } from './Quote';
-import MarketQuoteSkeleton from './MarketQuoteSkeleton';
 
 /** The canvas and form are independent of the quote request. */
 export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> }) {
@@ -67,7 +66,7 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
         />
         {pin && <MarketInfo key={pin.city} pin={pin} />}
       </div>
-      <Suspense fallback={<MarketQuoteSkeleton />}>
+      <Suspense fallback={null}>
         <MarketQuotes pending={funds} onSelect={setSymbol} />
       </Suspense>
     </>

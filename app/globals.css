@@ -126,9 +126,11 @@
 
   --color-signal-light: #b1b6ff;
   --color-signal-selected: #323764;
-  --button-gradient: linear-gradient(105deg, #3265eb, #5455f4 49%, #814ce8);
-  --color-gain: #5acdaa;
-  --color-loss: #ff697c;
+  --color-signal-blue: #7aaaff;
+  --color-signal-violet: #bc9aff;
+  --button-gradient: linear-gradient(105deg, #3265eb, var(--color-blue-600) 49%, #814ce8);
+  --color-gain: #49e3ff;
+  --color-loss: #ff6688;
 }
 
 @layer base {
@@ -356,6 +358,7 @@
     padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
   }
   .auth-form {
+    --destructive: var(--color-loss);
     @apply flex flex-col gap-5;
   }
   .auth-form .btn {
@@ -395,6 +398,7 @@
     .auth-tv-wordmark { @apply mt-5; }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .hero-quote, .hero-funds,
     .tradingview-widget-container:not([aria-busy]) > [theme]:defined {
       animation: widget-in 320ms cubic-bezier(.22,.61,.36,1);
     }
@@ -653,6 +657,12 @@
   --tv-widget-price-text-color: white;
   --tv-widget-positive-color: var(--color-gain);
   --tv-widget-negative-color: var(--color-loss);
+  --tv-widget-market-status-open-color: var(--color-gain);
+  --tv-widget-market-status-pre-color: var(--color-signal-blue);
+  --tv-widget-market-status-post-color: var(--color-signal-violet);
+  --tv-widget-market-status-overnight-color: var(--color-signal-light);
+  --tv-widget-data-status-delayed-color: var(--color-signal-violet);
+  --tv-widget-data-status-eod-color: var(--color-signal-violet);
   --tv-widget-accent-color: #8993ff;
   --tv-widget-accent-text-color: #c3c9ff;
   --tv-widget-link-color: var(--color-signal-light);
@@ -717,12 +727,23 @@
   }
 }
 
+/* Shade the toast colors against the panel so the tiles can keep white labels. */
+tv-heatmap {
+  --tv-widget-perf-scale-fill-negative-start: color-mix(in srgb, var(--color-red-500) 80%, var(--color-gray-800));
+  --tv-widget-perf-scale-fill-negative-mid: #a53356;
+  --tv-widget-perf-scale-fill-negative-end: #692453;
+  --tv-widget-perf-scale-fill-neutral: #282d48;
+  --tv-widget-perf-scale-fill-positive-start: color-mix(in srgb, var(--color-blue-600) 48%, var(--color-gray-800));
+  --tv-widget-perf-scale-fill-positive-mid: #385fdf;
+  --tv-widget-perf-scale-fill-positive-end: #007e9e;
+}
+
 /* Price changes keep their direction colors while the area charts share one palette. */
 tv-market-overview, tv-mini-chart {
   --tv-widget-chart-line-width: 2;
-  --tv-widget-positive-line-color: #94a2ff;
+  --tv-widget-positive-line-color: var(--color-signal-blue);
   --tv-widget-negative-line-color: var(--tv-widget-positive-line-color);
-  --tv-widget-positive-area-top-color: #636aff54;
+  --tv-widget-positive-area-top-color: color-mix(in srgb, var(--color-blue-600) 35%, transparent);
   --tv-widget-negative-area-top-color: var(--tv-widget-positive-area-top-color);
   --tv-widget-positive-area-bottom-color: #715aff00;
   --tv-widget-negative-area-bottom-color: var(--tv-widget-positive-area-bottom-color);
@@ -734,10 +755,10 @@ tv-advanced-chart {
 
 tv-technical-analysis {
   --tv-widget-rating-gauge-track-color: var(--color-gray-600);
-  --tv-widget-rating-gauge-negative-color: var(--color-loss);
-  --tv-widget-rating-gauge-negative-soft-color: #c584af;
+  --tv-widget-rating-gauge-negative-color: var(--color-red-500);
+  --tv-widget-rating-gauge-negative-soft-color: #e18adf;
   --tv-widget-rating-gauge-mid-color: var(--color-signal-light);
-  --tv-widget-rating-gauge-positive-soft-color: #60b9ef;
+  --tv-widget-rating-gauge-positive-soft-color: var(--color-signal-blue);
   --tv-widget-rating-gauge-positive-color: var(--color-gain);
 }
 
@@ -745,9 +766,9 @@ tv-technical-analysis {
 .tradingview-widget-container > tv-fundamental-data {
   height: inherit;
   --tv-widget-chart-plot-one: #8892ff;
-  --tv-widget-chart-plot-two: #46cff8;
-  --tv-widget-chart-plot-three: #c18cff;
-  --tv-widget-chart-plot-four: #4bdac4;
+  --tv-widget-chart-plot-two: var(--color-gain);
+  --tv-widget-chart-plot-three: var(--color-signal-violet);
+  --tv-widget-chart-plot-four: var(--color-loss);
 }
 
 /* The watchlist's panel already has a border, so the chart hides its own: the overlay, and

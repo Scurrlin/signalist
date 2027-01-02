@@ -38,7 +38,7 @@ const InputField = ({ name, label, placeholder, type = "text", register, error, 
                     </button>
                 )}
             </div>
-            {error && <p id={`${name}-error`} className="text-sm text-red-500">{error.message}</p>}
+            {error && <p id={`${name}-error`} className="text-sm text-destructive">{error.message}</p>}
         </div>
     )
 }
