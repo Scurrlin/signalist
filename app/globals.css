@@ -730,15 +730,15 @@
   }
 }
 
-/* Keep the tile fills dark enough for TradingView's white labels. */
+/* Reserve sky blue for the strongest gains on the heatmap. */
 tv-heatmap {
   --tv-widget-perf-scale-fill-negative-start: #e02a40;
   --tv-widget-perf-scale-fill-negative-mid: #b32e4d;
   --tv-widget-perf-scale-fill-negative-end: #803342;
   --tv-widget-perf-scale-fill-neutral: #282d48;
-  --tv-widget-perf-scale-fill-positive-start: #3947b5;
-  --tv-widget-perf-scale-fill-positive-mid: var(--chart-blue);
-  --tv-widget-perf-scale-fill-positive-end: #007bbf;
+  --tv-widget-perf-scale-fill-positive-start: #2945d0;
+  --tv-widget-perf-scale-fill-positive-mid: #145bff;
+  --tv-widget-perf-scale-fill-positive-end: #0099e6;
 }
 
 /* Price changes keep their direction colors while the area charts share one palette. */
