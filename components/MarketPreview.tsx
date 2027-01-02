@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, Suspense, use, useEffect, useRef, useState } from 'react';
-import { Clock3, Pause, Play } from 'lucide-react';
+import { Clock3 } from 'lucide-react';
 import { createMarketGlobe, type MarketPin } from '@/lib/market-globe';
 import { Change, price } from './Quote';
 
@@ -40,13 +40,13 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
         aria-label="Globe markets. Use the left and right arrow keys to explore visible exchanges."
         aria-describedby={pin ? 'market-info' : undefined}
         onPointerMove={event => {
-          if (event.pointerType === 'touch' || event.target !== event.currentTarget) return;
+          if (event.pointerType === 'touch') return;
           const rect = event.currentTarget.getBoundingClientRect();
           scene.current?.hover(event.clientX - rect.left, event.clientY - rect.top);
         }}
         onPointerLeave={() => scene.current?.clear()}
         onFocus={event => {
-          if (event.currentTarget.matches(':focus-visible')) scene.current?.step(1);
+          if (event.target === event.currentTarget && event.currentTarget.matches(':focus-visible')) scene.current?.step(1);
         }}
         onBlur={() => scene.current?.clear()}
         onKeyDown={event => {
@@ -55,19 +55,20 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
           scene.current?.step(event.key === 'ArrowLeft' ? -1 : 1);
         }}
       >
+        <button
+          type="button"
+          className="hero-playback"
+          aria-label={paused ? 'Resume globe animation' : 'Pause globe animation'}
+          onClick={() => {
+            if (paused) scene.current?.clear();
+            setPaused(value => !value);
+          }}
+        />
         {pin && <MarketInfo key={pin.city} pin={pin} />}
       </div>
       <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
         <MarketQuotes pending={funds} onSelect={setSymbol} />
       </Suspense>
-      <button
-        type="button"
-        className="hero-playback"
-        aria-label={paused ? 'Play animation' : 'Pause animation'}
-        onClick={() => setPaused(value => !value)}
-      >
-        {paused ? <Play size={15} /> : <Pause size={15} />}
-      </button>
     </>
   );
 }
@@ -89,6 +90,7 @@ function MarketInfo({ pin }: { pin: MarketPin }) {
       id="market-info"
       role="tooltip"
       className="market-info"
+      onPointerMove={event => event.stopPropagation()}
       data-above={above}
       style={{ '--pin-x': `${x}px`, '--pin-hue': hue, top: y } as CSSProperties}
     >

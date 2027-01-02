@@ -284,7 +284,6 @@
     --globe-center: 58%;
     --globe-radius: min(37cqw, 34.5% - 65px);
     --globe-gap: 4%;
-    --controls-top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap));
   }
   .auth-tv-wordmark {
     @apply mx-auto mt-8 flex min-h-11 w-56 max-w-full items-center border-b-2 border-transparent transition-colors hover:border-white focus-visible:border-white sm:w-64;
@@ -296,10 +295,12 @@
     @apply pointer-events-none absolute inset-0 size-full;
   }
   .hero-inspector {
-    @apply absolute inset-0 hidden focus-visible:-outline-offset-4;
-    @media (hover: hover) and (pointer: fine) {
-      display: block;
-    }
+    @apply absolute inset-0 focus-visible:-outline-offset-4;
+  }
+  .hero-playback {
+    @apply absolute left-1/2 aspect-square -translate-1/2 cursor-pointer rounded-full motion-reduce:hidden;
+    top: var(--globe-center);
+    height: calc(2 * var(--globe-radius));
   }
   .market-info {
     --card-width: min(264px, 100% - 24px);
@@ -318,12 +319,6 @@
       transition: opacity 160ms ease-out;
       @starting-style { opacity: 0; }
     }
-  }
-  .hero-playback {
-    @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
-    /* Match the inset of the index buttons inside their pill. */
-    top: calc(var(--controls-top) + 0.25rem + 1px);
-    right: clamp(2rem, 4.6vw, 6rem);
   }
   .hero-quote {
     @apply absolute inset-x-0 text-center text-gray-400;
@@ -344,7 +339,7 @@
   .hero-date { @apply text-sm; }
   .hero-funds {
     @apply absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1;
-    top: var(--controls-top);
+    top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap));
   }
   .hero-fund-button {
     @apply h-10 cursor-pointer rounded-full border border-transparent px-5 text-base text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white;
