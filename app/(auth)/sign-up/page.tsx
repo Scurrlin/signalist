@@ -5,14 +5,13 @@ import { ArrowRight } from 'lucide-react';
 import InputField from "@/components/forms/InputField";
 import FooterLink from "@/components/forms/FooterLink";
 import {signUpWithEmail, setGuestMode} from "@/lib/actions/auth.actions";
-import {useRouter} from "next/navigation";
 import {toast} from "sonner";
 import { useState } from 'react';
-import { pushWithAuthSuccessTransition } from "@/lib/auth-transition";
+import { useAuthSuccess } from "@/components/AuthSuccessTransition";
 import { EMAIL_VALIDATION } from "@/lib/constants";
 
 const SignUp = () => {
-    const router = useRouter()
+    const openDashboard = useAuthSuccess();
     const [isGuestLoading, setIsGuestLoading] = useState(false);
     const {
         register,
@@ -32,7 +31,7 @@ const SignUp = () => {
             const result = await signUpWithEmail(data);
             
             if(result.success) {
-                pushWithAuthSuccessTransition(router, 'Account created');
+                openDashboard('Account created');
             } else {
                 toast.error(result.error || 'Failed to create an account');
             }
@@ -48,8 +47,7 @@ const SignUp = () => {
             const result = await setGuestMode();
             
             if (result.success) {
-                pushWithAuthSuccessTransition(
-                    router,
+                openDashboard(
                     <>Welcome! Feel free to <br className="toast-break" />take a look around</>,
                 );
             } else {

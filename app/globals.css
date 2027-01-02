@@ -125,6 +125,7 @@
   --color-red-500: #FF495B;
 
   --color-signal-light: #b1b6ff;
+  --button-gradient: linear-gradient(105deg, #3265eb, #5455f4 49%, #814ce8);
   --color-gain: #29dfb3;
   --color-loss: #ff697c;
 }
@@ -190,10 +191,10 @@
 }
 
 @layer utilities {
-  /* For the main action on a page: adding a stock */
+  /* For the main action on a page */
   .btn-primary {
     @apply border-0 text-white font-semibold hover:brightness-110;
-    background-image: linear-gradient(105deg, #3265eb, #5455f4 49%, #814ce8);
+    background-image: var(--button-gradient);
   }
   /* For buttons that remove something */
   .btn-danger {
@@ -279,17 +280,11 @@
     @apply relative isolate hidden min-h-[610px] overflow-hidden tabular-nums lg:block;
     background: radial-gradient(ellipse at 54% 60%, #171b44, #0a0c1b 56%, #070912 90%);
     container-type: inline-size;
-    --hero-x: clamp(2rem, 4.6vw, 6rem);
-    --hero-top: clamp(2.25rem, 6svh, 5rem);
     /* Match the canvas in market-globe.ts and leave the same gap on each side of the globe. */
     --globe-center: 58%;
     --globe-radius: min(37cqw, 34.5% - 65px);
     --globe-gap: 4%;
-  }
-  .auth-tv-logo {
-    @apply pointer-events-none absolute z-10;
-    right: var(--hero-x);
-    top: var(--hero-top);
+    --controls-top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap));
   }
   .auth-tv-wordmark {
     @apply mx-auto mt-8 flex min-h-11 w-56 max-w-full items-center border-b-2 border-transparent transition-colors hover:border-white focus-visible:border-white sm:w-64;
@@ -326,8 +321,9 @@
   }
   .hero-playback {
     @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
-    top: calc(var(--hero-top) - 0.25rem);
-    left: var(--hero-x);
+    /* Match the inset of the index buttons inside their pill. */
+    top: calc(var(--controls-top) + 0.25rem + 1px);
+    right: clamp(2rem, 4.6vw, 6rem);
   }
   .hero-quote {
     @apply absolute inset-x-0 text-center text-gray-400;
@@ -348,7 +344,7 @@
   .hero-date { @apply text-sm; }
   .hero-funds {
     @apply absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1;
-    top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap));
+    top: var(--controls-top);
   }
   .hero-fund-button {
     @apply h-10 cursor-pointer rounded-full border border-transparent px-5 text-base text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white;
@@ -369,7 +365,10 @@
     @apply h-12 w-full rounded-[10px] text-sm font-semibold md:text-base;
   }
   .auth-form .guest-btn {
-    @apply border-[#353b51] bg-transparent hover:bg-gray-800;
+    @apply border-transparent;
+    --guest-fill: var(--color-gray-900);
+    background: linear-gradient(var(--guest-fill) 0 0) padding-box, var(--button-gradient) border-box;
+    @variant hover { --guest-fill: var(--color-gray-800); }
   }
   .auth-form .btn-primary {
     box-shadow: 0 5px 22px #6245ff37;
@@ -399,9 +398,21 @@
     .auth-tv-wordmark { @apply mt-5; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .tradingview-widget-container > :defined:not(script) {
+    .tradingview-widget-container:not([aria-busy]) > [theme]:defined {
       animation: widget-in 320ms cubic-bezier(.22,.61,.36,1);
     }
+  }
+  .dashboard-skeleton {
+    @apply pointer-events-none absolute inset-0 overflow-hidden bg-gray-800 motion-safe:animate-pulse;
+  }
+  :where(.dashboard-skeleton span) {
+    @apply block rounded bg-gray-600;
+  }
+  .skeleton-prices {
+    /* Reserve room for the company name and fit whole price columns beside it. */
+    height: 0.75rem;
+    width: max(6rem, 100% - 14rem);
+    mask: linear-gradient(to left, black 60%, transparent 60%) left / 6rem 100% round no-repeat;
   }
   /* Sits in the part of the screen the keyboard leaves showing (see SearchCommand.tsx). */
   .search-dialog {
@@ -672,9 +683,13 @@
   background: var(--color-gray-800);
 }
 
-.tradingview-widget-container > :not(script) {
+.tradingview-widget-container > [theme] {
   display: block;
   height: 100%;
+}
+
+.tradingview-widget-container[aria-busy] > [theme] {
+  opacity: 0;
 }
 
 .tradingview-widget-container ::part(selected-button) {
@@ -685,6 +700,20 @@
 .tradingview-widget-container ::part(unselected-button):hover {
   background: #20253d;
   color: white;
+}
+
+/* TradingView scrolls the tabs on touchscreens and uses a More menu on desktop. */
+@media (pointer: coarse) {
+  @container (width < 448px) {
+    tv-market-overview::part(tv-selected-button),
+    tv-market-overview::part(tv-unselected-button) {
+      /* Split the time row after its insets and gaps. Longer sector names can grow. */
+      min-width: calc((100cqw - 36px) / 7);
+      padding-inline: clamp(1px, 5cqw - 13px, 12px);
+      font-size: clamp(12px, 4cqw, 16px);
+      letter-spacing: -0.025em;
+    }
+  }
 }
 
 /* Price changes keep their direction colors while the area charts share one palette. */

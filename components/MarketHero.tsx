@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MARKET_FUNDS } from '@/lib/constants';
 
@@ -33,7 +32,6 @@ export default function MarketHero() {
 
   return (
     <section ref={panel} className="auth-hero" aria-label="Market today">
-      <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42} alt="" className="auth-tv-logo" />
       {funds && <Suspense fallback={null}><MarketPreview funds={funds} /></Suspense>}
     </section>
   );

@@ -1,99 +1,46 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, type ReactNode, useContext, useLayoutEffect, useRef, useTransition } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import {
-    AUTH_SUCCESS_TRANSITION_EVENT,
-    AUTH_SUCCESS_TRANSITION_MEDIA_QUERY,
-    AUTH_SUCCESS_TRANSITION_REVEAL_MS,
-    takePendingSuccessToast,
-} from '@/lib/auth-transition';
 
-const AuthSuccessTransition = () => {
+const AuthSuccess = createContext<((message: ReactNode) => void) | null>(null);
+
+export function useAuthSuccess() {
+    const openDashboard = useContext(AuthSuccess);
+    if (!openDashboard) throw new Error('Missing AuthSuccessTransition');
+    return openDashboard;
+}
+
+export default function AuthSuccessTransition({ children }: { children: ReactNode }) {
+    const router = useRouter();
     const pathname = usePathname();
-    const [isActive, setIsActive] = useState(false);
-    const startPathRef = useRef<string | null>(null);
-    const revealTimerRef = useRef<number | null>(null);
-    const fallbackTimerRef = useRef<number | null>(null);
+    const [pending, startTransition] = useTransition();
+    const message = useRef<ReactNode>(null);
+    const content = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const clearRevealTimer = () => {
-            if (revealTimerRef.current) {
-                window.clearTimeout(revealTimerRef.current);
-                revealTimerRef.current = null;
-            }
-        };
+    function openDashboard(successToast: ReactNode) {
+        message.current = successToast;
+        startTransition(() => router.push('/', { scroll: false }));
+    }
 
-        const clearFallbackTimer = () => {
-            if (fallbackTimerRef.current) {
-                window.clearTimeout(fallbackTimerRef.current);
-                fallbackTimerRef.current = null;
-            }
-        };
+    useLayoutEffect(() => {
+        if (pathname !== '/' || !message.current) return;
 
-        const handleTransitionStart = () => {
-            if (!window.matchMedia(AUTH_SUCCESS_TRANSITION_MEDIA_QUERY).matches) return;
-
-            clearRevealTimer();
-            clearFallbackTimer();
-            startPathRef.current = window.location.pathname;
-            setIsActive(true);
-
-            fallbackTimerRef.current = window.setTimeout(() => {
-                window.scrollTo({ top: 0, behavior: 'auto' });
-                startPathRef.current = null;
-                setIsActive(false);
-            }, AUTH_SUCCESS_TRANSITION_REVEAL_MS + 2000);
-        };
-
-        window.addEventListener(AUTH_SUCCESS_TRANSITION_EVENT, handleTransitionStart);
-
-        return () => {
-            window.removeEventListener(AUTH_SUCCESS_TRANSITION_EVENT, handleTransitionStart);
-            clearRevealTimer();
-            clearFallbackTimer();
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!isActive || !startPathRef.current || pathname === startPathRef.current) return;
-
-        if (fallbackTimerRef.current) {
-            window.clearTimeout(fallbackTimerRef.current);
-            fallbackTimerRef.current = null;
+        // Reset a scrolled mobile form before the first dashboard paint.
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            content.current?.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
         }
-
-        const frame = window.requestAnimationFrame(() => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            revealTimerRef.current = window.setTimeout(() => {
-                startPathRef.current = null;
-                setIsActive(false);
-            }, AUTH_SUCCESS_TRANSITION_REVEAL_MS);
-        });
-
-        return () => window.cancelAnimationFrame(frame);
-    }, [isActive, pathname]);
-
-    // Show the sign-in success toast once the new page has rendered and, on smaller
-    // screens, once the dark cover has lifted.
-    useEffect(() => {
-        if (isActive) return;
-
-        const message = takePendingSuccessToast();
-        if (message) toast.success(message);
-    }, [isActive, pathname]);
+        toast.success(message.current);
+        message.current = null;
+    }, [pathname]);
 
     return (
-        <div
-            aria-hidden="true"
-            // display: none once faded out, so iOS Safari stops sampling it for the toolbar tint.
-            className={`fixed inset-0 z-[999999] bg-gray-900 transition-[opacity,display] transition-discrete duration-150 ${
-                isActive ? 'block pointer-events-auto opacity-100 starting:opacity-0' : 'hidden pointer-events-none opacity-0'
-            }`}
-        />
+        <AuthSuccess.Provider value={openDashboard}>
+            <div ref={content} inert={pending} className="motion-safe:inert:opacity-60 motion-safe:inert:transition-opacity motion-safe:inert:duration-150">
+                {children}
+            </div>
+        </AuthSuccess.Provider>
     );
-};
-
-export default AuthSuccessTransition;
+}

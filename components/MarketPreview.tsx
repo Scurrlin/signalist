@@ -57,6 +57,9 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
       >
         {pin && <MarketInfo key={pin.city} pin={pin} />}
       </div>
+      <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
+        <MarketQuotes pending={funds} onSelect={setSymbol} />
+      </Suspense>
       <button
         type="button"
         className="hero-playback"
@@ -65,9 +68,6 @@ export default function MarketPreview({ funds }: { funds: Promise<MarketFund[]> 
       >
         {paused ? <Play size={15} /> : <Pause size={15} />}
       </button>
-      <Suspense fallback={<div className="hero-quote text-gray-500">Loading markets…</div>}>
-        <MarketQuotes pending={funds} onSelect={setSymbol} />
-      </Suspense>
     </>
   );
 }

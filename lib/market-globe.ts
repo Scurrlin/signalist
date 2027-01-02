@@ -22,12 +22,12 @@ const grid = [
 
 // Natural Earth 1:110m land (public domain), sampled at one-degree latitude
 // intervals, south to north. Each pair is a west/east longitude span on land.
-function continents() {
+function continents(step: number) {
   const dots: Point[] = [];
-  for (let row = 0; row < bands.length; row++) {
+  for (let row = 0; row <= bands.length - 1; row += step) {
     const lat = row - 89.5;
-    const spacing = 1 / Math.cos(lat * rad);
-    const edges = bands[row];
+    const spacing = step / Math.cos(lat * rad);
+    const edges = bands[Math.round(row)];
     for (let i = 0; i < edges.length; i += 2) {
       for (let lon = Math.ceil(edges[i] / spacing) * spacing; lon < edges[i + 1]; lon += spacing) {
         dots.push(point(lat, lon));
@@ -101,6 +101,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
   let palette = themes.QQQ;
   const hues = [...palette];
   let dots: Point[];
+  let dotStep = 0;
   let yaw = -43 * rad, speed = 1;
   let inspected: City | undefined;
   let pending: City | undefined;
@@ -112,7 +113,6 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     const still = motion.matches || paused;
     if (!still) frame = requestAnimationFrame(draw);
     if (!still && time - last < 15) return;
-    dots ??= continents();
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
     const follow = 1 - Math.exp(-4 * dt);
@@ -127,6 +127,13 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     const cx = width * 0.5;
     const cy = height * 0.58;
     const r = Math.min(width * 0.37, height * 0.345 - 65);
+    // Keep the front rows about four CSS pixels apart, even on high-density screens.
+    const pixelsPerDegree = r * rad;
+    const step = pixelsPerDegree < 3 ? 1.5 : pixelsPerDegree < 4 ? 1.25 : 1;
+    if (step !== dotStep) {
+      dots = continents(step);
+      dotStep = step;
+    }
     const pitch = 0.32;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const up = Math.sin(pitch), front = Math.cos(pitch);
@@ -191,11 +198,12 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     ctx.globalAlpha = 0.94;
     ctx.fillStyle = ink;
     ctx.beginPath();
-    const size = Math.max(0.72, r * 0.0059);
+    const size = r * dotStep * 0.0059;
     for (const dot of dots) {
       const { x, y, z } = project(dot);
       if (z <= 0) continue;
-      const radius = size * (0.42 + 0.58 * z);
+      // Projected land area shrinks by z. Match each dot's area so the rim doesn't bunch into bands.
+      const radius = size * Math.sqrt(z);
       ctx.moveTo(x + radius, y);
       ctx.arc(x, y, radius, 0, circle);
     }

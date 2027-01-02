@@ -82,8 +82,7 @@ export default function RootLayout({
       >
         {/* Not in the head: there it holds up the page until the CSS loads, and TradingView's scripts crash if they run before the body exists. */}
         <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
-        {children}
-        <AuthSuccessTransition />
+        <AuthSuccessTransition>{children}</AuthSuccessTransition>
         <Toaster />
         <div className="toolbar-backing" aria-hidden="true" />
       </body>

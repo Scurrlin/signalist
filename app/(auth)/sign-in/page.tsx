@@ -6,13 +6,12 @@ import InputField from '@/components/forms/InputField';
 import FooterLink from '@/components/forms/FooterLink';
 import {signInWithEmail, setGuestMode} from "@/lib/actions/auth.actions";
 import {toast} from "sonner";
-import {useRouter} from "next/navigation";
 import { useState } from 'react';
-import { pushWithAuthSuccessTransition } from "@/lib/auth-transition";
+import { useAuthSuccess } from "@/components/AuthSuccessTransition";
 import { EMAIL_VALIDATION } from "@/lib/constants";
 
 const SignIn = () => {
-    const router = useRouter()
+    const openDashboard = useAuthSuccess();
     const [isGuestLoading, setIsGuestLoading] = useState(false);
     const {
         register,
@@ -31,7 +30,7 @@ const SignIn = () => {
             const result = await signInWithEmail(data);
             
             if(result.success) {
-                pushWithAuthSuccessTransition(router, 'Welcome back');
+                openDashboard('Welcome back');
             } else {
                 toast.error(result.error || 'Invalid email or password');
             }
@@ -47,8 +46,7 @@ const SignIn = () => {
             const result = await setGuestMode();
             
             if (result.success) {
-                pushWithAuthSuccessTransition(
-                    router,
+                openDashboard(
                     <>Welcome! Feel free to <br className="toast-break" />take a look around</>,
                 );
             } else {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import TradingViewWidget from './TradingViewWidget';
+import { HeatmapSkeleton } from './DashboardSkeleton';
 import { HEATMAP_OPTIONS } from '@/lib/constants';
 
 const periods = { '1D': 'change', '1W': 'Perf.W', '1M': 'Perf.1M' };
@@ -19,7 +20,8 @@ export default function MarketHeatmap() {
             </button>)}
         </div>
       </header>
-      <TradingViewWidget widget="tv-heatmap" options={{ ...HEATMAP_OPTIONS, 'block-color': periods[period] }} className="h-[600px]" />
+      <TradingViewWidget widget="tv-heatmap" options={{ ...HEATMAP_OPTIONS, 'block-color': periods[period] }}
+        className="h-[600px]" skeleton={<HeatmapSkeleton />} />
     </section>
   );
 }
