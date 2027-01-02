@@ -15,7 +15,7 @@ type StockProfile = {
 
 const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL;
 
-type StockSearchResponse =
+export type StockSearchResponse =
   {
     success: boolean;
     stocks: StockWithWatchlistStatus[];

@@ -15,15 +15,15 @@ interface TradingViewWidgetProps {
     options?: TradingViewOptions;
     /** Set the height here, e.g. "h-[600px]". */
     className?: string;
-    skeleton?: ReactNode;
+    skeleton: ReactNode;
 }
 
 const TradingViewWidget = ({ title, widget, options, className, skeleton }: TradingViewWidgetProps) => {
     const router = useRouter();
     const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
     const src = tradingViewScriptUrl(widget);
-    const waiting = !!skeleton && status !== 'ready';
-    const loading = waiting && status === 'loading';
+    const waiting = status !== 'ready';
+    const loading = status === 'loading';
 
     // React can miss custom event props when hydrating server-rendered widgets.
     // A ref binds the native listeners before the module starts on a direct visit.
@@ -61,9 +61,7 @@ const TradingViewWidget = ({ title, widget, options, className, skeleton }: Trad
         <div className="@container w-full">
             {title && <h3 className="font-semibold text-2xl text-gray-100 mb-5">{title}</h3>}
             <div className={cn('tradingview-widget-container widget-overlay-frame', className)} aria-busy={loading || undefined}>
-                {skeleton ? (
-                    <Script type="module" src={src} crossOrigin="anonymous" onError={() => setStatus('failed')} />
-                ) : <script async type="module" src={src} />}
+                <Script type="module" src={src} crossOrigin="anonymous" onError={() => setStatus('failed')} />
                 {/* The widget can add classes before React hydrates it. */}
                 {createElement(widget, {
                     theme: 'dark', ...options, 'ontv-link-open': openStock, suppressHydrationWarning: true,

@@ -10,9 +10,11 @@ import { cn } from '@/lib/utils';
 import { showRemovedToast, toFailedResult } from '@/lib/watchlist-toasts';
 import { toast } from 'sonner';
 import SearchCommand from './SearchCommand';
+import { ChartSkeleton } from './StockSkeleton';
 import TickerTag from './TickerTag';
 import TradingViewWidget from './TradingViewWidget';
 import WatchlistNews from './WatchlistNews';
+import { NewsSkeleton } from './WatchlistSkeleton';
 
 interface WatchlistProps {
   initialStocks: StockWithData[];
@@ -377,6 +379,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
             <div className="watchlist-chart">
               <TradingViewWidget
                 widget="tv-mini-chart"
+                skeleton={<ChartSkeleton variant="watchlist" />}
                 options={{
                   ...MINI_CHART_OPTIONS(selectedStock.tradingViewSymbol ?? selectedStock.symbol),
                   'time-frame': timeFrame,
@@ -403,7 +406,7 @@ const Watchlist = ({ initialStocks, marketFund, news, userId }: WatchlistProps) 
         </div>
       </section>
 
-      <Suspense fallback={<div className="watchlist-news watchlist-news-empty" role="status">Loading news…</div>}>
+      <Suspense fallback={<NewsSkeleton />}>
         <WatchlistNews
           stocks={stocks}
           initialStocks={initialStocks}

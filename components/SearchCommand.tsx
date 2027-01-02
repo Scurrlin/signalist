@@ -1,16 +1,38 @@
 "use client"
 
 import { type KeyboardEvent, type MouseEvent, useEffect, useState } from "react"
-import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
+import { CommandDialog, CommandInput, CommandList } from "@/components/ui/command"
 import {CornerDownLeft, Loader2, Plus, Star, TrendingUp} from "lucide-react";
 import Link from "next/link";
-import {searchStocksWithStatus} from "@/lib/actions/finnhub.actions";
+import { searchStocksWithStatus, type StockSearchResponse } from "@/lib/actions/finnhub.actions";
 import { addToWatchlist, getSearchDefaults, removeFromWatchlist } from "@/lib/actions/watchlist.actions";
 import { showRemovedToast, toFailedResult } from "@/lib/watchlist-toasts";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 const toSymbolSet = (symbols: string[]) => new Set(symbols.map(symbol => symbol.toUpperCase()));
+
+function SearchSkeleton({ showStars }: { showStars: boolean }) {
+  return (
+    <div className="skeleton" role="status" aria-label="Loading stocks">
+      <div className="search-count flex h-[37px] items-center"><span className="h-3.5 w-32" /></div>
+      {['w-1/3', 'w-1/2', 'w-2/5', 'w-3/5', 'w-1/4'].map(width => (
+        <div key={width} className="search-item">
+          <div className="search-item-row">
+            <div className="search-item-link">
+              <span className="size-4" />
+              <div className="flex h-11 grow flex-col justify-around">
+                <span className={`h-4 ${width}`} />
+                <span className="h-3 w-36 max-w-full" />
+              </div>
+            </div>
+            {showStars && <span className="mx-2 size-5" />}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function SearchCommand({
   renderAs = 'button',
@@ -25,21 +47,17 @@ export default function SearchCommand({
   const open = externalOpen ?? internalOpen;
   const setOpen = onExternalOpenChange ?? setInternalOpen;
   const [searchTerm, setSearchTerm] = useState("")
-  const [submittedQuery, setSubmittedQuery] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [searchError, setSearchError] = useState<string | null>(null)
+  const [search, setSearch] = useState<{ query: string; result?: StockSearchResponse } | null>(null);
   const [popularStocks, setPopularStocks] = useState<StockWithWatchlistStatus[] | null>(null);
-  const [stocks, setStocks] = useState<StockWithWatchlistStatus[]>([]);
   const [updatingSymbol, setUpdatingSymbol] = useState<string | null>(null);
   const [trackedSymbols, setTrackedSymbols] = useState<Set<string>>(() => toSymbolSet(watchlistSymbols ?? []));
   const router = useRouter();
 
   const trimmedSearchTerm = searchTerm.trim();
-  const isSearchMode = !!submittedQuery;
-  const hasPendingSearch = !!trimmedSearchTerm && trimmedSearchTerm !== submittedQuery && !loading;
-  const displayStocks = isSearchMode ? stocks : (popularStocks ?? []).slice(0, 10);
-  const isLoadingList = loading || (!isSearchMode && popularStocks === null);
-  const resultCount = displayStocks.length;
+  const result = search?.result;
+  const searchError = result && !result.success ? result.error ?? 'Search failed. Please try again.' : null;
+  const hasPendingSearch = !!trimmedSearchTerm && (trimmedSearchTerm !== search?.query || !!searchError);
+  const displayStocks = search ? result?.stocks : popularStocks;
 
   // The watchlist page passes its live symbols; everywhere else they come from getSearchDefaults.
   const hasExternalSymbols = watchlistSymbols !== undefined;
@@ -72,7 +90,7 @@ export default function SearchCommand({
     getSearchDefaults()
       .then((defaults) => {
         if (cancelled) return;
-        setPopularStocks(defaults.stocks);
+        setPopularStocks(defaults.stocks.slice(0, 10));
         if (!hasExternalSymbols) setTrackedSymbols(toSymbolSet(defaults.watchlistSymbols));
       })
       .catch(() => {
@@ -107,41 +125,18 @@ export default function SearchCommand({
   }, [open]);
 
   const performSearch = async () => {
-    const trimmed = searchTerm.trim();
+    if (!hasPendingSearch) return;
 
-    if (!trimmed) {
-      setSubmittedQuery("");
-      setSearchError(null);
-      return;
-    }
-
-    if (trimmed === submittedQuery) return;
-
-    setSubmittedQuery(trimmed);
-    setSearchError(null);
-    setLoading(true);
-    try {
-      const result = await searchStocksWithStatus(trimmed);
-      setStocks(result.stocks);
-      if (result.success) {
-        setSearchError(null);
-      } else {
-        setSearchError(result.error ?? 'Search failed. Please try again.');
-      }
-    } catch {
-      setStocks([]);
-      setSearchError('Search failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+    const request = { query: trimmedSearchTerm };
+    setSearch(request);
+    const result = await searchStocksWithStatus(request.query).catch(() => ({ success: false, stocks: [] }));
+    // A new submission or clearing the field makes this response obsolete.
+    setSearch(current => current === request ? { ...request, result } : current);
   }
 
   const handleSearchTermChange = (value: string) => {
     setSearchTerm(value);
-    if (!value.trim() && submittedQuery) {
-      setSubmittedQuery("");
-      setSearchError(null);
-    }
+    if (!value.trim()) setSearch(null);
   }
 
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -155,7 +150,7 @@ export default function SearchCommand({
   const handleSelectStock = () => {
     setOpen(false);
     setSearchTerm("");
-    setSubmittedQuery("");
+    setSearch(null);
   }
 
   const handleToggleWatchlist = async (event: MouseEvent<HTMLButtonElement>, stock: StockWithWatchlistStatus) => {
@@ -223,7 +218,7 @@ export default function SearchCommand({
             placeholder="Search stocks..."
             className="search-input"
           />
-          {loading ? (
+          {search && !result && !hasPendingSearch ? (
             <Loader2 className="search-loader" />
           ) : hasPendingSearch ? (
             <button
@@ -239,22 +234,21 @@ export default function SearchCommand({
             </button>
           ) : null}
         </div>
-        <CommandList className="search-list">
-          {isLoadingList ? (
-              <CommandEmpty className="search-list-empty">Loading stocks...</CommandEmpty>
+        <CommandList className="search-list" aria-busy={!displayStocks}>
+          {!displayStocks ? (
+              <SearchSkeleton showStars={!!userId} />
           ) : searchError ? (
               <div className="search-list-indicator">
                 {searchError}
               </div>
           ) : displayStocks.length === 0 ? (
               <div className="search-list-indicator">
-                {isSearchMode ? 'No US listings found. Try the ticker symbol.' : 'No stocks available'}
+                {search ? 'No US listings found. Try the ticker symbol.' : 'No stocks available'}
               </div>
             ) : (
             <>
               <div className="search-count">
-                {isSearchMode ? 'Search results' : 'Popular stocks'}
-                {` `}({resultCount})
+                {search ? 'Search results' : 'Popular stocks'} ({displayStocks.length})
               </div>
               <ul>
                 {displayStocks.map((stock) => {

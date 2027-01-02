@@ -125,8 +125,9 @@
   --color-red-500: #FF495B;
 
   --color-signal-light: #b1b6ff;
+  --color-signal-selected: #323764;
   --button-gradient: linear-gradient(105deg, #3265eb, #5455f4 49%, #814ce8);
-  --color-gain: #29dfb3;
+  --color-gain: #5acdaa;
   --color-loss: #ff697c;
 }
 
@@ -229,7 +230,7 @@
   }
   .header-nav-group { @apply hidden h-full items-center gap-8 lg:flex; }
   .header-nav-link {
-    @apply cursor-pointer whitespace-nowrap text-base font-medium text-gray-100 transition-colors hover:text-blue-600;
+    @apply cursor-pointer whitespace-nowrap text-base font-medium text-gray-100 transition-colors hover:text-signal-light;
   }
   /* Search has a full-height hit area. Keep the focus outline around its label. */
   button.header-nav-link { @apply h-full focus-visible:outline-none; }
@@ -248,7 +249,7 @@
   }
   .heatmap header div { @apply flex shrink-0 rounded-[10px] bg-gray-800 p-0.5; }
   .heatmap button {
-    @apply h-7 w-9 cursor-pointer rounded-lg text-xs font-medium text-gray-500 transition-colors hover:text-white aria-pressed:bg-[#323764] aria-pressed:text-white sm:w-11 sm:text-[13px];
+    @apply h-7 w-9 cursor-pointer rounded-lg text-xs font-medium text-gray-500 transition-colors hover:text-white aria-pressed:bg-signal-selected aria-pressed:text-white sm:w-11 sm:text-[13px];
   }
   .user-menu-overlay {
     @apply fixed inset-0 z-40 bg-black/5 backdrop-blur-lg;
@@ -265,6 +266,7 @@
   .user-menu-item {
     @apply min-h-10 cursor-pointer rounded-lg px-3 py-2.5 text-sm font-medium text-gray-100 transition-colors focus:bg-gray-700/90 focus:text-signal-light;
   }
+  .user-menu-content .user-menu-item:focus svg { @apply text-current; }
   .user-menu-item-danger {
     @apply focus:bg-red-500/10 focus:text-red-400;
   }
@@ -382,7 +384,7 @@
   }
   .auth-form .form-input#password { @apply pr-12; }
   .form-reveal {
-    @apply absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-gray-500 transition-colors hover:text-gray-100 focus-visible:-outline-offset-8;
+    @apply absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-gray-500 transition-colors hover:text-signal-light focus-visible:-outline-offset-8;
   }
   .footer-link {
     @apply font-semibold text-signal-light hover:underline;
@@ -397,11 +399,14 @@
       animation: widget-in 320ms cubic-bezier(.22,.61,.36,1);
     }
   }
-  .dashboard-skeleton {
-    @apply pointer-events-none absolute inset-0 overflow-hidden bg-gray-800 motion-safe:animate-pulse;
+  .skeleton {
+    @apply pointer-events-none overflow-hidden motion-safe:animate-pulse;
   }
-  :where(.dashboard-skeleton span) {
+  :where(.skeleton span) {
     @apply block rounded bg-gray-600;
+  }
+  .tradingview-widget-container > .skeleton {
+    @apply absolute inset-0 bg-gray-800;
   }
   .skeleton-prices {
     /* Reserve room for the company name and fit whole price columns beside it. */
@@ -420,25 +425,27 @@
   .search-dialog-overlay {
     @apply bg-black/5 backdrop-blur-lg;
   }
+  .search-dialog [data-slot="dialog-close"] { @apply hover:text-signal-light; }
   .search-field {
-    @apply !bg-gray-800 border-b border-gray-600 relative;
+    @apply relative border-b border-gray-600 bg-gray-900;
   }
   .search-list {
-    @apply !bg-gray-800;
+    @apply !bg-gray-800 aria-busy:overflow-y-hidden;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: #454d72 var(--color-gray-800);
+    scrollbar-gutter: stable;
     /* Leaves room for the search field above and 16px below. */
     max-height: clamp(100px, calc(var(--visible-height, 100dvh) - var(--search-gap) - 75px), 400px);
   }
   .search-list-indicator {
     @apply px-5 py-2
   }
-  .search-list-empty {
-    @apply py-6 !bg-transparent text-center text-gray-500;
-  }
   .search-input {
-    @apply !bg-gray-800 border-0 text-gray-400 placeholder:text-gray-500 focus:ring-0 text-base h-14 pr-32;
+    @apply border-0 text-gray-400 placeholder:text-gray-500 focus:ring-0 text-base h-14 pr-32;
   }
   .search-loader {
-    @apply absolute right-12 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 animate-spin;
+    @apply absolute right-12 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 motion-safe:animate-spin;
   }
   .search-enter-btn {
     @apply absolute right-12 top-1/2 -translate-y-1/2;
@@ -453,10 +460,10 @@
     @apply flex items-center gap-2 border-b border-gray-600 px-2 transition-colors;
   }
   .search-item-link {
-    @apply flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3;
+    @apply flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-gray-400 transition-colors hover:text-signal-light;
   }
   .search-item-name {
-    @apply truncate font-medium text-base text-gray-400;
+    @apply truncate font-medium text-base;
   }
   .search-item-row .icon-btn[aria-pressed=true] { @apply text-signal-light; }
   .search-item-row .icon-btn { @apply size-9; }
@@ -527,7 +534,7 @@
     @apply -mx-3 flex;
   }
   .watchlist-time-frame {
-    @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-[#323764] aria-pressed:text-white;
+    @apply h-9 cursor-pointer rounded-md px-3 max-[374px]:px-2 transition-colors hover:bg-gray-700/60 aria-pressed:bg-signal-selected aria-pressed:text-white;
   }
   /* The selected stock's stats, which slide open under it. Reduced motion still needs a transition, since its end scrolls them into view. */
   .watchlist-stats {
@@ -588,9 +595,8 @@
   .watchlist-news-pills {
     @apply mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:flex-wrap;
   }
-  /* A gray button that turns blue while its stock's news is on */
   .watchlist-news-pill {
-    @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-transparent aria-pressed:bg-blue-600 aria-pressed:hover:bg-blue-600/85;
+    @apply border-gray-500/60 bg-gray-700 hover:bg-gray-600 disabled:opacity-100 aria-pressed:border-signal-light aria-pressed:bg-signal-selected aria-pressed:text-white aria-pressed:hover:border-white;
   }
   .watchlist-news-stories {
     @apply grid grid-cols-1 gap-x-10 px-4 md:px-5 lg:grid-cols-2;
@@ -661,7 +667,7 @@
   --tv-widget-scales-font-color: var(--color-gray-500);
   --tv-widget-button-quiet-text-color: var(--color-gray-400);
   --tv-widget-button-quiet-color-hover: #20253d;
-  --tv-widget-button-quiet-color-active: #323764;
+  --tv-widget-button-quiet-color-active: var(--color-signal-selected);
   --tv-widget-button-neutral-color: #262c4b;
   --tv-widget-button-neutral-color-hover: #333965;
   --tv-widget-button-neutral-color-active: #3f4883;
@@ -689,7 +695,7 @@
 
 .tradingview-widget-container ::part(selected-button) {
   border-radius: 8px;
-  background: #323764;
+  background: var(--color-signal-selected);
   color: white;
 }
 .tradingview-widget-container ::part(unselected-button):hover {

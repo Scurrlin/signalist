@@ -69,7 +69,7 @@ export const MARKET_FUND = { symbol: 'SPY', company: 'S&P 500 ETF', tradingViewS
 export const MARKET_FUNDS = [
     { symbol: 'SPY', label: 'S&P 500' },
     { symbol: 'QQQ', label: 'Nasdaq 100' },
-    { symbol: 'DIA', label: 'Dow' },
+    { symbol: 'DIA', label: 'Dow 30' },
 ];
 
 // Offered on short watchlists

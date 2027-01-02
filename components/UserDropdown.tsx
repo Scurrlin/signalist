@@ -149,7 +149,7 @@ const UserDropdown = ({
                             {user.name[0].toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
-                    <span className="hidden max-w-[13vw] truncate text-base font-medium text-gray-400 transition-colors group-hover:text-blue-600 md:block">
+                    <span className="hidden max-w-[13vw] truncate text-base font-medium text-gray-400 transition-colors group-hover:text-signal-light md:block">
                         {user.name}
                     </span>
                 </Button>
