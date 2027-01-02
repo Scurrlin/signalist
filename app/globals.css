@@ -122,7 +122,7 @@
   --color-gray-400: #CDD2E0;
 
   --color-blue-600: #5862FF;
-  --color-red-500: #FF495B;
+  --color-red-500: #ff5864;
 
   --color-signal-light: #b1b6ff;
   --color-signal-selected: #323764;
@@ -130,7 +130,7 @@
   --color-signal-violet: #bc9aff;
   --button-gradient: linear-gradient(105deg, #3265eb, var(--color-blue-600) 49%, #814ce8);
   --color-gain: #49e3ff;
-  --color-loss: #ff6688;
+  --color-loss: #ff747e;
 }
 
 @layer base {
@@ -201,7 +201,7 @@
   }
   /* For buttons that remove something */
   .btn-danger {
-    @apply hover:border-red-500 hover:bg-red-500;
+    @apply hover:border-red-500 hover:bg-red-500 hover:text-gray-900;
   }
   /* Side padding never smaller than the notch inset in landscape (viewport-fit=cover). */
   .container {
@@ -270,7 +270,7 @@
   }
   .user-menu-content .user-menu-item:focus svg { @apply text-current; }
   .user-menu-item-danger {
-    @apply focus:bg-red-500/10 focus:text-red-400;
+    @apply focus:bg-red-500/10 focus:text-loss;
   }
   .brand-logo-text {
     @apply inline-block w-fit bg-clip-text px-[.06em] font-bold leading-[1.19] tracking-[-.065em] text-transparent;
@@ -727,15 +727,15 @@
   }
 }
 
-/* Shade the toast colors against the panel so the tiles can keep white labels. */
+/* Keep the tile fills dark enough for TradingView's white labels. */
 tv-heatmap {
-  --tv-widget-perf-scale-fill-negative-start: color-mix(in srgb, var(--color-red-500) 80%, var(--color-gray-800));
-  --tv-widget-perf-scale-fill-negative-mid: #a53356;
-  --tv-widget-perf-scale-fill-negative-end: #692453;
+  --tv-widget-perf-scale-fill-negative-start: #e02a40;
+  --tv-widget-perf-scale-fill-negative-mid: #b32e4d;
+  --tv-widget-perf-scale-fill-negative-end: #803342;
   --tv-widget-perf-scale-fill-neutral: #282d48;
-  --tv-widget-perf-scale-fill-positive-start: color-mix(in srgb, var(--color-blue-600) 48%, var(--color-gray-800));
-  --tv-widget-perf-scale-fill-positive-mid: #385fdf;
-  --tv-widget-perf-scale-fill-positive-end: #007e9e;
+  --tv-widget-perf-scale-fill-positive-start: #3947b5;
+  --tv-widget-perf-scale-fill-positive-mid: #325dff;
+  --tv-widget-perf-scale-fill-positive-end: #007bbf;
 }
 
 /* Price changes keep their direction colors while the area charts share one palette. */
@@ -756,7 +756,7 @@ tv-advanced-chart {
 tv-technical-analysis {
   --tv-widget-rating-gauge-track-color: var(--color-gray-600);
   --tv-widget-rating-gauge-negative-color: var(--color-red-500);
-  --tv-widget-rating-gauge-negative-soft-color: #e18adf;
+  --tv-widget-rating-gauge-negative-soft-color: #ff93ac;
   --tv-widget-rating-gauge-mid-color: var(--color-signal-light);
   --tv-widget-rating-gauge-positive-soft-color: var(--color-signal-blue);
   --tv-widget-rating-gauge-positive-color: var(--color-gain);
@@ -850,6 +850,7 @@ tv-technical-analysis {
 [data-sonner-toast][data-type='error'] {
   --normal-bg: var(--color-red-500);
   --normal-border: var(--color-red-500);
+  --normal-text: var(--color-gray-900);
 }
 
 /* Black icon circles with white symbols. The symbol is cut out of the circle,

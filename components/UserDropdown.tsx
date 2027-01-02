@@ -224,7 +224,7 @@ const UserDropdown = ({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     aria-label={isDeletingAccount ? "Deleting account" : "Yes, delete my account"}
-                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md bg-red-500 px-2 text-sm font-medium text-gray-100 focus:bg-red-500 focus:text-gray-100 data-[disabled]:opacity-60"
+                                    className="h-9 w-12 shrink-0 cursor-pointer justify-center rounded-md bg-red-500 px-2 text-sm font-medium text-gray-900 focus:bg-red-500 focus:text-gray-900 data-[disabled]:opacity-60"
                                     disabled={isDeletingAccount}
                                     onSelect={(event) => {
                                         event.preventDefault();
