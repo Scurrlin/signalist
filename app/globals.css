@@ -288,7 +288,7 @@
   }
   .auth-tv-logo {
     @apply pointer-events-none absolute z-10;
-    left: var(--hero-x);
+    right: var(--hero-x);
     top: var(--hero-top);
   }
   .auth-tv-wordmark {
@@ -327,7 +327,7 @@
   .hero-playback {
     @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
     top: calc(var(--hero-top) - 0.25rem);
-    right: var(--hero-x);
+    left: var(--hero-x);
   }
   .hero-quote {
     @apply absolute inset-x-0 text-center text-gray-400;
