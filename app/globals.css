@@ -273,58 +273,39 @@
     @media (forced-colors: active) { color: CanvasText; }
   }
   .auth-layout {
-    @apply grid md:min-h-svh md:grid-cols-[52%_48%] md:grid-rows-1 lg:grid-cols-[56%_44%];
-    @media (width < 48rem) {
-      height: 100svh;
-      min-height: min-content;
-      grid-template-rows: 1fr minmax(276px, min(43svh, 460px));
-    }
+    @apply grid min-h-svh lg:grid-cols-[55%_45%];
   }
   .auth-hero {
-    @apply relative isolate overflow-hidden tabular-nums md:order-first;
+    @apply relative isolate order-first hidden min-h-[610px] overflow-hidden tabular-nums lg:block;
     background: radial-gradient(ellipse at 54% 60%, #171b44, #0a0c1b 56%, #070912 90%);
-    @media (width < 48rem) {
-      display: grid;
-      grid-template-columns: 2.5rem 1fr 2.5rem;
-      grid-template-rows: minmax(5rem, auto) 1fr minmax(46px, auto);
-      align-items: center;
-      padding-block: 1rem max(1rem, env(safe-area-inset-bottom));
-      padding-inline: max(1.5rem, (100% - 32rem) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
-    }
-    @variant md {
-      container-type: inline-size;
-      height: 100%;
-      min-height: 610px;
-      --hero-x: clamp(2rem, 4.6vw, 6rem);
-      --hero-top: clamp(2.25rem, 6svh, 5rem);
-      /* Match the canvas in market-globe.ts and leave the same gap on each side of the globe. */
-      --globe-center: 58%;
-      --globe-radius: min(37cqw, 34.5% - 65px);
-      --globe-gap: 4%;
-    }
+    container-type: inline-size;
+    --hero-x: clamp(2rem, 4.6vw, 6rem);
+    --hero-top: clamp(2.25rem, 6svh, 5rem);
+    /* Match the canvas in market-globe.ts and leave the same gap on each side of the globe. */
+    --globe-center: 58%;
+    --globe-radius: min(37cqw, 34.5% - 65px);
+    --globe-gap: 4%;
   }
   .auth-tv-logo {
-    @apply z-10 col-start-1 row-start-1 h-auto w-8 justify-self-center md:absolute md:w-12 lg:w-14;
-    @variant md {
-      left: var(--hero-x);
-      top: var(--hero-top);
-    }
+    @apply absolute z-10;
+    left: var(--hero-x);
+    top: var(--hero-top);
+  }
+  .auth-tv-wordmark {
+    @apply mx-auto mt-8 flex min-h-11 w-48 max-w-full items-center sm:w-52;
+  }
+  .auth-tv-logo, .auth-tv-wordmark {
+    @apply transition-opacity hover:opacity-80;
   }
   .auth-form-panel .auth-logo {
-    @apply mx-auto mb-2 block text-[40px] md:mb-3 md:text-[clamp(46px,4.1vw,64px)];
+    @apply mx-auto mb-2 block text-5xl sm:text-6xl;
   }
   .hero-surface {
     @apply pointer-events-none absolute inset-0 size-full;
-    @media (width < 48rem) {
-      /* Center the globe in the free row, with space for its glow above and below. */
-      grid-row: 2 / 3;
-      top: -20%;
-      height: 140%;
-    }
   }
   .hero-inspector {
     @apply absolute inset-0 hidden focus-visible:-outline-offset-4;
-    @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+    @media (hover: hover) and (pointer: fine) {
       display: block;
     }
   }
@@ -347,69 +328,66 @@
     }
   }
   .hero-playback {
-    @apply relative col-start-3 row-start-1 grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden md:absolute;
-    @variant md {
-      top: calc(var(--hero-top) - 0.25rem);
-      right: var(--hero-x);
-    }
+    @apply absolute grid size-10 cursor-pointer place-items-center rounded-full border border-white/10 bg-gray-800/60 text-gray-400 transition-colors hover:border-white/25 hover:text-white motion-reduce:hidden;
+    top: calc(var(--hero-top) - 0.25rem);
+    right: var(--hero-x);
   }
   .hero-quote {
-    @apply relative col-start-2 row-start-1 text-center text-gray-400 md:absolute md:inset-x-0;
-    @variant md { bottom: calc(100% - var(--globe-center) + var(--globe-radius) + var(--globe-gap)); }
+    @apply absolute inset-x-0 text-center text-gray-400;
+    bottom: calc(100% - var(--globe-center) + var(--globe-radius) + var(--globe-gap));
   }
   .hero-index {
-    @apply text-xs md:text-base lg:text-lg;
+    @apply text-lg;
   }
   .hero-index span, .hero-date {
     @apply text-gray-500;
   }
   .hero-value {
-    @apply my-1 text-[32px] leading-[1.14] tracking-[-.05em] text-white md:my-2 md:text-[clamp(48px,min(5.4vw,8svh),96px)];
+    @apply my-2 text-[clamp(48px,min(5.4vw,8svh),96px)] leading-[1.14] tracking-[-.05em] text-white;
   }
   .hero-change {
-    @apply flex items-baseline justify-center gap-3 text-[13px] md:text-base lg:text-lg;
+    @apply flex items-baseline justify-center gap-3 text-lg;
   }
-  .hero-date { @apply hidden text-sm md:inline; }
+  .hero-date { @apply text-sm; }
   .hero-funds {
-    @apply relative col-span-full row-start-3 flex items-center justify-self-center whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1 md:absolute md:left-1/2 md:-translate-x-1/2 md:gap-1;
-    @variant md { top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap)); }
+    @apply absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-gray-800/75 p-1;
+    top: calc(var(--globe-center) + var(--globe-radius) + var(--globe-gap));
   }
   .hero-fund-button {
-    @apply h-9 cursor-pointer rounded-full border border-transparent px-3 text-xs text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white md:h-10 md:px-4 md:text-sm lg:px-5 lg:text-base;
+    @apply h-10 cursor-pointer rounded-full border border-transparent px-5 text-base text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white;
   }
   .auth-form-section {
-    @apply flex flex-col border-b border-gray-600 px-6 md:border-b-0 md:border-l md:px-[5vw];
+    @apply flex flex-col lg:border-l lg:border-gray-600;
     padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
-    @variant md { padding-inline: 5vw; }
+    @variant lg { padding-inline: 4rem; }
   }
   .auth-form-panel {
-    @apply mx-auto my-auto w-full max-w-[420px] py-4 md:py-8;
-    @media (width < 48rem) { padding-top: max(1rem, env(safe-area-inset-top)); }
+    @apply m-auto w-full max-w-[420px];
+    padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
   }
   .auth-form {
-    @apply flex flex-col gap-4 md:gap-5;
+    @apply flex flex-col gap-5;
   }
   .auth-form .btn {
-    @apply h-12 w-full rounded-[10px] text-sm font-semibold md:h-[52px] md:text-base;
+    @apply h-12 w-full rounded-[10px] text-sm font-semibold md:text-base;
   }
   .auth-form .guest-btn {
     @apply border-[#353b51] bg-transparent hover:bg-gray-800;
   }
   .auth-form .btn-primary {
-    @apply mt-1;
     box-shadow: 0 5px 22px #6245ff37;
   }
   .auth-divider {
-    @apply -my-1 flex items-center gap-4 text-xs text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600 md:text-sm;
+    @apply flex items-center gap-3 text-xs font-medium text-gray-500 before:h-px before:flex-1 before:bg-gray-600 after:h-px after:flex-1 after:bg-gray-600;
   }
   .form-title {
-    @apply mb-5 text-center text-lg font-medium leading-tight tracking-tight text-gray-400 md:mb-8 md:text-2xl;
+    @apply mb-6 text-center text-lg font-medium leading-tight tracking-tight text-gray-400 md:text-2xl;
   }
   .form-label {
     @apply text-[13px] font-normal text-gray-100 md:text-[15px];
   }
   .auth-form .form-input {
-    @apply h-12 rounded-[10px] border-[#32384d] bg-gray-800! px-4 text-base text-white placeholder:text-gray-500 focus:border-[#959aff] focus:ring-2 focus:ring-blue-600/20 md:h-[52px];
+    @apply h-12 rounded-[10px] border-[#32384d] bg-gray-800! px-4 text-base text-white placeholder:text-gray-500 focus:border-[#959aff] focus:ring-2 focus:ring-blue-600/20;
   }
   .auth-form .form-input#password { @apply pr-12; }
   .form-reveal {
@@ -418,12 +396,10 @@
   .footer-link {
     @apply font-semibold text-signal-light hover:underline;
   }
-  @media (max-height: 735px) and (width < 48rem) {
-    .auth-form { @apply gap-3; }
-    .auth-divider { @apply my-0; }
-    .auth-form-panel .auth-logo { @apply mb-1 text-[36px]; }
-    .form-title { @apply mb-3; }
-    .auth-form .btn, .auth-form .form-input { @apply h-11; }
+  @media (max-height: 735px) {
+    .form-title { @apply mb-4; }
+    .auth-form { @apply gap-4; }
+    .auth-tv-wordmark { @apply mt-5; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .tradingview-widget-container > :defined:not(script) {

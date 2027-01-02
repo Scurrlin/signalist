@@ -104,7 +104,7 @@ const SignUp = () => {
                     {isSubmitting ? 'Creating account…' : 'Create account'}
                 </button>
 
-                <div className="auth-divider">or</div>
+                <div className="auth-divider">OR</div>
                 <button
                     type="button"
                     onClick={handleGuestMode}

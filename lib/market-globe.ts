@@ -22,11 +22,11 @@ const grid = [
 
 // Natural Earth 1:110m land (public domain), sampled at one-degree latitude
 // intervals, south to north. Each pair is a west/east longitude span on land.
-function continents(step: number) {
+function continents() {
   const dots: Point[] = [];
-  for (let row = 0; row < bands.length; row += step) {
+  for (let row = 0; row < bands.length; row++) {
     const lat = row - 89.5;
-    const spacing = step / Math.cos(lat * rad);
+    const spacing = 1 / Math.cos(lat * rad);
     const edges = bands[row];
     for (let i = 0; i < edges.length; i += 2) {
       for (let lon = Math.ceil(edges[i] / spacing) * spacing; lon < edges[i + 1]; lon += spacing) {
@@ -97,12 +97,10 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
   if (!ctx) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0, height = 0, frame = 0, last = 0, clock = 0;
-  let compact = false;
   let visible = false, paused = false;
   let palette = themes.QQQ;
   const hues = [...palette];
-  let dots: Point[] = [];
-  let step = 0;
+  let dots: Point[];
   let yaw = -43 * rad, speed = 1;
   let inspected: City | undefined;
   let pending: City | undefined;
@@ -113,7 +111,8 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     if (!width || !height || !visible || document.hidden) return;
     const still = motion.matches || paused;
     if (!still) frame = requestAnimationFrame(draw);
-    if (!still && time - last < (compact ? 31 : 15)) return;
+    if (!still && time - last < 15) return;
+    dots ??= continents();
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
     const follow = 1 - Math.exp(-4 * dt);
@@ -125,10 +124,9 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     }
     hues.forEach((hue, i) => { hues[i] = still ? palette[i] : hue + (palette[i] - hue) * follow; });
 
-    // On mobile the canvas is centered between the quote and the fund buttons.
     const cx = width * 0.5;
-    const cy = height * (compact ? 0.5 : 0.58);
-    const r = Math.min(width * 0.37, compact ? height * 0.3 : height * 0.345 - 65);
+    const cy = height * 0.58;
+    const r = Math.min(width * 0.37, height * 0.345 - 65);
     const pitch = 0.32;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const up = Math.sin(pitch), front = Math.cos(pitch);
@@ -171,7 +169,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     ctx.fillStyle = ocean;
     disc(cx, cy, r);
     ctx.strokeStyle = ink;
-    ctx.lineWidth = compact ? 0.8 : 1.4;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
     ctx.beginPath();
@@ -193,7 +191,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     ctx.globalAlpha = 0.94;
     ctx.fillStyle = ink;
     ctx.beginPath();
-    const size = Math.max(0.72, r * step * 0.0059);
+    const size = Math.max(0.72, r * 0.0059);
     for (const dot of dots) {
       const { x, y, z } = project(dot);
       if (z <= 0) continue;
@@ -220,7 +218,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
         const p = project(point);
         ctx.lineTo(p.x, p.y);
       }
-      ctx.lineWidth = compact ? 0.75 : 1.15;
+      ctx.lineWidth = 1.15;
       ctx.globalAlpha = fade * 0.68;
       ctx.strokeStyle = ink;
       ctx.stroke();
@@ -234,7 +232,7 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
       streak.addColorStop(1, '#fff');
       ctx.globalAlpha = fade * clamp((1.31 - travel) * 4);
       ctx.strokeStyle = streak;
-      ctx.lineWidth = compact ? 1 : 1.8;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       for (let j = Math.ceil(tail * 64); j < head * 64; j++) {
@@ -243,12 +241,12 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
       }
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
-      glow(b.x, b.y, compact ? 5 : 12, hues[0], 0.85);
+      glow(b.x, b.y, 12, hues[0], 0.85);
       ctx.fillStyle = '#fff';
-      disc(b.x, b.y, compact ? 1 : 2);
+      disc(b.x, b.y, 2);
     });
 
-    const unit = compact ? 0.55 : Math.min(1.25, r / 200);
+    const unit = Math.min(1.25, r / 200);
     for (const [city, { x, y, z, pulse, hue }] of pins) {
       if (z <= 0) continue;
       const active = city === inspected;
@@ -292,12 +290,6 @@ export function createMarketGlobe(canvas: HTMLCanvasElement, onInspect: (pin: Ma
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    compact = window.matchMedia('(width < 48rem)').matches;
-    const spacing = compact ? 2 : 1;
-    if (step !== spacing) {
-      step = spacing;
-      dots = continents(step);
-    }
     schedule();
   });
   const visibility = new IntersectionObserver(([entry]) => {

@@ -93,7 +93,7 @@ const SignIn = () => {
                     {isSubmitting ? 'Signing in…' : 'Sign in'}
                 </button>
 
-                <div className="auth-divider">or</div>
+                <div className="auth-divider">OR</div>
                 <button
                     type="button"
                     onClick={handleGuestMode}

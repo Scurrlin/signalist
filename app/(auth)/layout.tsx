@@ -5,6 +5,8 @@ import {getServerSession} from "@/lib/better-auth/session";
 import {getMarketFunds} from "@/lib/finnhub";
 import {redirect} from "next/navigation";
 
+const tradingViewUrl = 'https://www.tradingview.com/';
+
 const Layout = async ({ children }: { children : React.ReactNode }) => {
     const session = await getServerSession()
 
@@ -16,12 +18,17 @@ const Layout = async ({ children }: { children : React.ReactNode }) => {
                 <div className="auth-form-panel">
                     <BrandLogo className="auth-logo" />
                     {children}
+                    <a href={tradingViewUrl} target="_blank" rel="noopener noreferrer" className="auth-tv-wordmark">
+                        <Image src="/assets/icons/TradingView_Logo_Full.svg" width={1508} height={257}
+                            alt="TradingView" className="h-auto w-full" />
+                    </a>
                 </div>
             </section>
 
             <section className="auth-hero" aria-label="Market today">
-                <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42}
-                    alt="TradingView" className="auth-tv-logo" />
+                <a href={tradingViewUrl} target="_blank" rel="noopener noreferrer" className="auth-tv-logo">
+                    <Image src="/assets/icons/TradingView_Logo.svg" width={54} height={42} alt="TradingView" />
+                </a>
                 <MarketPreview funds={getMarketFunds()} />
             </section>
         </main>
