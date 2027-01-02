@@ -688,6 +688,9 @@
 }
 
 .tradingview-widget-container {
+  /* TradingView's charts parse hex colors directly. Use a lighter blue for thin lines. */
+  --chart-blue: #325dff;
+  --chart-sky: #40adff;
   position: relative;
   overflow: hidden;
   border-radius: 14px;
@@ -734,23 +737,24 @@ tv-heatmap {
   --tv-widget-perf-scale-fill-negative-end: #803342;
   --tv-widget-perf-scale-fill-neutral: #282d48;
   --tv-widget-perf-scale-fill-positive-start: #3947b5;
-  --tv-widget-perf-scale-fill-positive-mid: #325dff;
+  --tv-widget-perf-scale-fill-positive-mid: var(--chart-blue);
   --tv-widget-perf-scale-fill-positive-end: #007bbf;
 }
 
 /* Price changes keep their direction colors while the area charts share one palette. */
 tv-market-overview, tv-mini-chart {
   --tv-widget-chart-line-width: 2;
-  --tv-widget-positive-line-color: var(--color-signal-blue);
+  --tv-widget-positive-line-color: var(--chart-sky);
   --tv-widget-negative-line-color: var(--tv-widget-positive-line-color);
-  --tv-widget-positive-area-top-color: color-mix(in srgb, var(--color-blue-600) 35%, transparent);
+  --tv-widget-positive-area-top-color: #325dff80;
   --tv-widget-negative-area-top-color: var(--tv-widget-positive-area-top-color);
-  --tv-widget-positive-area-bottom-color: #715aff00;
+  --tv-widget-positive-area-bottom-color: #3947b50a;
   --tv-widget-negative-area-bottom-color: var(--tv-widget-positive-area-bottom-color);
 }
 
 tv-advanced-chart {
   --tv-widget-border-color: #1b2032;
+  --tv-widget-positive-color: var(--chart-sky);
 }
 
 tv-technical-analysis {
@@ -758,15 +762,15 @@ tv-technical-analysis {
   --tv-widget-rating-gauge-negative-color: var(--color-red-500);
   --tv-widget-rating-gauge-negative-soft-color: #ff93ac;
   --tv-widget-rating-gauge-mid-color: var(--color-signal-light);
-  --tv-widget-rating-gauge-positive-soft-color: var(--color-signal-blue);
-  --tv-widget-rating-gauge-positive-color: var(--color-gain);
+  --tv-widget-rating-gauge-positive-soft-color: var(--chart-blue);
+  --tv-widget-rating-gauge-positive-color: var(--chart-sky);
 }
 
 /* Fund panels have two groups. Stock panels take the natural height of all available groups. */
 .tradingview-widget-container > tv-fundamental-data {
   height: inherit;
-  --tv-widget-chart-plot-one: #8892ff;
-  --tv-widget-chart-plot-two: var(--color-gain);
+  --tv-widget-chart-plot-one: var(--chart-blue);
+  --tv-widget-chart-plot-two: var(--chart-sky);
   --tv-widget-chart-plot-three: var(--color-signal-violet);
   --tv-widget-chart-plot-four: var(--color-loss);
 }

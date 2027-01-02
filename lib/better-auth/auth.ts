@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter} from "better-auth/adapters/mongodb";
 import { connectToDatabase} from "@/database/mongoose";
 import { Watchlist } from "@/database/models/watchlist.model";
+import { authRateLimitOptions } from "@/lib/rate-limit";
 import { nextCookies} from "better-auth/next-js";
 import type { Db } from "mongodb";
 
@@ -30,14 +31,7 @@ const createAuth = (db: Db) =>
                 },
             },
         },
-        rateLimit: {
-            window: 60,
-            max: 100,
-            customRules: {
-                '/sign-in/email': { window: 60, max: 5 },
-                '/sign-up/email': { window: 300, max: 3 },
-            },
-        },
+        ...authRateLimitOptions,
         plugins: [nextCookies()],
     });
 

@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Run `npm test` to check watchlist news formatting without connecting to MongoDB.
+Run `npm test` to check authentication rate limits and watchlist news formatting without connecting to MongoDB.
 
 ## Deployment Notes
 
@@ -32,6 +32,12 @@ Required runtime variables:
 - `BETTER_AUTH_URL` - public URL of the deployed app
 - `FINNHUB_BASE_URL` - Finnhub API base URL, usually `https://finnhub.io/api/v1`
 - `FINNHUB_API_KEY` - server-side Finnhub API key
+
+### Rate limits
+
+The form and API share a per-visitor limit of five sign-in attempts per minute and three sign-up attempts per five minutes. Counters live in memory per Node.js process and reset on restart.
+
+Signalist assumes public traffic reaches [Render through Cloudflare](https://render.com/articles/host-pocketbase-on-render). When Render sets `RENDER=true`, authentication, stock search and news use `CF-Connecting-IP`. Outside Render or without a valid address, visitors share one fallback limit per operation. Review the trusted header before changing hosts or allowing untrusted private traffic, which can bypass Cloudflare.
 
 ## Tech Stack
 

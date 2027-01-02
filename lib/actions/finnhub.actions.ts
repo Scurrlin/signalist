@@ -1,5 +1,6 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { getDateRange, validateArticle, formatArticle } from '@/lib/utils';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
 import { fetchJSON } from '@/lib/finnhub';
@@ -71,7 +72,7 @@ const MARKET_NEWS_SYMBOL = 'SPY';
 /** News for the given stocks. A short list is filled with their older stories, then with general market news. */
 export async function getNews(symbols: string[] = [], limit = 8): Promise<MarketNewsArticle[]> {
   try {
-    const ip = await getClientIp();
+    const ip = getClientIp(await headers());
     if (!checkRateLimit(`getNews:${ip}`, 30, 60_000)) {
       throw new Error('News rate limit reached');
     }
@@ -149,7 +150,7 @@ export async function getNews(symbols: string[] = [], limit = 8): Promise<Market
 
 export async function searchStocksWithStatus(query?: string): Promise<StockSearchResponse> {
   try {
-    const ip = await getClientIp();
+    const ip = getClientIp(await headers());
     if (!checkRateLimit(`searchStocks:${ip}`, 100, 60_000)) {
       return {
         success: false,

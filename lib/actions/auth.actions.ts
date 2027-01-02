@@ -1,21 +1,19 @@
 'use server';
 
 import {auth} from "@/lib/better-auth/auth";
+import { isAPIError } from "better-auth/api";
 import {headers, cookies} from "next/headers";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const signUpWithEmail = async ({ email, password, fullName }: SignUpFormData) => {
-    const ip = await getClientIp();
-    if (!checkRateLimit(`signup:${ip}`, 3, 5 * 60_000)) {
-        return { success: false, error: 'Too many sign-up attempts. Please wait a few minutes and try again' };
-    }
-
     try {
-        const response = await auth.api.signUpEmail({ body: { email, password, name: fullName } })
+        const response = await auth.api.signUpEmail({
+            headers: await headers(),
+            body: { email, password, name: fullName },
+        })
 
         return { success: true, data: response }
     } catch (e: unknown) {
-        console.log('Sign up failed', e)
+        if (!isAPIError(e)) console.error('Sign up failed', e)
         
         // Extract the specific error message from Better Auth
         const error = e as { body?: { message?: string } };
@@ -31,17 +29,15 @@ export const signUpWithEmail = async ({ email, password, fullName }: SignUpFormD
 }
 
 export const signInWithEmail = async ({ email, password }: SignInFormData) => {
-    const ip = await getClientIp();
-    if (!checkRateLimit(`signin:${ip}`, 5, 60_000)) {
-        return { success: false, error: 'Too many sign-in attempts. Please wait a minute and try again' };
-    }
-
     try {
-        const response = await auth.api.signInEmail({ body: { email, password } })
+        const response = await auth.api.signInEmail({
+            headers: await headers(),
+            body: { email, password },
+        })
 
         return { success: true, data: response }
     } catch (e: unknown) {
-        console.log('Sign in failed', e)
+        if (!isAPIError(e)) console.error('Sign in failed', e)
         
         // Extract the specific error message from Better Auth
         const error = e as { body?: { message?: string } };
