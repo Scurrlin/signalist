@@ -4,6 +4,9 @@ export const EMAIL_VALIDATION = {
 };
 
 // TradingView widgets
+export const tradingViewScriptUrl = (widget: `tv-${string}`) =>
+    `https://widgets.tradingview-widget.com/w/en/${widget}.js`;
+
 // Each set of options is written as attributes on the widget's tag, so names use dashes and lists are JSON.
 const MARKET_SECTORS = JSON.stringify([
     { sectionName: 'Finance', symbols: ['NYSE:JPM', 'NYSE:WFC', 'NYSE:BAC', 'NYSE:STT', 'NYSE:BLK'] },

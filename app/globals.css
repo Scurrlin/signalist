@@ -273,10 +273,10 @@
     @media (forced-colors: active) { color: CanvasText; }
   }
   .auth-layout {
-    @apply grid min-h-svh lg:grid-cols-[55%_45%];
+    @apply grid min-h-svh lg:grid-cols-[45%_55%];
   }
   .auth-hero {
-    @apply relative isolate order-first hidden min-h-[610px] overflow-hidden tabular-nums lg:block;
+    @apply relative isolate hidden min-h-[610px] overflow-hidden tabular-nums lg:block;
     background: radial-gradient(ellipse at 54% 60%, #171b44, #0a0c1b 56%, #070912 90%);
     container-type: inline-size;
     --hero-x: clamp(2rem, 4.6vw, 6rem);
@@ -354,7 +354,7 @@
     @apply h-10 cursor-pointer rounded-full border border-transparent px-5 text-base text-gray-400 transition-colors hover:text-white aria-pressed:border-signal-light/25 aria-pressed:bg-signal-light/10 aria-pressed:text-white;
   }
   .auth-form-section {
-    @apply flex flex-col lg:border-l lg:border-gray-600;
+    @apply flex flex-col lg:border-r lg:border-gray-600;
     padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
     @variant lg { padding-inline: 4rem; }
   }
