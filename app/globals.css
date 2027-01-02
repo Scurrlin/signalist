@@ -752,6 +752,11 @@ tv-market-overview, tv-mini-chart {
   --tv-widget-negative-area-bottom-color: var(--tv-widget-positive-area-bottom-color);
 }
 
+/* Expanding by 1px when the placeholder clears prompts TradingView to resize the plot. */
+.tradingview-widget-container[aria-busy] > tv-advanced-chart {
+  width: calc(100% - 1px);
+}
+
 tv-advanced-chart {
   --tv-widget-border-color: #1b2032;
   --tv-widget-positive-color: var(--chart-sky);
